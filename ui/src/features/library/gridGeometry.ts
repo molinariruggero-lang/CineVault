@@ -14,7 +14,7 @@ const INSET = 24;
 /** Poster aspect ratio: height over width. */
 const POSTER_RATIO = 1.5;
 /** Under the poster: the 7px gap, the 13px title line, the 12px meta line less its 6px pull-up. */
-const CAPTION_HEIGHT = 64;
+const CAPTION_HEIGHT = 72;
 
 export interface GridGeometry {
   columns: number;

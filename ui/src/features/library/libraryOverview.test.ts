@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {overviewTmdbId,readItalianOverview,italianGenres} from "./libraryOverviewModel";
+import {overviewTmdbId,readItalianOverview,italianGenres,genreTone} from "./libraryOverviewModel";
 import { t } from "../../i18n/catalog";
 describe("Italian library overview",()=>{
  it("selects only a valid TMDB id",()=>{expect(overviewTmdbId([{provider:"imdb",value:"tt12"},{provider:"tmdb",value:"42"}])).toBe(42);expect(overviewTmdbId([{provider:"tmdb",value:"../../account"}])).toBeNull();});
@@ -7,3 +7,5 @@ describe("Italian library overview",()=>{
  it("translates known genres, preserves unknown metadata and removes duplicates",()=>{expect(italianGenres(["Drama","Drammatico","Horror","Comedy"," ","Custom"])).toEqual(["Drammatico","Horror","Commedia","Custom"]);});
  it("translates visible library labels",()=>{expect(t("library.type.movies")).toBe("Film");expect(t("library.drive.chip",{value:"Tutte"})).toBe("Unità: Tutte");expect(t("library.sortBy.titleAsc")).toBe("Titolo A–Z");expect(t("library.problems.chip",{count:0})).toBe("Problemi 0");});
 });
+
+describe("genre colours",()=>{it("maps horror red and drama yellow in both languages",()=>{expect(genreTone("Horror")).toBe("red");expect(genreTone("Drama")).toBe("yellow");expect(genreTone("Drammatico")).toBe("yellow");});it("uses neutral styling for unknown genres",()=>expect(genreTone("Custom")).toBe("neutral"));});

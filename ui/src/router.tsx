@@ -28,6 +28,7 @@ import { validateNetworkShareSearch } from "./features/shares/shareMode";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { TorrentsPage } from "./features/torrents/TorrentsPage";
 import { CataloguePage } from "./features/torrents/CataloguePage";
+import { GenreMoviesPage } from "./features/torrents/GenreMoviesPage";
 import { EnginesPage } from "./features/torrents/EnginesPage";
 import { validateTorrentsSearch, validateWishlistSearch } from "./features/torrents/torrentsSearch";
 import { WishlistPage } from "./features/torrents/WishlistPage";
@@ -157,6 +158,12 @@ const catalogueRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/torrents/catalogue",
   component: CataloguePage,
+});
+
+const genreMoviesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/torrents/genres",
+  component: GenreMoviesPage,
 });
 
 const enginesRoute = createRoute({
@@ -307,6 +314,7 @@ const routeTree = rootRoute.addChildren([
   drivesRoute,
   torrentsRoute,
   catalogueRoute,
+  genreMoviesRoute,
   enginesRoute,
   wishlistRoute,
   activityRoute,

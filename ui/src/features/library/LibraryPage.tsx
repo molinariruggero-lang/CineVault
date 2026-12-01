@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useRef } from "react";
 
 import { t } from "../../i18n/catalog";
+import { HomeUpdateButton } from "./HomeUpdateButton";
 import { runRescan, useScanUiStore } from "../scan/scanActions";
 import { CollectionsView } from "./CollectionsView";
 import { currentLibraryBackend } from "./libraryBackend";
@@ -101,6 +102,7 @@ export function LibraryPage() {
         scanning={scanning}
         onScan={() => void runRescan()}
       />
+      <HomeUpdateButton/>
       {titles ? (
         <TitlesView key={type} type={type} text={q} onClearText={clearText} fit={fit} />
       ) : (

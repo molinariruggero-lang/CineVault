@@ -190,4 +190,7 @@ export const library = {
   "library.preview.retry": "Retry",
   "library.preview.open": "Open details",
   "library.preview.hide": "Hide overview",
+  "library.home.checkUpdates": "Check for updates",
+  "library.home.reviewUpdate": "Update to {version}",
+  "library.home.synopsis": "Synopsis",
 } as const;

@@ -13,3 +13,9 @@ export function readItalianOverview(raw:unknown,kind:"movie"|"tv",expectedId:num
   if(d.id!==expectedId||d.adult===true||typeof d[kind==="movie"?"title":"name"]!=="string")return "";
   return typeof d.overview==="string"?d.overview.trim():"";
 }
+
+const palette:Record<string,string>={"horror":"red","drammatico":"yellow","thriller":"orange","azione":"blue","avventura":"teal","commedia":"green","fantascienza":"violet","fantasy":"purple","animazione":"pink","sentimentale":"rose","poliziesco":"slate","documentario":"cyan","mistero":"indigo","famiglia":"lime","guerra":"olive","storico":"amber","western":"brown","musica":"magenta","azione e avventura":"blue","fantascienza e fantasy":"violet","guerra e politica":"olive"};
+export function genreTone(genre:string):string {
+  const name=genre.trim().toLocaleLowerCase("it");
+  return palette[(names[name]??name).toLocaleLowerCase("it")]??"neutral";
+}

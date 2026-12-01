@@ -935,5 +935,8 @@ export const itPreview = {
   "history.toast.nothing": "Nessuna operazione annullata. {left}",
   "history.toast.left": "{title}: {reason}",
   "history.toast.more": "e altri {count}",
-  "history.toast.failed": "Impossibile annullare {summary}"
+  "history.toast.failed": "Impossibile annullare {summary}",
+  "library.home.checkUpdates": "Aggiorna applicazione",
+  "library.home.reviewUpdate": "Aggiorna alla {version}",
+  "library.home.synopsis": "Trama"
 } as const;

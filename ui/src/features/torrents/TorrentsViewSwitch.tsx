@@ -4,7 +4,7 @@ import { SegmentedControl } from "../../components/SegmentedControl";
 import { t } from "../../i18n/catalog";
 import { useWishlistNewCount } from "./wishlistQueries";
 
-type View = "search" | "wishlist" | "catalogue" | "engines";
+type View = "search" | "wishlist" | "catalogue" | "engines" | "genres";
 
 /**
  * "Search · Wishlist" at the top of both Torrents views (spec `torrent-wishlist` "Wishlist
@@ -20,6 +20,7 @@ export function TorrentsViewSwitch({ value }: { value: View }) {
       options={[
         { value: "search", label: t("wishlist.switch.search") },
         { value: "catalogue", label: "Catalogo" },
+        { value: "genres", label: "Film per genere" },
         { value: "engines", label: "Motori" },
         {
           value: "wishlist",
@@ -29,7 +30,7 @@ export function TorrentsViewSwitch({ value }: { value: View }) {
       ]}
       value={value}
       onChange={(view) =>
-        void navigate({ to: view === "search" ? "/torrents" : view === "catalogue" ? "/torrents/catalogue" : view === "engines" ? "/torrents/engines" : "/torrents/wishlist" })
+        void navigate({ to: view === "search" ? "/torrents" : view === "catalogue" ? "/torrents/catalogue" : view === "engines" ? "/torrents/engines" : view === "genres" ? "/torrents/genres" : "/torrents/wishlist" })
       }
     />
   );
