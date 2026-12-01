@@ -521,6 +521,7 @@ function TorrentsContent() {
         />
         <div className="flex min-w-0 items-center gap-3 @max-[640px]/pane:flex-col @max-[640px]/pane:items-stretch">
           <TorrentsViewSwitch value="search" />
+          <Button size="sm" variant="ghost" onClick={()=>void navigate({to:"/torrents/public-sources"})}>Fonti ufficiali</Button>
           <div ref={setAnchor} className="min-w-0 flex-1">
             <Field
               type="text"

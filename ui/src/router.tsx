@@ -36,6 +36,7 @@ import { JellyfinPage } from "./features/software/JellyfinPage";
 import { PremiumPage } from "./features/premium/PremiumPage";
 import { ControlCenterPage } from "./features/control/ControlCenterPage";
 import { EnginesPage } from "./features/torrents/EnginesPage";
+import { PublicSourcesPage } from "./features/torrents/PublicSourcesPage";
 import { validateTorrentsSearch, validateWishlistSearch } from "./features/torrents/torrentsSearch";
 import { WishlistPage } from "./features/torrents/WishlistPage";
 import { NotFoundPage } from "./routes/NotFoundPage";
@@ -184,6 +185,7 @@ const controlRoute = createRoute({getParentRoute:()=>rootRoute,path:"/control",c
 const premiumRoute = createRoute({getParentRoute:()=>rootRoute,path:"/premium",component:PremiumPage});
 const securityRoute = createRoute({getParentRoute:()=>rootRoute,path:"/security",component:SecurityPage});
 
+const publicSourcesRoute = createRoute({getParentRoute:()=>rootRoute,path:"/torrents/public-sources",component:PublicSourcesPage});
 const enginesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/torrents/engines",
@@ -340,6 +342,7 @@ const routeTree = rootRoute.addChildren([
   premiumRoute,
   securityRoute,
   enginesRoute,
+  publicSourcesRoute,
   wishlistRoute,
   activityRoute,
   historyRoute,

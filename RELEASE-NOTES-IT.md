@@ -1,7 +1,3 @@
-# Dr.Lode Videoteca 1.9.0 IT — major milestone
+# Dr.Lode Videoteca 1.9.1 IT — Fonti di ricerca
 
-Conserva tutte le funzioni della 1.8.2 e l'identificativo tecnico dell'installer. Nuovo Centro di controllo: conteggi del database locale, raccolte software/giochi/metadati/Premium, titoli visti, dimensioni online/offline separate per categoria, statistiche genere e audio con esportazione CSV, ultime aggiunte, accessi rapidi e ricerca trasversale. I dati non disponibili sono distinti da zero. Nessun dato fittizio in modalità browser. Ricerca limitata alle raccolte disponibili e fonti ufficiali integrate.
-
-On Demand Premium: lista personale persistente e filtrabile, aggiunta/rimozione, locandine TMDB validate, deduplicazione film/serie, link schede e ricerca nella videoteca per titolo originale/italiano e anno. Conferma ID TMDB solo dopo lettura dettaglio locale. Non prova l'assenza di un file; non cerca copie non autorizzate. Nessuna nuova dipendenza.
-
-Sette nuovi test unitari mirati inclusi nella pipeline esistente. Build e collaudo da completare. Non è il completamento dei 280 punti: Jellyfin autenticato, player, inventario Windows, AI, traduzione completa, sicurezza avanzata e molti altri punti sono ancora aperti. Nessuna modifica alla password o alla configurazione del database.
+Include il codice della 1.9.0 in compilazione. Nuova pagina Fonti ufficiali accessibile da Ricerca e Motori: repertorio di nove fonti, ricerca per parole, categoria e distinzione pagina torrent/catalogo. Importazione RSS Academic Torrents da file locale, validazione dei link, deduplicazione per infohash, ricerca offline, paginazione. Nessuna modifica ai motori esistenti, nessuna attivazione automatica, nessuna pretesa di copertura globale. Cinque nuovi test unitari. Il feed XML completo e il comportamento su Windows richiedono collaudo.

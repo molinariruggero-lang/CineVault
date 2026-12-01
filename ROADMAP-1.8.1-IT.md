@@ -183,3 +183,7 @@ Registro completo del pacchetto richiesto. `NUOVO CODICE` indica modifiche 1.8.2
 150. [APERTO] Suggerimenti basati sui tuoi gusti e voti personali
 
 Classifiche TMDB, non dati di ascolto. Uscite primarie, non ingressi nel catalogo. Copertura delle 16 piattaforme da verificare tramite elenco reale IT. Tutto il nuovo codice richiede collaudo.
+
+## 1.9.1 — fonti
+
+Punto 30: estensione parziale tramite repertorio di fonti ufficiali e ricerca offline di metadati RSS. Non sono nuovi adattatori di ricerca live dei torrent commerciali. Non contare tutte le fonti come motori attivi.
