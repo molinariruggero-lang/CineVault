@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.repository == 'molinariruggero-lang/CineVault'
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:
@@ -91,5 +92,17 @@ jobs:
         run: |
           set -euo pipefail
           tag="it-v$VERSION"
-          gh release create "$tag" out/CineVault-IT-Setup.exe out/manifest.json out/SHA256SUMS.txt out/public-key.txt --repo "$GITHUB_REPOSITORY" --target "$TARGET" --title "CineVault $VERSION IT" --notes-file RELEASE-NOTES-IT.md --draft
+          if gh release view --repo "$GITHUB_REPOSITORY" --json tagName >/dev/null 2>&1; then
+            gh release download --repo "$GITHUB_REPOSITORY" --pattern public-key.txt --output previous-key.txt
+            cmp previous-key.txt out/public-key.txt
+          fi
+          remote=$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)
+          if [ -z "$remote" ]; then
+            git tag "$tag" "$TARGET"
+            git push origin "refs/tags/$tag"
+          elif [ "$remote" != "$TARGET" ]; then
+            echo "::error::Existing release tag targets another commit."
+            exit 1
+          fi
+          gh release create "$tag" out/CineVault-IT-Setup.exe out/manifest.json out/SHA256SUMS.txt out/public-key.txt --repo "$GITHUB_REPOSITORY" --verify-tag --title "CineVault $VERSION IT" --notes-file RELEASE-NOTES-IT.md --draft
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
