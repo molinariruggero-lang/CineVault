@@ -32,6 +32,7 @@ import { GenreMoviesPage } from "./features/torrents/GenreMoviesPage";
 import { PcGamesPage } from "./features/torrents/PcGamesPage";
 import { PcProgramsPage } from "./features/software/PcProgramsPage";
 import { SecurityPage } from "./features/security/SecurityPage";
+import { JellyfinPage } from "./features/software/JellyfinPage";
 import { EnginesPage } from "./features/torrents/EnginesPage";
 import { validateTorrentsSearch, validateWishlistSearch } from "./features/torrents/torrentsSearch";
 import { WishlistPage } from "./features/torrents/WishlistPage";
@@ -176,6 +177,7 @@ const pcGamesRoute = createRoute({
 });
 
 const softwareRoute = createRoute({getParentRoute:()=>rootRoute,path:"/software",component:PcProgramsPage});
+const jellyfinRoute = createRoute({getParentRoute:()=>rootRoute,path:"/jellyfin",component:JellyfinPage});
 const securityRoute = createRoute({getParentRoute:()=>rootRoute,path:"/security",component:SecurityPage});
 
 const enginesRoute = createRoute({
@@ -329,6 +331,7 @@ const routeTree = rootRoute.addChildren([
   genreMoviesRoute,
   pcGamesRoute,
   softwareRoute,
+  jellyfinRoute,
   securityRoute,
   enginesRoute,
   wishlistRoute,

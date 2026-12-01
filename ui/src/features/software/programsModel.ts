@@ -1,6 +1,7 @@
 export type License="open source"|"freeware";
 export interface Program {id:string;name:string;category:string;publisher:string;description:string;license:License;url:string;}
 export const PROGRAMS:readonly Program[]=[
+ {id:"jellyfin",name:"Jellyfin",category:"Multimedia",publisher:"Jellyfin Project",description:"Server multimediale open source per la tua videoteca.",license:"open source",url:"https://jellyfin.org/downloads/"},
  {id:"vlc",name:"VLC",category:"Multimedia",publisher:"VideoLAN",description:"Riproduzione audio e video.",license:"open source",url:"https://www.videolan.org/vlc/"},
  {id:"libreoffice",name:"LibreOffice",category:"Ufficio",publisher:"The Document Foundation",description:"Documenti, fogli di calcolo e presentazioni.",license:"open source",url:"https://www.libreoffice.org/download/download-libreoffice/"},
  {id:"7zip",name:"7-Zip",category:"Compressione",publisher:"Igor Pavlov",description:"Gestione archivi compressi.",license:"open source",url:"https://www.7-zip.org/"},

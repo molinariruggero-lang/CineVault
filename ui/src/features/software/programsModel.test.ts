@@ -7,3 +7,6 @@ describe("PC programs",()=>{
  it("roundtrips collection backup without executable data",()=>{const rows=parseSavedPrograms([{id:"1",name:"A",rating:5,installedVersion:"2.0",notes:"Test",command:"evil"}]);expect(readProgramBackup(JSON.parse(programBackup(rows)))).toEqual(rows);expect(rows[0]).not.toHaveProperty("command");});
  it("rejects foreign backup format",()=>expect(()=>readProgramBackup({schema:"other",version:1,items:[]})).toThrow());
 });
+
+import {jellyfinAddress,jellyfinUrls,readPublicInfo} from "./jellyfinModel";
+describe("Jellyfin connection",()=>{it("preserves reverse proxy base paths",()=>expect(jellyfinUrls("https://media.example/jellyfin/").publicInfo).toBe("https://media.example/jellyfin/System/Info/Public"));it("rejects embedded credentials and query secrets",()=>{expect(()=>jellyfinAddress("https://user:pass@media.example")).toThrow();expect(()=>jellyfinAddress("https://media.example?api_key=x")).toThrow();expect(()=>jellyfinAddress("file:///tmp/a")).toThrow();});it("requires a Jellyfin public response",()=>{expect(readPublicInfo({ProductName:"Jellyfin Server",ServerName:"Local",Version:"12.0.0",StartupWizardCompleted:true})).toEqual({name:"Local",version:"12.0.0",setup:true});expect(()=>readPublicInfo({ServerName:"Other",Version:"1"})).toThrow();});});

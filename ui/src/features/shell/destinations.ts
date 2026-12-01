@@ -1,6 +1,6 @@
 /** The sidebar's destinations, in order. */
 export type Destination =
-  "library" | "scrape" | "rename" | "drives" | "torrents" | "games" | "software" | "security" | "activity" | "settings";
+  "library" | "scrape" | "rename" | "drives" | "torrents" | "games" | "software" | "jellyfin" | "security" | "activity" | "settings";
 
 /** Which destination a page belongs to; title and picker pages belong to the Library. */
 export function destinationOf(pathname: string): Destination | null {
@@ -13,6 +13,7 @@ export function destinationOf(pathname: string): Destination | null {
   if (under("/drives")) return "drives";
   if (under("/torrents/games")) return "games";
   if (under("/software")) return "software";
+  if (under("/jellyfin")) return "jellyfin";
   if (under("/security")) return "security";
   if (under("/torrents")) return "torrents";
   if (under("/activity") || under("/history")) return "activity";

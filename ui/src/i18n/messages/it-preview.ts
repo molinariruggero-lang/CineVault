@@ -941,5 +941,6 @@ export const itPreview = {
   "library.home.synopsis": "Trama",
   "shell.page.games": "Giochi PC",
   "shell.page.software": "Programmi PC",
-  "shell.page.security": "Sicurezza"
+  "shell.page.security": "Sicurezza",
+  "shell.page.jellyfin": "Jellyfin"
 } as const;

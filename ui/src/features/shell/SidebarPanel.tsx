@@ -7,6 +7,7 @@ import {
   Gamepad2,
   Monitor,
   LockKeyhole,
+  Tv,
   History,
   LayoutGrid,
   Moon,
@@ -44,7 +45,7 @@ import { useSidebarDrives } from "./useSidebarDrives";
 
 interface NavTarget {
   id: Exclude<Destination, "activity" | "settings">;
-  to: "/library" | "/scrape" | "/rename" | "/drives" | "/torrents" | "/torrents/games" | "/software" | "/security";
+  to: "/library" | "/scrape" | "/rename" | "/drives" | "/torrents" | "/torrents/games" | "/software" | "/jellyfin" | "/security";
   label: MessageKey;
   icon: LucideIcon;
 }
@@ -57,6 +58,7 @@ const NAV: readonly NavTarget[] = [
   { id: "torrents", to: "/torrents", label: "shell.page.torrents", icon: Download },
   { id: "games", to: "/torrents/games", label: "shell.page.games", icon: Gamepad2 },
   { id: "software", to: "/software", label: "shell.page.software", icon: Monitor },
+  { id: "jellyfin", to: "/jellyfin", label: "shell.page.jellyfin", icon: Tv },
   { id: "security", to: "/security", label: "shell.page.security", icon: LockKeyhole },
 ];
 
