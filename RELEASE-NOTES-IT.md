@@ -1,9 +1,9 @@
-# CineVault 1.7.5 IT
+# CineVault 1.7.6 IT
 
-Pacchetto di 50 interventi granulari nel sorgente, documentati in ROADMAP-50-IT.md. Dieci nuovi test mirati.
+- Catalogo multigenere (AND/OR, esclusioni, riepilogo, preferenze).
+- Windows: riuso della chiave TMDB già salvata, verifica credenziale, accesso alle impostazioni Provider. La chiave rimane nel backend.
+- Paginazione: prima/ultima, carica altri con deduplicazione, totale dichiarato distinto dai titoli caricati, ultimo caricamento.
+- Preferenze di esplorazione senza credenziali, salvate localmente.
+- 14 nuovi test frontend e cinque test Rust specifici.
 
-- Catalogo locale: titolo originale, ricerca flessibile, voto personale, stato visto, filtri avanzati, ordinamenti, vista elenco, statistiche, rimozione reversibile.
-- Catalogo TMDB: lingua originale, soglie voto e numero voti, paginazione diretta, annullamento richiesta, filtri locandine, metadati originali.
-- Motori: diagnostica aggregata, stato obsoleto esplicito, orario ultimo aggiornamento, report copiabile senza chiavi API e indirizzi, protezione da richieste sovrapposte per hook.
-
-Il catalogo rimane separato dalla videoteca originale. Non sono stati aggiunti motori nativi né acquisizione automatica da CB01/StreamingCommunity. Test live, Windows e aggiornamento in-app ancora da verificare.
+30 punti del Masterplan 850 con codice (inclusi 8 del commit precedente), ancora da collaudare. Nessun nuovo motore nativo e nessun import automatico da CB01 o StreamingCommunity. La cancellazione delle richieste native ignora la risposta nella UI; il lavoro nativo può concludersi separatamente. La grafica originale e i dati esistenti della videoteca non sono stati modificati intenzionalmente.

@@ -61,3 +61,13 @@ describe("multi-genre discovery",()=>{
  it("does not send unsupported search endpoint parameters",()=>expect(discoveryUrl({...filters,query:"Film",genres:[27],excludedGenres:[35]}).searchParams.has("without_genres")).toBe(false));
  it("omits empty genre parameters",()=>expect(discoveryUrl(filters).searchParams.has("with_genres")).toBe(false));
 });
+
+import {appendBrowseItems,readBrowsePreferences,genreSummary} from "./tmdbCatalogueModel";
+describe("browse preferences and pagination",()=>{
+ it("restores only known preference fields",()=>{const p=readBrowsePreferences({kind:"tv",sort:"rated",genre:"10759",api_key:"secret"});expect(p.kind).toBe("tv");expect(p.genre).toBe("10759");expect(p).not.toHaveProperty("api_key");});
+ it("removes invalid genre ids and conflicts",()=>{const p=readBrowsePreferences({genre:"27",extraGenres:[27,28,999,-1],excludedGenres:[28,35]});expect(p.extraGenres).toEqual([27,28]);expect(p.excludedGenres).toEqual([35]);});
+ it("defaults malformed preferences",()=>{expect(readBrowsePreferences({kind:"bad",year:"9999",minScore:20,columns:"invalid"})).toEqual(readBrowsePreferences(null));});
+ it("deduplicates appended pages",()=>{const a=decodePage({results:[{id:1,title:"A"}]},"movie").items;const b=decodePage({results:[{id:1,title:"A aggiornato"},{id:2,title:"B"}]},"movie").items;expect(appendBrowseItems(a,b).map(e=>e.title)).toEqual(["A aggiornato","B"]);});
+ it("distinguishes provider totals from page results",()=>{expect(decodePage({results:[],total_results:125,total_pages:7},"movie").total).toBe(125);expect(decodePage({results:[]},"movie").total).toBeNull();});
+ it("summarizes included and excluded genres",()=>{expect(genreSummary(defaultGenres("movie"),[27,28],[35],"all")).toBe("Horror + Azione · Esclusi: Commedia");});
+});

@@ -56,6 +56,8 @@ jobs:
         run: |
           bun run typecheck
           bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts
+      - name: Native catalogue tests
+        run: cargo test -p cv-providers catalogue_browse::tests
       - name: Build Windows NSIS installer
         run: bun run tauri build --bundles nsis
       - name: Collect installer

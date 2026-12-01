@@ -18,8 +18,8 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 56. **[CODICE, TEST PENDENTI]** Risolvere conflitti dando precedenza alle inclusioni.
 57. **[CODICE, TEST PENDENTI]** Preservare il filtro singolo già presente.
 58. **[CODICE, TEST PENDENTI]** Omettere i parametri genere incompatibili con ricerca testuale.
-59. [DA SVILUPPARE] Mostrare il riepilogo della combinazione attiva.
-60. [DA SVILUPPARE] Salvare e ripristinare combinazioni di generi.
+59. **[CODICE, TEST PENDENTI]** Mostrare il riepilogo della combinazione attiva.
+60. **[CODICE, TEST PENDENTI]** Salvare e ripristinare combinazioni di generi.
 
 ### Credenziali TMDB
 
@@ -43,7 +43,7 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 75. [DA SVILUPPARE] Mostrare date di uscita italiane quando disponibili.
 76. [DA SVILUPPARE] Separare uscita cinema e digitale.
 77. [DA SVILUPPARE] Filtrare anteprime da uscite effettive.
-78. [DA SVILUPPARE] Mostrare data aggiornamento catalogo.
+78. **[CODICE, TEST PENDENTI]** Mostrare data aggiornamento catalogo.
 79. [DA SVILUPPARE] Aprire la scheda da una novità.
 80. [DA SVILUPPARE] Testare cambio mese e cambio anno.
 
@@ -206,26 +206,26 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 ### Paginazione catalogo
 
 201. [DA SVILUPPARE] Caricare pagina senza cancellare quella precedente.
-202. [DA SVILUPPARE] Accodare risultati con deduplicazione.
-203. [DA SVILUPPARE] Mostrare limite ufficiale di pagine.
-204. [DA SVILUPPARE] Offrire prima pagina.
-205. [DA SVILUPPARE] Offrire ultima pagina consentita.
+202. **[CODICE, TEST PENDENTI]** Accodare risultati con deduplicazione.
+203. **[CODICE, TEST PENDENTI]** Mostrare limite ufficiale di pagine.
+204. **[CODICE, TEST PENDENTI]** Offrire prima pagina.
+205. **[CODICE, TEST PENDENTI]** Offrire ultima pagina consentita.
 206. [DA SVILUPPARE] Ripristinare la pagina dopo dettaglio.
 207. [DA SVILUPPARE] Saltare pagina vuota senza loop.
-208. [DA SVILUPPARE] Mostrare totale riportato dal provider separato dai caricati.
+208. **[CODICE, TEST PENDENTI]** Mostrare totale riportato dal provider separato dai caricati.
 209. [DA SVILUPPARE] Conservare filtri durante navigazione.
 210. [DA SVILUPPARE] Annullare richiesta precedente quando si cambia pagina rapidamente.
 
 ### Preferenze esplorazione
 
-211. [DA SVILUPPARE] Salvare tipo film o serie preferito.
-212. [DA SVILUPPARE] Salvare dimensione locandina.
-213. [DA SVILUPPARE] Salvare ordinamento preferito.
+211. **[CODICE, TEST PENDENTI]** Salvare tipo film o serie preferito.
+212. **[CODICE, TEST PENDENTI]** Salvare dimensione locandina.
+213. **[CODICE, TEST PENDENTI]** Salvare ordinamento preferito.
 214. [DA SVILUPPARE] Salvare paese metadati.
-215. [DA SVILUPPARE] Salvare anni preferiti.
-216. [DA SVILUPPARE] Salvare soglia valutazione.
-217. [DA SVILUPPARE] Salvare soglia numero voti.
-218. [DA SVILUPPARE] Salvare lingua originale preferita.
+215. **[CODICE, TEST PENDENTI]** Salvare anni preferiti.
+216. **[CODICE, TEST PENDENTI]** Salvare soglia valutazione.
+217. **[CODICE, TEST PENDENTI]** Salvare soglia numero voti.
+218. **[CODICE, TEST PENDENTI]** Salvare lingua originale preferita.
 219. [DA SVILUPPARE] Ripristinare default con un comando.
 220. [DA SVILUPPARE] Esportare preferenze senza credenziali.
 

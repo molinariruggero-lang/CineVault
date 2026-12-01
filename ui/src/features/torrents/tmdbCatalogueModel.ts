@@ -54,7 +54,7 @@ export function decodeGenres(data:unknown):BrowseGenre[] {
   if(!Array.isArray(raw))throw Error("Risposta generi TMDB non valida.");
   return raw.flatMap(v=>{const r=object(v);return typeof r.id==="number"&&Number.isSafeInteger(r.id)&&r.id>0&&text(r.name)?[{id:r.id,name:text(r.name)}]:[];}).sort((a,b)=>a.name.localeCompare(b.name,"it"));
 }
-export function decodePage(data:unknown,kind:MediaType):{items:BrowseItem[];pages:number} {
+export function decodePage(data:unknown,kind:MediaType):{items:BrowseItem[];pages:number;total:number|null} {
   const d=object(data);
   if(!Array.isArray(d.results))throw Error("Risposta catalogo TMDB non valida.");
   const found=new Map<number,BrowseItem>();
@@ -69,7 +69,8 @@ export function decodePage(data:unknown,kind:MediaType):{items:BrowseItem[];page
       score:typeof r.vote_average==="number"&&r.vote_average>0&&r.vote_average<=10?r.vote_average:null});
   }
   const pages=typeof d.total_pages==="number"&&Number.isFinite(d.total_pages)?Math.max(1,Math.min(500,Math.trunc(d.total_pages))):1;
-  return {items:[...found.values()],pages};
+  const total=typeof d.total_results==="number"&&Number.isSafeInteger(d.total_results)&&d.total_results>=0?d.total_results:null;
+  return {items:[...found.values()],pages,total};
 }
 export async function fetchMetadata(url:URL,token:string,signal:AbortSignal):Promise<unknown> {
   if(url.origin!=="https://api.themoviedb.org")throw Error("Indirizzo API non consentito.");
@@ -80,4 +81,26 @@ export async function fetchMetadata(url:URL,token:string,signal:AbortSignal):Pro
   if(response.status===429)throw Error("Limite richieste TMDB raggiunto. Riprova più tardi.");
   if(!response.ok)throw Error("TMDB ha restituito HTTP "+response.status+".");
   return response.json();
+}
+
+export function appendBrowseItems(previous:readonly BrowseItem[],next:readonly BrowseItem[]):BrowseItem[] {
+  const found=new Map(previous.map(e=>[e.id,e]));
+  for(const entry of next)found.set(entry.id,entry);
+  return [...found.values()];
+}
+export interface BrowsePreferences {kind:MediaType;year:string;genre:string;extraGenres:number[];excludedGenres:number[];genreMode:"all"|"any";sort:BrowseSort;originalLanguage:string;minScore:number;minVotes:number;onlyPosters:boolean;columns:string;}
+export function readBrowsePreferences(value:unknown):BrowsePreferences {
+  const r=object(value);const kind=r.kind==="tv"?"tv":"movie";
+  const validIds=new Set(defaultGenres(kind).map(g=>g.id));
+  const readIds=(v:unknown)=>genreIds(Array.isArray(v)?v.filter((x):x is number=>typeof x==="number"&&validIds.has(x)):[]);
+  const genre=typeof r.genre==="string"&&validIds.has(Number(r.genre))?r.genre:"";
+  const extraGenres=readIds(r.extraGenres);
+  const included=new Set([...extraGenres,...(genre?[Number(genre)]:[])]);
+  const excludedGenres=readIds(r.excludedGenres).filter(id=>!included.has(id));
+  return {kind,year:typeof r.year==="string"&&/^\d{4}$/.test(r.year)&&Number(r.year)>=1870&&Number(r.year)<=new Date().getFullYear()?r.year:"",genre,extraGenres,excludedGenres,genreMode:r.genreMode==="any"?"any":"all",sort:r.sort==="recent"||r.sort==="rated"?r.sort:"popular",originalLanguage:typeof r.originalLanguage==="string"&&/^[a-z]{2}$/.test(r.originalLanguage)?r.originalLanguage:"",minScore:typeof r.minScore==="number"&&[0,5,6,7,8,9].includes(r.minScore)?r.minScore:0,minVotes:typeof r.minVotes==="number"&&[0,10,50,100,500,1000].includes(r.minVotes)?r.minVotes:0,onlyPosters:r.onlyPosters===true,columns:r.columns==="compact"||r.columns==="large"?r.columns:"normal"};
+}
+export function genreSummary(genres:readonly BrowseGenre[],included:readonly number[],excluded:readonly number[],mode:"all"|"any"):string {
+  const ids=genreIds(included);const omit=genreIds(excluded).filter(id=>!ids.includes(id));
+  const label=(id:number)=>genres.find(g=>g.id===id)?.name??String(id);
+  return (ids.length?ids.map(label).join(mode==="all"?" + ":" / "):"Tutti i generi")+(omit.length?" · Esclusi: "+omit.map(label).join(", "):"");
 }
