@@ -2,7 +2,7 @@ import { useMemo,useState } from "react";
 import { Gamepad2, Download } from "lucide-react";
 import { Button } from "../../components/Button";
 import { TorrentsViewSwitch } from "./TorrentsViewSwitch";
-import { GAME_GENRES,GAME_STORE,OFFICIAL_GAMES,findOfficialGames,filterLocalGames,validateLocalGames,readTorrentFileRecord,readTorrentRecords,matchesGame } from "./pcGamesModel";
+import { GAME_GENRES,GAME_STORE,OFFICIAL_GAMES,findOfficialGames,filterLocalGames,validateLocalGames,readTorrentFileRecord,readTorrentRecords,matchesGame,exportGames,readGamesBackup } from "./pcGamesModel";
 import type {LocalGame,GameStatus,TorrentRecord} from "./pcGamesModel";
 const TORRENT_STORE="cinevault.it.game-torrents.v1";
 const input="rounded border border-line-section bg-surface-card px-2 py-1 text-text";
@@ -19,6 +19,9 @@ export function PcGamesPage(){
  const [name,setName]=useState("");const [newGenre,setNewGenre]=useState("Altro");const [newYear,setNewYear]=useState("");
  const [message,setMessage]=useState(initial.error);const [remove,setRemove]=useState<string|null>(null);
  const [limit,setLimit]=useState(60);
+ const [backup,setBackup]=useState<LocalGame[]|null>(null);
+ function exportBackup(){const url=URL.createObjectURL(new Blob([exportGames(games)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="DrLode-giochi.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),30000);}
+ async function importBackup(file:File){try{if(file.size>8*1024*1024)throw Error("Backup troppo grande.");setBackup(readGamesBackup(JSON.parse(await file.text())));setMessage("Verifica il backup prima di importarlo.");}catch(e){setMessage(String(e));}}
  const official=useMemo(()=>findOfficialGames(query,genre,dist),[query,genre,dist]);
  const local=useMemo(()=>filterLocalGames(games,query,genre,status,year,sort),[games,query,genre,status,year,sort]);
  const genres=mode==="search"?[...new Set(OFFICIAL_GAMES.map(g=>g.genre))]:[...new Set([...GAME_GENRES,...games.map(g=>g.genre)])];
@@ -35,6 +38,7 @@ export function PcGamesPage(){
    {mode==="search"&&<label>Distribuzione <select className={input} value={dist} onChange={e=>setDist(e.target.value)}><option value="">Tutte</option><option value="torrent">Torrent ufficiali</option><option value="launcher">Launcher BitTorrent</option><option value="direct">Download diretto</option></select></label>}
    {mode==="library"&&<><label>Stato <select className={input} value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tutti</option><option value="posseduto">Posseduto</option><option value="installato">Installato</option><option value="completato">Completato</option></select></label><label>Anno <select className={input} value={year} onChange={e=>setYear(e.target.value)}><option value="">Tutti</option>{[...new Set(games.flatMap(g=>g.year===null?[]:[g.year]))].sort((a,b)=>b-a).map(y=><option key={y}>{y}</option>)}</select></label><label>Ordina <select className={input} value={sort} onChange={e=>setSort(e.target.value)}><option value="az">Titolo A–Z</option><option value="year">Anno</option><option value="rating">Voto personale</option></select></label></>}
    <Button size="sm" onClick={()=>{setQuery("");setGenre("");setDist("torrent");setStatus("");setYear("");setLimit(60);}}>Azzera filtri</Button></div>
+   {mode==="library"&&<div className="flex flex-wrap items-center gap-2"><Button size="sm" onClick={exportBackup}>Esporta giochi</Button><label>Importa backup <input type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];if(f)void importBackup(f);e.target.value="";}}/></label>{backup&&<><span>{backup.length} schede nel backup</span><Button size="sm" onClick={()=>{const merged=new Map(backup.map(x=>[x.id,x]));for(const x of games)merged.set(x.id,x);if(persist([...merged.values()]))setBackup(null);}}>Unisci, conserva schede esistenti</Button><Button size="sm" onClick={()=>setBackup(null)}>Annulla</Button></>}</div>}
    {message&&<p role="status">{message}</p>}
    <div className="min-h-0 flex-1 overflow-y-auto">
    {mode==="search"&&<><p className="text-text-muted">Ricerca nel catalogo iniziale di giochi liberi con pagine ufficiali. Non è un motore globale di torrent; disponibilità e versioni vanno verificate sul sito del progetto.</p><p role="status">{official.length} risultati su {OFFICIAL_GAMES.length} giochi catalogati</p><div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">{official.map(g=><article key={g.id} className="flex flex-col gap-2 rounded-xl border border-line-section p-3"><div className="flex aspect-[16/7] items-center justify-center rounded bg-surface-card"><Gamepad2 size={42}/></div><strong>{g.title}</strong><span>{g.genre} · Windows</span><p>{g.description}</p><span className="text-text-muted">{distributionNames[g.distribution]} · {g.source}</span><a className="underline" href={g.url} target="_blank" rel="noopener noreferrer"><Download size={15} className="inline"/> Pagina download ufficiale</a><Button size="sm" disabled={games.some(x=>x.title===g.title)} onClick={()=>add(g.title,g.genre,null)}>Aggiungi alla raccolta</Button></article>)}</div>{!official.length&&<p>Nessun gioco corrisponde ai filtri del catalogo iniziale.</p>}</>}

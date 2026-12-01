@@ -1,0 +1,15 @@
+import {useQuery} from "@tanstack/react-query";
+import {Button} from "../../components/Button";
+import {currentLibraryBackend} from "./libraryBackend";
+import type {LibraryKind} from "./libraryBackend";
+import type {AdvancedLibraryFilters as Filters} from "./advancedLibraryFilters";
+import {EMPTY_ADVANCED} from "./advancedLibraryFilters";
+import {italianGenres} from "./libraryOverviewModel";
+export function AdvancedLibraryFilters({kind,value,onChange,onRatingSort}:{kind:Exclude<LibraryKind,"collections">;value:Filters;onChange:(f:Filters)=>void;onRatingSort:()=>void}){
+ const options=useQuery({queryKey:["library","advanced-facets",kind],queryFn:async()=>{const b=currentLibraryBackend();const read=b.facetValues;const q={kind,sort:[],search:"",filters:[]};if(!read)return {genres:[],audio:[]};const [genres,audio]=await Promise.all([read(q,"genre"),read(q,"audio_language")]);return {genres,audio};},staleTime:60000,retry:false});
+ const genres=options.data?.genres??[];const audio=options.data?.audio??[];
+ const field="rounded border border-line-section bg-surface-card px-2 py-1 text-text";
+ return <details className="shrink-0 mx-6 mb-2 rounded-lg border border-line-section px-3 py-2"><summary className="cursor-pointer">Filtri avanzati{value.genres.length||value.audio||value.year?" · attivi":""}</summary><div className="flex flex-wrap gap-3 items-center mt-2"><label>Anno <select className={field} value={value.year} onChange={e=>onChange({...value,year:e.target.value})}><option value="">Tutti</option>{Array.from({length:231},(_,i)=>2100-i).map(y=><option key={y}>{y}</option>)}</select></label><label>Audio rilevato <select className={field} value={value.audio} onChange={e=>onChange({...value,audio:e.target.value})}><option value="">Tutte le lingue</option>{audio.map(a=><option key={a.value} value={a.value}>{a.label} ({a.count})</option>)}</select></label><label>Generi <select className={field} value={value.mode} onChange={e=>onChange({...value,mode:e.target.value==="all"?"all":"any"})}><option value="any">Almeno uno</option><option value="all">Tutti quelli selezionati</option></select></label><Button size="sm" onClick={onRatingSort}>Ordina per voto personale</Button><Button size="sm" onClick={()=>onChange(EMPTY_ADVANCED)}>Azzera filtri avanzati</Button></div>
+ {options.isPending&&<p role="status">Lettura generi e tracce audio…</p>}{options.isError&&<p role="alert">Impossibile leggere i filtri. <Button size="sm" onClick={()=>void options.refetch()}>Riprova</Button></p>}
+ <div className="flex flex-wrap gap-3 max-h-32 overflow-auto mt-2">{genres.map(g=><label key={g.value} className="flex items-center gap-1"><input type="checkbox" checked={value.genres.includes(g.value)} onChange={e=>onChange({...value,genres:e.target.checked?[...value.genres,g.value]:value.genres.filter(x=>x!==g.value)})}/>{italianGenres([g.label])[0]??g.label} ({g.count})</label>)}</div>{!options.isPending&&!options.isError&&!genres.length&&<p className="text-text-muted">Nessun genere registrato.</p>}</details>;
+}

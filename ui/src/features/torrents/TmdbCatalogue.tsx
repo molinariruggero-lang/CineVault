@@ -7,6 +7,7 @@ import { decodeGenres, decodePage, defaultGenres, mergeGenres, discoveryUrl, fet
 import type { BrowseGenre, BrowseItem, BrowseSort, MediaType, ReleaseWindow } from "./tmdbCatalogueModel";
 import type { CatalogueEntry } from "./catalogueModel";
 import { CataloguePoster } from "./CataloguePoster";
+import { GenreBadges } from "../library/GenreBadges";
 import { CatalogueTitleDetail } from "./CatalogueTitleDetail";
 export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>string}) {
   const desktop=transport()==="desktop";
@@ -110,7 +111,7 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
       <div className={"grid gap-3 "+(columns==="compact"?"grid-cols-[repeat(auto-fill,minmax(125px,1fr))]":columns==="large"?"grid-cols-[repeat(auto-fill,minmax(230px,1fr))]":"grid-cols-[repeat(auto-fill,minmax(170px,1fr))]")}>
         {items.filter(e=>!onlyPosters||!!e.poster).map(e=><article key={e.id} className="flex flex-col gap-2 rounded border border-line-section bg-surface-card p-2">
           <CataloguePoster key={e.poster} url={e.poster} title={e.title}/>
-          <strong>{e.title}</strong><span>{e.year||"Anno sconosciuto"}{e.score===null?"":" · "+e.score.toFixed(1)+"/10"}</span><span className="text-text-muted">{e.genres.map(id=>genres.find(g=>g.id===id)?.name).filter(Boolean).join(" · ")}</span>
+          <strong>{e.title}</strong><span>{e.year||"Anno sconosciuto"}{e.score===null?"":" · "+e.score.toFixed(1)+"/10"}</span><GenreBadges genres={e.genres.flatMap(id=>{const g=genres.find(g=>g.id===id);return g?[g.name]:[];})}/>
           {e.overview&&<details><summary>Trama</summary><p>{e.overview}</p></details>}
           {e.originalTitle&&e.originalTitle!==e.title&&<span className="text-text-muted">Originale: {e.originalTitle}</span>}
           {e.originalLanguage&&<span className="text-text-muted">Lingua originale: {e.originalLanguage.toUpperCase()}</span>}

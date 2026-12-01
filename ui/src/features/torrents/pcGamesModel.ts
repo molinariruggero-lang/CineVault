@@ -53,3 +53,6 @@ export function readTorrentRecords(raw:unknown):TorrentRecord[]{
  }
  return [...map.values()];
 }
+
+export function exportGames(rows:readonly LocalGame[]):string{return JSON.stringify({schema:"cinevault-games",version:1,items:rows},null,2);}
+export function readGamesBackup(value:unknown):LocalGame[]{if(!value||typeof value!=="object"||!("schema" in value)||value.schema!=="cinevault-games"||!("version" in value)||value.version!==1||!("items" in value))throw Error("Backup giochi non compatibile.");return validateLocalGames(value.items);}

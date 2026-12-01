@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { CachedImage } from "../images/CachedImage";
 import { invoke,isTauri } from "@tauri-apps/api/core";
 import { Button } from "../../components/Button";
 import { t } from "../../i18n/catalog";
@@ -17,10 +19,15 @@ export function LibraryOverview({id,type,onOpen,onHide}:{id:string;type:TitleTyp
   const verified=italian.data?.trim()??"";
   const saved=local.data?.plot?.trim()??"";
   const genres=italianGenres(local.data?.genres??[]);
-  return <section aria-label={t("library.preview.label")} className="mx-6 mb-3 mt-2 shrink-0 max-h-[48%] min-h-0 overflow-y-auto rounded-xl border border-line-section bg-surface-card p-4 shadow-lg select-text" aria-busy={local.isPending||italian.isFetching}>
+  const [height,setHeight]=useState(48);
+  const detail=local.data;
+  const directors=detail?.credits.filter(c=>c.kind==="director").map(c=>c.name)??[];
+  const actors=detail?.credits.filter(c=>c.kind==="actor").slice(0,5).map(c=>c.name)??[];
+  return <section aria-label={t("library.preview.label")} className="mx-6 mb-3 mt-2 shrink-0 min-h-0 overflow-y-auto rounded-xl border border-line-section bg-surface-card p-4 shadow-lg select-text" style={{maxHeight:height+"%"}} aria-busy={local.isPending||italian.isFetching}>
     <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-[19px] font-semibold text-text">{local.data?.title||t("library.preview.label")}{local.data?.year? " ("+local.data.year+")":""}</strong><div className="flex gap-2"><Button size="sm" onClick={onOpen}>{t("library.preview.open")}</Button><Button size="sm" icon={X} variant="ghost" onClick={onHide}>{t("library.preview.hide")}</Button></div></div>
     {local.isPending?<p role="status">{t("library.preview.loading")}</p>:local.isError?<div role="alert">{t("library.preview.error")} <Button size="sm" onClick={()=>void local.refetch()}>{t("library.preview.retry")}</Button></div>:<>
-      <div className="my-3"><GenreBadges genres={genres}/></div>
+      <div className="flex items-center gap-3 my-3"><label className="flex gap-2 items-center">Altezza trama <input type="range" min={25} max={70} value={height} onChange={e=>setHeight(Number(e.target.value))}/></label></div>
+      <div className="flex gap-4 mb-3">{detail?.poster&&<CachedImage imageKey={detail.poster.key} size="grid" alt="" thumbhash={detail.poster.thumbhash} ambient={detail.poster.ambient} className="w-[82px] aspect-[2/3] shrink-0 rounded-lg"/>}<div className="flex flex-col gap-2 min-w-0"><GenreBadges genres={genres}/>{!!detail?.runtime_minutes&&<span>Durata: {detail.runtime_minutes} min</span>}{directors.length>0&&<span>Regia: {directors.join(", ")}</span>}{actors.length>0&&<span>Cast: {actors.join(", ")}</span>}{detail?.user_rating!=null&&<span>Voto personale: {(detail.user_rating/2).toLocaleString("it-IT")} / 5</span>}</div></div>
       {italian.isFetching&&<p role="status" className="text-text-muted">{t("library.preview.checking")}</p>}
       <div className="rounded-lg border border-line-section bg-surface-card p-4"><div className="flex items-center gap-2"><BookOpen size={16}/><strong className="text-[14px]">{t("library.home.synopsis")}</strong><span className="text-text-muted ml-auto text-[11px]">{verified?t("library.preview.italian"):saved?t("library.preview.saved"):t("library.preview.noPlot")}</span></div>
       {(verified||saved)&&<p className="mt-3 whitespace-pre-wrap break-words text-[14px] leading-[1.7] text-text">{verified||saved}</p>}</div>

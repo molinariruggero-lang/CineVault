@@ -6,6 +6,8 @@ import type { CatalogueEntry } from "./catalogueModel";
 import { TorrentsViewSwitch } from "./TorrentsViewSwitch";
 import { TmdbCatalogue } from "./TmdbCatalogue";
 import { CataloguePoster } from "./CataloguePoster";
+import { GenreBadges } from "../library/GenreBadges";
+import { parseCatalogueCsv } from "./catalogueCsv";
 const STORE = "cinevault.it.catalogue.v1";
 function load(): CatalogueEntry[] { try { return parseCatalogue(JSON.parse(localStorage.getItem(STORE) ?? "[]")); } catch { return []; } }
 export function CataloguePage() {
@@ -49,7 +51,8 @@ export function CataloguePage() {
     setImporting(true);
     try {
       if(file.size>8*1024*1024)throw Error("File troppo grande (massimo 8 MB).");
-      const added=parseCatalogue(JSON.parse(await file.text()));
+      const raw=await file.text();
+      const added=/\.csv$/i.test(file.name)?parseCatalogueCsv(raw):parseCatalogue(JSON.parse(raw));
       if(!added.length)throw Error("Nessun titolo valido nel file.");
       saveEntries(added);
     } catch(e) {setStatus("Importazione non riuscita: "+(e instanceof Error?e.message:String(e)));}
@@ -60,7 +63,7 @@ export function CataloguePage() {
     <div className="flex gap-2"><Button size="sm" onClick={()=>setMode("tmdb")}>Esplora TMDB</Button><Button size="sm" onClick={()=>setMode("local")}>Catalogo locale ({entries.length})</Button></div>
     {mode==="tmdb" ? <TmdbCatalogue onSave={(added)=>{try {saveEntries(added);return "Salvati "+added.length+" metadati nel catalogo locale.";}catch(e){return "Salvataggio non riuscito: "+(e instanceof Error?e.message:String(e));}}}/> : <>
     <p className="text-text-muted">Importa metadati JSON di cataloghi che puoi utilizzare. Nessun video viene scaricato. L'importazione automatica da siti esterni non è disponibile.</p>
-    <label>Importa catalogo JSON <input type="file" disabled={importing} accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];if(f)void importFile(f);e.target.value="";}}/></label>
+    <label>Importa catalogo JSON o CSV <input type="file" disabled={importing} accept=".json,.csv,application/json,text/csv" onChange={e=>{const f=e.target.files?.[0];if(f)void importFile(f);e.target.value="";}}/></label>
     <div className="flex items-center gap-2"><Button size="sm" disabled={!entries.length||importing} onClick={exportFile}>Esporta catalogo JSON</Button>{importing&&<span role="status">Importazione…</span>}</div>
     <p className="text-text-muted">Campi: title/titolo, year/anno, kind/tipo, genres/generi, overview/trama, poster/locandina, source/fonte.</p>
     {status && <p role="status">{status}</p>}
@@ -85,7 +88,7 @@ export function CataloguePage() {
       <div className={layout==="list"?"flex flex-col gap-2":"grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3"}>
         {filtered.slice(0,limit).map((e,i)=><article key={e.kind+"|"+(e.tmdbId??(e.title+"|"+e.year))+"|"+i} className="flex flex-col gap-2 rounded border border-line-section bg-surface-card p-2">
           {layout==="grid"&&<CataloguePoster key={showPosters?e.poster:""} url={showPosters?e.poster:""} title={e.title}/>}
-          <strong>{e.title}</strong><span>{e.year??"Anno sconosciuto"} · {e.kind==="show"?"Serie TV":"Film"}</span><span className="text-text-muted">{e.genres.join(" · ")}</span>
+          <strong>{e.title}</strong><span>{e.year??"Anno sconosciuto"} · {e.kind==="show"?"Serie TV":"Film"}</span><GenreBadges genres={e.genres}/>
           {e.originalTitle&&e.originalTitle!==e.title&&<span className="text-text-muted">Originale: {e.originalTitle}</span>}
           {e.score!==undefined&&<span>TMDB: {e.score.toFixed(1)}/10</span>}
           {e.overview&&<details><summary>Trama</summary><p>{e.overview}</p></details>}

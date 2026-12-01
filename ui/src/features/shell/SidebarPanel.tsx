@@ -183,7 +183,7 @@ export function SidebarPanel({ platform, variant = "panel" }: SidebarPanelProps)
                 mac && "sr-only",
               )}
             >
-              CineVault
+              Dr.Lode Videoteca
             </span>
             {mac ? <span data-tauri-drag-region className="grow" /> : null}
             {drawer ? null : (

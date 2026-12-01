@@ -25,6 +25,8 @@ import type { TitleTarget } from "./useLibraryActions";
 import type { PaneFit } from "./usePaneFit";
 import { useLibraryListing } from "./useLibraryListing";
 import { LibraryOverview } from "./LibraryOverview";
+import { AdvancedLibraryFilters } from "./AdvancedLibraryFilters";
+import { EMPTY_ADVANCED,advancedChips,advancedFacets } from "./advancedLibraryFilters";
 
 interface TitlesViewProps {
   type: TitleType;
@@ -48,14 +50,15 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
   const { setFilters, clearFilters, setSort, setColumnHidden } = useLibraryStore.getState();
   const ratingSource = usePreferredSource();
 
+  const [advanced,setAdvanced]=useState(EMPTY_ADVANCED);
   const typed = useMemo(() => parseQuery(text), [text]);
   const baseChips = useMemo(
-    () => [...filterChips(state.filters), ...typed.chips],
-    [state.filters, typed.chips],
+    () => [...filterChips(state.filters), ...typed.chips, ...advancedChips(advanced)],
+    [state.filters, typed.chips, advanced],
   );
   // The Needs fixing choices are catalogue chips of the same query, so they combine with every
   // other filter, the search and "All problems".
-  const facets = useMemo(() => fixFacets(state.filters.fix), [state.filters.fix]);
+  const facets = useMemo(() => [...fixFacets(state.filters.fix),...advancedFacets(advanced)], [state.filters.fix,advanced]);
   const query = useMemo(
     () => titleQuery(type, state.sort, baseChips, typed.text, ratingSource, facets),
     [type, state.sort, baseChips, typed.text, ratingSource, facets],
@@ -136,7 +139,7 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
 
   const fixing = state.filters.fix.length > 0;
   const filtered =
-    baseChips.length > 0 || typed.text !== "" || state.filters.problems !== "any" || fixing;
+    baseChips.length > 0 || typed.text !== "" || state.filters.problems !== "any" || fixing || advanced.genres.length>0;
   const everything = useQuery({
     queryKey: ["library", "size-total", kind] as const,
     queryFn: () => currentLibraryBackend().sizeTotal?.(kind) ?? Promise.resolve(null),
@@ -199,6 +202,7 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
         variant="default"
         onClick={() => {
           clearFilters(type);
+          setAdvanced(EMPTY_ADVANCED);
           onClearText();
         }}
       >
@@ -232,6 +236,7 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
         onClearText={onClearText}
         footer={footer}
       />
+      <AdvancedLibraryFilters kind={kind} value={advanced} onChange={setAdvanced} onRatingSort={()=>setSort(type,[{field:"user_rating",descending:true}])}/>
       <div className="relative flex min-h-0 flex-1 flex-col">
       {state.view === "grid" ? (
         <PosterGrid

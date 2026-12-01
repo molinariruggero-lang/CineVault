@@ -11,3 +11,6 @@ describe("PC games catalogue",()=>{
  it("rejects non torrent file names and oversized registrations",()=>{expect(()=>readTorrentFileRecord("a.exe",100)).toThrow();expect(()=>readTorrentFileRecord("a.torrent",17*1024*1024)).toThrow();});
  it("deduplicates file metadata records",()=>{const r=readTorrentFileRecord("a.torrent",100);expect(readTorrentRecords([r,r]).length).toBe(1);});
 });
+
+import {exportGames,readGamesBackup} from "./pcGamesModel";
+describe("Game backups",()=>{it("roundtrips collection",()=>{const rows=validateLocalGames([{id:"1",title:"Test",rating:4}]);expect(readGamesBackup(JSON.parse(exportGames(rows)))).toEqual(rows);});it("rejects unrelated backup formats",()=>expect(()=>readGamesBackup({schema:"other",version:1,items:[]})).toThrow());});
