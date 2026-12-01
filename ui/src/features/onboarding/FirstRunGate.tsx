@@ -1,6 +1,7 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
 import { AppShell } from "../shell/AppShell";
+import { DesktopAccessGate } from "../security/DesktopAccessGate";
 import { OnboardingPage } from "./OnboardingPage";
 import { useFirstRunPhase } from "./useFirstRunPhase";
 
@@ -9,6 +10,10 @@ import { useFirstRunPhase } from "./useFirstRunPhase";
  * window while no library exists, and `/welcome` shows it on its own at any time.
  */
 export function FirstRunGate() {
+  return <DesktopAccessGate><FirstRunContent/></DesktopAccessGate>;
+}
+
+function FirstRunContent() {
   const { phase, finish } = useFirstRunPhase();
   const navigate = useNavigate();
   const welcome = useRouterState({ select: (state) => state.location.pathname === "/welcome" });

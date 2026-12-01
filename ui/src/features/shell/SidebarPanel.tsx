@@ -4,6 +4,9 @@ import {
   ChevronRight,
   Download,
   HardDrive,
+  Gamepad2,
+  Monitor,
+  LockKeyhole,
   History,
   LayoutGrid,
   Moon,
@@ -15,6 +18,7 @@ import {
   Sun,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { isTauri } from "@tauri-apps/api/core";
 
 import { BrandMark } from "../../components/BrandMark";
 import { Icon } from "../../components/Icon";
@@ -40,7 +44,7 @@ import { useSidebarDrives } from "./useSidebarDrives";
 
 interface NavTarget {
   id: Exclude<Destination, "activity" | "settings">;
-  to: "/library" | "/scrape" | "/rename" | "/drives" | "/torrents";
+  to: "/library" | "/scrape" | "/rename" | "/drives" | "/torrents" | "/torrents/games" | "/software" | "/security";
   label: MessageKey;
   icon: LucideIcon;
 }
@@ -51,6 +55,9 @@ const NAV: readonly NavTarget[] = [
   { id: "rename", to: "/rename", label: "shell.page.rename", icon: PenLine },
   { id: "drives", to: "/drives", label: "shell.page.drives", icon: HardDrive },
   { id: "torrents", to: "/torrents", label: "shell.page.torrents", icon: Download },
+  { id: "games", to: "/torrents/games", label: "shell.page.games", icon: Gamepad2 },
+  { id: "software", to: "/software", label: "shell.page.software", icon: Monitor },
+  { id: "security", to: "/security", label: "shell.page.security", icon: LockKeyhole },
 ];
 
 /** A square 28px control of the bottom icon row with an 18px icon. */
@@ -131,7 +138,7 @@ export function SidebarPanel({ platform, variant = "panel" }: SidebarPanelProps)
   const attention = useNeedsAttention().length;
   // "Metadata only" renames nothing, so Rename has no page to offer.
   const metadataOnly = useMetadataOnly();
-  const targets = metadataOnly ? NAV.filter((target) => target.id !== "rename") : NAV;
+  const targets = NAV.filter(target=>(!metadataOnly||target.id!=="rename")&&(target.id!=="security"||isTauri()));
   const tipSide = collapsed ? "right" : "top";
 
   const countOf = (id: NavTarget["id"]): { count?: number | string; tone?: "warn" } => {

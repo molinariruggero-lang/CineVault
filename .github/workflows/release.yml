@@ -55,9 +55,11 @@ jobs:
         working-directory: ui
         run: |
           bun run typecheck
-          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts src/features/library/libraryOverview.test.ts src/features/torrents/pcGamesModel.test.ts
+          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts src/features/library/libraryOverview.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts
       - name: Native catalogue tests
         run: cargo test -p cv-providers catalogue_browse::tests
+      - name: Native desktop access tests
+        run: cargo test -p cinevault-app --bin cinevault-app desktop_access::tests
       - name: Build Windows NSIS installer
         run: bun run tauri build --bundles nsis
       - name: Collect installer

@@ -938,5 +938,8 @@ export const itPreview = {
   "history.toast.failed": "Impossibile annullare {summary}",
   "library.home.checkUpdates": "Aggiorna applicazione",
   "library.home.reviewUpdate": "Aggiorna alla {version}",
-  "library.home.synopsis": "Trama"
+  "library.home.synopsis": "Trama",
+  "shell.page.games": "Giochi PC",
+  "shell.page.software": "Programmi PC",
+  "shell.page.security": "Sicurezza"
 } as const;

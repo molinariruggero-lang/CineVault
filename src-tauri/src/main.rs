@@ -26,6 +26,7 @@ mod collections_ipc;
 mod copies_ipc;
 mod curation_ipc;
 mod detail_ipc;
+mod desktop_access;
 mod drives_ipc;
 mod edit_ipc;
 mod episode_order_ipc;
@@ -86,6 +87,13 @@ fn contained<R: tauri::Runtime>(
     move |invoke| {
         let command = invoke.message.command().to_owned();
         let resolver = invoke.resolver.clone();
+        if !desktop_access::is_access_command(&command) {
+            let allowed = invoke.message.webview().try_state::<desktop_access::DesktopAccess>().is_some_and(|gate| gate.is_unlocked());
+            if !allowed {
+                resolver.reject("Applicazione bloccata. Accedi con la password locale.");
+                return true;
+            }
+        }
         cv_app::guard::contain(&command, || handler(invoke)).unwrap_or_else(|| {
             resolver.reject(format!(
                 "CineVault hit an internal error running {command}."
@@ -158,6 +166,7 @@ fn main() {
         )
         .invoke_handler(contained(builder.invoke_handler()))
         .setup(move |app| {
+            app.manage(desktop_access::DesktopAccess::open(app.path().app_data_dir()?.join("desktop-access")));
             // A portable copy builds its windows here, with the web view profile beside the exe.
             if let Some(windows) = &portable_windows {
                 windows.create(app)?;

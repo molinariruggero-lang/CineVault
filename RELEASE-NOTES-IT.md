@@ -1,9 +1,7 @@
-# CineVault 1.7.9 IT
+# CineVault 1.8.1 IT — pacchetto unico
 
-- Home: tasto Aggiorna applicazione, versione installata, esito del controllo e revisione della nuova release tramite il servizio firmato già esistente.
-- Riquadro della trama ampliato, testo più leggibile e generi colorati nella griglia e nella scheda.
-- Horror rosso, Drammatico giallo, Thriller arancione, Azione blu, Commedia verde, Fantascienza viola; altri colori secondo genere. Due generi visibili sotto le locandine, indicatore degli ulteriori generi.
-- Film per genere nel menu Torrent: navigazione dei metadati locali, categorie, conteggi, anno, ordinamento, trama e caricamento progressivo. Non richiede TMDB; richiede un catalogo precedentemente importato.
-- Tre nuovi test del modello dei colori e della gestione dei generi.
+Comprende il lavoro precedente di 1.7.9 e 1.8.0, più le nuove sezioni Programmi PC e Sicurezza. Giochi PC ora ha una voce dedicata nel menu laterale. Programmi PC: catalogo iniziale di 12 progetti liberi con pagine ufficiali, ricerca, categorie, produttore, licenza, raccolta manuale, versione annotata, voto, note, backup JSON e importazione con conferma. Nessuna installazione automatica.
 
-CB01 non è collegato: il dominio non è stato accessibile alla verifica. Il nuovo browser non ricerca copie dei film né certifica disponibilità video. Traduzione dell'intera applicazione non ancora completa. Verifica UI Windows e aggiornamento dal PC ancora da eseguire.
+Accesso desktop: configurazione obbligatoria di password (12–256 caratteri), hash Argon2id e salt tramite il componente nativo esistente, stato sbloccato solo in memoria, blocco IPC applicativo, blocco dopo 15 minuti inattività, ritardo dopo errori, cambio password, pulsante blocco nella sezione Sicurezza. Credenziale separata dall'accesso browser. Non cifra i file e non protegge da amministratori del sistema. Recupero e Windows Hello non implementati. Conservare la password.
+
+Nove nuovi test (cinque software e quattro native access). Il collaudo effettivo è ancora necessario. Non sono stati implementati tutti i 115 punti: WinGet, rilevamento automatico applicazioni/giochi, nuovi motori, traduzione completa e altre attività rimangono aperti. Il workflow 1.7.9 ha fallito la pubblicazione perché il token Actions non poteva creare il tag con file workflow modificati; nessuna rimozione o riscrittura di release esistenti.

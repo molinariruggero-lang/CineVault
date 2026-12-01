@@ -1,0 +1,30 @@
+export type License="open source"|"freeware";
+export interface Program {id:string;name:string;category:string;publisher:string;description:string;license:License;url:string;}
+export const PROGRAMS:readonly Program[]=[
+ {id:"vlc",name:"VLC",category:"Multimedia",publisher:"VideoLAN",description:"Riproduzione audio e video.",license:"open source",url:"https://www.videolan.org/vlc/"},
+ {id:"libreoffice",name:"LibreOffice",category:"Ufficio",publisher:"The Document Foundation",description:"Documenti, fogli di calcolo e presentazioni.",license:"open source",url:"https://www.libreoffice.org/download/download-libreoffice/"},
+ {id:"7zip",name:"7-Zip",category:"Compressione",publisher:"Igor Pavlov",description:"Gestione archivi compressi.",license:"open source",url:"https://www.7-zip.org/"},
+ {id:"gimp",name:"GIMP",category:"Grafica",publisher:"GIMP Team",description:"Elaborazione delle immagini.",license:"open source",url:"https://www.gimp.org/downloads/"},
+ {id:"blender",name:"Blender",category:"Grafica",publisher:"Blender Foundation",description:"Modellazione e animazione tridimensionale.",license:"open source",url:"https://www.blender.org/download/"},
+ {id:"audacity",name:"Audacity",category:"Multimedia",publisher:"Audacity Team",description:"Registrazione e modifica audio.",license:"open source",url:"https://www.audacityteam.org/download/"},
+ {id:"notepadpp",name:"Notepad++",category:"Sviluppo",publisher:"Notepad++ Team",description:"Editor di testo e codice.",license:"open source",url:"https://notepad-plus-plus.org/downloads/"},
+ {id:"firefox",name:"Firefox",category:"Internet",publisher:"Mozilla",description:"Browser web.",license:"open source",url:"https://www.mozilla.org/firefox/"},
+ {id:"obs",name:"OBS Studio",category:"Multimedia",publisher:"OBS Project",description:"Registrazione dello schermo e streaming.",license:"open source",url:"https://obsproject.com/download"},
+ {id:"keepassxc",name:"KeePassXC",category:"Sicurezza",publisher:"KeePassXC Team",description:"Gestore locale di password.",license:"open source",url:"https://keepassxc.org/download/"},
+ {id:"powertoys",name:"Microsoft PowerToys",category:"Utility",publisher:"Microsoft",description:"Strumenti di produttività per Windows.",license:"open source",url:"https://learn.microsoft.com/windows/powertoys/"},
+ {id:"inkscape",name:"Inkscape",category:"Grafica",publisher:"Inkscape Project",description:"Editor di grafica vettoriale.",license:"open source",url:"https://inkscape.org/release/"}
+];
+export interface SavedProgram {id:string;name:string;category:string;installedVersion:string;rating:number|null;notes:string;}
+export const SOFTWARE_STORE="cinevault.it.programs.v1";
+const str=(v:unknown,n=200)=>typeof v==="string"?v.trim().slice(0,n):"";
+export const norm=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();
+export function matches(text:string,query:string){return norm(query).split(/\s+/).every(w=>norm(text).includes(w));}
+export function searchPrograms(query:string,category:string){return PROGRAMS.filter(p=>(!category||p.category===category)&&matches(p.name+" "+p.publisher+" "+p.description,query));}
+export function parseSavedPrograms(raw:unknown):SavedProgram[]{
+ if(!Array.isArray(raw)||raw.length>10000)throw Error("Raccolta non valida.");
+ const found=new Map<string,SavedProgram>();
+ for(const v of raw){if(!v||typeof v!=="object")continue;const r=v as Record<string,unknown>,id=str(r.id,100),name=str(r.name);if(!id||!name)continue;const rating=typeof r.rating==="number"&&Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5?r.rating:null;found.set(id,{id,name,category:str(r.category,80)||"Altro",installedVersion:str(r.installedVersion,80),rating,notes:str(r.notes,2000)});}
+ return [...found.values()];
+}
+export function programBackup(rows:readonly SavedProgram[]):string{return JSON.stringify({schema:"cinevault-programs",version:1,items:rows},null,2);}
+export function readProgramBackup(raw:unknown):SavedProgram[]{if(!raw||typeof raw!=="object"||!("schema" in raw)||raw.schema!=="cinevault-programs"||!("version" in raw)||raw.version!==1||!("items" in raw))throw Error("Backup non compatibile.");return parseSavedPrograms(raw.items);}
