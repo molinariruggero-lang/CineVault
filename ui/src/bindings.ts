@@ -302,6 +302,8 @@ export const commands = {
 	searchLibraryPeople: (term: string, limit: number) => typedError<PersonHitDto[], LibraryCommandError>(__TAURI_INVOKE("search_library_people", { term, limit })),
 	/**  Lists every provider that has credentials, with its importance and state. */
 	listProviderCredentials: () => typedError<ProviderCredentialsDto[], ProviderCommandError>(__TAURI_INVOKE("list_provider_credentials")),
+	/**  Read official TMDB catalogue metadata with the saved native credential. */
+	catalogueTmdbMetadata: (endpoint: string, params: string[][]) => typedError<string, string>(__TAURI_INVOKE("catalogue_tmdb_metadata", { endpoint, params })),
 	/**  Saves the user's own value for a field. Returns the updated list. */
 	setProviderCredential: (provider: string, field: string, value: string) => typedError<ProviderCredentialsDto[], ProviderCommandError>(__TAURI_INVOKE("set_provider_credential", { provider, field, value })),
 	/**

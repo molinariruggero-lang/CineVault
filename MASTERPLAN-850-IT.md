@@ -1,6 +1,6 @@
 # CineVault — Masterplan 850
 
-800 nuovi interventi numerati 51–850. I primi otto hanno codice nel commit 76b714c ma non ancora collaudato; tutti gli altri sono backlog. Nessuna pretesa di 800 funzionalità già completate. Conservare grafica originale e dati utente. Cataloghi e fonti limitati a metadati ufficiali e contenuti distribuibili con autorizzazione.
+800 nuovi interventi numerati 51–850. I punti marcati CODICE sono stati implementati nel sorgente ma non ancora collaudati; gli altri sono backlog. Nessuna pretesa di 800 funzionalità già completate. Conservare grafica originale e dati utente. Cataloghi e fonti limitati a metadati ufficiali e contenuti distribuibili con autorizzazione.
 
 ## Regole di accettazione
 
@@ -23,16 +23,16 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 
 ### Credenziali TMDB
 
-61. [DA SVILUPPARE] Riutilizzare la chiave dal portachiavi nativo.
-62. [DA SVILUPPARE] Non esporre chiavi al frontend.
-63. [DA SVILUPPARE] Validare la chiave tramite endpoint configuration.
-64. [DA SVILUPPARE] Distinguere chiave assente da chiave rifiutata.
-65. [DA SVILUPPARE] Aprire impostazioni TMDB dal messaggio di errore.
+61. **[CODICE, TEST PENDENTI]** Riutilizzare la chiave dal portachiavi nativo.
+62. **[CODICE, TEST PENDENTI]** Non esporre chiavi al frontend.
+63. **[CODICE, TEST PENDENTI]** Validare la chiave tramite endpoint configuration.
+64. **[CODICE, TEST PENDENTI]** Distinguere chiave assente da chiave rifiutata.
+65. **[CODICE, TEST PENDENTI]** Aprire impostazioni TMDB dal messaggio di errore.
 66. [DA SVILUPPARE] Aggiornare la sessione dopo sostituzione chiave.
 67. [DA SVILUPPARE] Invalidare cache associata a credenziale rimossa.
-68. [DA SVILUPPARE] Mostrare stato autenticazione senza valore segreto.
+68. **[CODICE, TEST PENDENTI]** Mostrare stato autenticazione senza valore segreto.
 69. [DA SVILUPPARE] Verificare rifiuto della chiave scaduta con mock.
-70. [DA SVILUPPARE] Eliminare il secondo campo chiave quando la credenziale nativa è valida.
+70. **[CODICE, TEST PENDENTI]** Eliminare il secondo campo chiave quando la credenziale nativa è valida.
 
 ### Novità cinematografiche
 

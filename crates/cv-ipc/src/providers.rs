@@ -690,3 +690,25 @@ mod tests {
         assert_eq!(unsupported.code.as_deref(), Some("unsupported"));
     }
 }
+
+/// Read only official TMDB catalogue metadata using the native credential store.
+/// The frontend receives JSON metadata, never a secret or a credential-bearing URL.
+pub async fn catalogue_tmdb_metadata(
+    state: &ProvidersState,
+    endpoint: String,
+    params: Vec<Vec<String>>,
+) -> Result<String, String> {
+    let service = &state.service;
+    let http = service.http().ok_or_else(|| "Servizio metadati non disponibile.".to_owned())?;
+    let provider = cv_providers::TmdbProvider::new(http.clone(), service.resolver().clone());
+    let result = provider.catalogue_json(&endpoint, &params).await;
+    match result {
+        Ok(value) => serde_json::to_string(&value).map_err(|_| "Risposta TMDB non valida.".to_owned()),
+        Err(error) => Err(match error.root() {
+            ProviderError::MissingCredentials { .. } => "Chiave TMDB assente: configurala nelle impostazioni Provider.".to_owned(),
+            ProviderError::Auth { .. } => "Chiave TMDB rifiutata: controllala nelle impostazioni Provider.".to_owned(),
+            ProviderError::RateLimited { retry_after_secs, .. } => format!("Limite TMDB raggiunto: riprova tra {retry_after_secs} secondi."),
+            _ => "Richiesta metadati TMDB non riuscita.".to_owned(),
+        }),
+    }
+}

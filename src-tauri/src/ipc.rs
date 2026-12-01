@@ -203,6 +203,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::library_ipc::library_facet_values,
             crate::library_ipc::search_library_people,
             crate::providers_ipc::list_provider_credentials,
+            crate::providers_ipc::catalogue_tmdb_metadata,
             crate::providers_ipc::set_provider_credential,
             crate::providers_ipc::remove_provider_credentials,
             crate::providers_ipc::restore_provider_credentials,

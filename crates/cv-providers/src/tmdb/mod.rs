@@ -13,6 +13,7 @@
 
 mod api;
 mod client;
+mod catalogue_browse;
 mod convert;
 mod details;
 mod language;

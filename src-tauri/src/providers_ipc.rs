@@ -79,3 +79,14 @@ pub fn list_provider_attributions(
 ) -> Result<Vec<ProviderAttributionDto>, ProviderCommandError> {
     cv_ipc::providers::list_provider_attributions(&state)
 }
+
+/// Read official TMDB catalogue metadata with the saved native credential.
+#[tauri::command]
+#[specta::specta]
+pub async fn catalogue_tmdb_metadata(
+    state: State<'_, ProvidersState>,
+    endpoint: String,
+    params: Vec<Vec<String>>,
+) -> Result<String, String> {
+    cv_ipc::providers::catalogue_tmdb_metadata(&state, endpoint, params).await
+}
