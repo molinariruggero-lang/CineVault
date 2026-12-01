@@ -7,6 +7,7 @@ import { decodeGenres, decodePage, defaultGenres, mergeGenres, discoveryUrl, fet
 import type { BrowseGenre, BrowseItem, BrowseSort, MediaType } from "./tmdbCatalogueModel";
 import type { CatalogueEntry } from "./catalogueModel";
 import { CataloguePoster } from "./CataloguePoster";
+import { CatalogueTitleDetail } from "./CatalogueTitleDetail";
 export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>string}) {
   const desktop=transport()==="desktop";
   const navigate=useNavigate();
@@ -29,6 +30,7 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
   const [genresLoaded,setGenresLoaded]=useState(false);
   const [columns,setColumns]=useState(initial.columns);
   const [items,setItems]=useState<BrowseItem[]>([]);
+  const [detailId,setDetailId]=useState<number|null>(null);
   const [page,setPage]=useState(1);
   const [pages,setPages]=useState(1);
   const [total,setTotal]=useState<number|null>(null);
@@ -39,7 +41,7 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
   useEffect(()=>()=>abort.current?.abort(),[]);
   useEffect(()=>{try{localStorage.setItem("cinevault.it.browse.v1",JSON.stringify({kind,year,genre,extraGenres,excludedGenres,genreMode,sort,originalLanguage,minScore,minVotes,onlyPosters,columns}));}catch{/* Preferences are optional; no credentials are saved here. */}},[kind,year,genre,extraGenres,excludedGenres,genreMode,sort,originalLanguage,minScore,minVotes,onlyPosters,columns]);
   function reset(){
-    abort.current?.abort();abort.current=null;setBusy(false);setItems([]);setPage(1);setPageInput("1");setPages(1);setTotal(null);setUpdatedAt(null);setError("");setSaveMessage("");
+    abort.current?.abort();abort.current=null;setBusy(false);setItems([]);setDetailId(null);setPage(1);setPageInput("1");setPages(1);setTotal(null);setUpdatedAt(null);setError("");setSaveMessage("");
   }
   async function requestMetadata(url:URL,signal:AbortSignal):Promise<unknown> {
     if(!desktop)return fetchMetadata(url,token,signal);
@@ -110,6 +112,8 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
           {e.originalTitle&&e.originalTitle!==e.title&&<span className="text-text-muted">Originale: {e.originalTitle}</span>}
           {e.originalLanguage&&<span className="text-text-muted">Lingua originale: {e.originalLanguage.toUpperCase()}</span>}
           <span className="text-text-muted">ID TMDB: {e.id}</span>
+          <Button size="sm" onClick={()=>setDetailId(detailId===e.id?null:e.id)}>{detailId===e.id?"Chiudi dettagli":"Dettagli film / serie"}</Button>
+          {detailId===e.id&&<CatalogueTitleDetail key={kind+"|"+e.id} item={e} kind={kind} request={requestMetadata} onClose={()=>setDetailId(null)}/>}
           <Button size="sm" onClick={()=>save([e])}>Salva nel catalogo</Button>
         </article>)}
       </div>

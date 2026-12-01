@@ -44,7 +44,7 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 76. [DA SVILUPPARE] Separare uscita cinema e digitale.
 77. [DA SVILUPPARE] Filtrare anteprime da uscite effettive.
 78. **[CODICE, TEST PENDENTI]** Mostrare data aggiornamento catalogo.
-79. [DA SVILUPPARE] Aprire la scheda da una novità.
+79. **[CODICE, TEST PENDENTI]** Aprire la scheda da una novità.
 80. [DA SVILUPPARE] Testare cambio mese e cambio anno.
 
 ### Scoperta film
@@ -65,13 +65,13 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 91. [DA SVILUPPARE] Filtrare anno inizio trasmissione.
 92. [DA SVILUPPARE] Filtrare serie concluse.
 93. [DA SVILUPPARE] Filtrare serie in corso.
-94. [DA SVILUPPARE] Mostrare numero stagioni.
-95. [DA SVILUPPARE] Mostrare numero episodi disponibili nei metadati.
-96. [DA SVILUPPARE] Distinguere miniserie e serie regolari.
-97. [DA SVILUPPARE] Mostrare prossimo episodio annunciato.
-98. [DA SVILUPPARE] Mostrare ultimo episodio pubblicato.
+94. **[CODICE, TEST PENDENTI]** Mostrare numero stagioni.
+95. **[CODICE, TEST PENDENTI]** Mostrare numero episodi disponibili nei metadati.
+96. **[CODICE, TEST PENDENTI]** Distinguere miniserie e serie regolari.
+97. **[CODICE, TEST PENDENTI]** Mostrare prossimo episodio annunciato.
+98. **[CODICE, TEST PENDENTI]** Mostrare ultimo episodio pubblicato.
 99. [DA SVILUPPARE] Filtrare emittente ufficiale.
-100. [DA SVILUPPARE] Indicare metadati di programmazione non disponibili.
+100. **[CODICE, TEST PENDENTI]** Indicare metadati di programmazione non disponibili.
 
 ### Home catalogo
 
@@ -88,42 +88,42 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 
 ### Scheda film
 
-111. [DA SVILUPPARE] Mostrare titolo localizzato e originale.
-112. [DA SVILUPPARE] Mostrare sinossi completa espandibile.
-113. [DA SVILUPPARE] Mostrare durata in minuti.
-114. [DA SVILUPPARE] Mostrare regista.
-115. [DA SVILUPPARE] Mostrare cast principale.
-116. [DA SVILUPPARE] Mostrare paesi produzione.
-117. [DA SVILUPPARE] Mostrare certificazione con paese.
-118. [DA SVILUPPARE] Mostrare collezione o saga ufficiale.
+111. **[CODICE, TEST PENDENTI]** Mostrare titolo localizzato e originale.
+112. **[CODICE, TEST PENDENTI]** Mostrare sinossi completa espandibile.
+113. **[CODICE, TEST PENDENTI]** Mostrare durata in minuti.
+114. **[CODICE, TEST PENDENTI]** Mostrare regista.
+115. **[CODICE, TEST PENDENTI]** Mostrare cast principale.
+116. **[CODICE, TEST PENDENTI]** Mostrare paesi produzione.
+117. **[CODICE, TEST PENDENTI]** Mostrare certificazione con paese.
+118. **[CODICE, TEST PENDENTI]** Mostrare collezione o saga ufficiale.
 119. [DA SVILUPPARE] Mostrare collegamento alla scheda TMDB.
-120. [DA SVILUPPARE] Segnalare campi non disponibili.
+120. **[CODICE, TEST PENDENTI]** Segnalare campi non disponibili.
 
 ### Scheda serie
 
-121. [DA SVILUPPARE] Mostrare stato produzione.
-122. [DA SVILUPPARE] Mostrare elenco stagioni.
-123. [DA SVILUPPARE] Separare speciali da stagione uno.
-124. [DA SVILUPPARE] Mostrare locandine delle stagioni.
-125. [DA SVILUPPARE] Mostrare sinossi stagione.
-126. [DA SVILUPPARE] Mostrare date prima e ultima puntata.
-127. [DA SVILUPPARE] Mostrare numero episodi per stagione.
-128. [DA SVILUPPARE] Mostrare creatori.
-129. [DA SVILUPPARE] Mostrare cast serie.
-130. [DA SVILUPPARE] Aprire episodi senza perdere la posizione nel catalogo.
+121. **[CODICE, TEST PENDENTI]** Mostrare stato produzione.
+122. **[CODICE, TEST PENDENTI]** Mostrare elenco stagioni.
+123. **[CODICE, TEST PENDENTI]** Separare speciali da stagione uno.
+124. **[CODICE, TEST PENDENTI]** Mostrare locandine delle stagioni.
+125. **[CODICE, TEST PENDENTI]** Mostrare sinossi stagione.
+126. **[CODICE, TEST PENDENTI]** Mostrare date prima e ultima puntata.
+127. **[CODICE, TEST PENDENTI]** Mostrare numero episodi per stagione.
+128. **[CODICE, TEST PENDENTI]** Mostrare creatori.
+129. **[CODICE, TEST PENDENTI]** Mostrare cast serie.
+130. **[CODICE, TEST PENDENTI]** Aprire episodi senza perdere la posizione nel catalogo.
 
 ### Scheda episodio
 
-131. [DA SVILUPPARE] Mostrare numero stagione e puntata.
-132. [DA SVILUPPARE] Mostrare titolo italiano quando presente.
+131. **[CODICE, TEST PENDENTI]** Mostrare numero stagione e puntata.
+132. **[CODICE, TEST PENDENTI]** Mostrare titolo italiano quando presente.
 133. [DA SVILUPPARE] Mostrare titolo originale in fallback.
-134. [DA SVILUPPARE] Mostrare durata episodio.
-135. [DA SVILUPPARE] Mostrare data trasmissione.
-136. [DA SVILUPPARE] Mostrare trama con protezione spoiler.
-137. [DA SVILUPPARE] Mostrare immagine episodio.
-138. [DA SVILUPPARE] Segnalare episodio futuro.
+134. **[CODICE, TEST PENDENTI]** Mostrare durata episodio.
+135. **[CODICE, TEST PENDENTI]** Mostrare data trasmissione.
+136. **[CODICE, TEST PENDENTI]** Mostrare trama con protezione spoiler.
+137. **[CODICE, TEST PENDENTI]** Mostrare immagine episodio.
+138. **[CODICE, TEST PENDENTI]** Segnalare episodio futuro.
 139. [DA SVILUPPARE] Collegare episodio al file locale corrispondente.
-140. [DA SVILUPPARE] Supportare episodi speciali con numerazione zero.
+140. **[CODICE, TEST PENDENTI]** Supportare episodi speciali con numerazione zero.
 
 ### Saghe
 
