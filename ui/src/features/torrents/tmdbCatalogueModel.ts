@@ -1,7 +1,8 @@
 // Public metadata discovery. No credential persistence; requests only to the official API.
 export type MediaType = "movie" | "tv";
 export type BrowseSort = "popular" | "recent" | "rated";
-export interface BrowseFilters { kind: MediaType; year: string; genre: string; sort: BrowseSort; page: number; query?: string; originalLanguage?:string; minScore?:number; minVotes?:number; genres?:readonly number[]; genreMode?:"all"|"any"; excludedGenres?:readonly number[]; }
+export type ReleaseWindow = "" | "7" | "30" | "upcoming";
+export interface BrowseFilters { kind: MediaType; year: string; genre: string; sort: BrowseSort; page: number; query?: string; originalLanguage?:string; minScore?:number; minVotes?:number; genres?:readonly number[]; genreMode?:"all"|"any"; excludedGenres?:readonly number[]; releaseWindow?:ReleaseWindow; }
 export interface BrowseGenre { id: number; name: string; }
 export function mergeGenres(defaults: readonly BrowseGenre[], fetched: readonly BrowseGenre[]): BrowseGenre[] {
   const map=new Map(defaults.map(g=>[g.id,g]));for(const g of fetched)map.set(g.id,g);return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"it"));
@@ -19,6 +20,12 @@ export function genreParameters(included:readonly number[],excluded:readonly num
   const include=genreIds(included);const exclude=genreIds(excluded).filter(id=>!include.includes(id));
   return {include:include.join(mode==="any"?"|":","),exclude:exclude.join(",")};
 }
+export function releaseWindowDates(window:ReleaseWindow,today=new Date().toISOString().slice(0,10)):{from:string;to:string}|null {
+  if(!window)return null;
+  const date=new Date(today+"T00:00:00Z");if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==today)throw Error("Data non valida.");
+  const offset=(days:number)=>{const copy=new Date(date);copy.setUTCDate(copy.getUTCDate()+days);return copy.toISOString().slice(0,10);};
+  return window==="upcoming"?{from:offset(1),to:offset(90)}:{from:offset(1-Number(window)),to:today};
+}
 export function discoveryUrl(f: BrowseFilters): URL {
   const query=f.query?.trim()??"";
   const url = new URL("https://api.themoviedb.org/3/"+(query?"search":"discover")+"/"+f.kind);
@@ -31,6 +38,7 @@ export function discoveryUrl(f: BrowseFilters): URL {
     return url;
   }
   const date = f.kind==="movie"?"primary_release_date":"first_air_date";
+  const window=releaseWindowDates(f.releaseWindow??"");
   url.searchParams.set("sort_by", f.sort==="recent"?date+".desc":f.sort==="rated"?"vote_average.desc":"popularity.desc");
   if(f.sort==="rated") url.searchParams.set("vote_count.gte","100");
   if(f.sort==="recent") url.searchParams.set(date+".lte",new Date().toISOString().slice(0,10));
@@ -38,6 +46,7 @@ export function discoveryUrl(f: BrowseFilters): URL {
     if(f.kind==="movie")url.searchParams.set("primary_release_year",f.year);
     else {url.searchParams.set("first_air_date.gte",f.year+"-01-01");const end=f.year+"-12-31";const today=new Date().toISOString().slice(0,10);url.searchParams.set("first_air_date.lte",f.sort==="recent"&&today<end?today:end);}
   }
+  if(window){url.searchParams.delete("primary_release_year");url.searchParams.set(date+".gte",window.from);url.searchParams.set(date+".lte",window.to);if(f.releaseWindow==="upcoming")url.searchParams.set("sort_by",date+".asc");}
   const ids=f.genres??(/^[1-9]\d*$/.test(f.genre)?[Number(f.genre)]:[]);
   const genres=genreParameters(ids,f.excludedGenres??[],f.genreMode);
   if(genres.include)url.searchParams.set("with_genres",genres.include);

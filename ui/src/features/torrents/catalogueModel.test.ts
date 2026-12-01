@@ -83,3 +83,12 @@ describe("catalogue detail and TV metadata",()=>{
   it("handles dates without timezone shifts or invalid calendar values",()=>{expect(validDate("2024-02-29")).toBe("2024-02-29");expect(validDate("2025-02-29")).toBe("");expect(localDate("2026-01-01")).toBe("01/01/2026");expect(isFutureDate("2026-12-02","2026-12-01")).toBe(true);});
   it("restricts artwork to official TMDB image paths",()=>{expect(imageUrl("https://other.invalid/img.jpg")).toBe("");expect(imageUrl("/abc.jpg","w185")).toBe("https://image.tmdb.org/t/p/w185/abc.jpg");});
 });
+
+import {releaseWindowDates} from "./tmdbCatalogueModel";
+describe("release date windows",()=>{
+ it("counts seven calendar days crossing a year",()=>expect(releaseWindowDates("7","2026-01-03")).toEqual({from:"2025-12-28",to:"2026-01-03"}));
+ it("counts thirty days crossing a leap February",()=>expect(releaseWindowDates("30","2024-03-01")).toEqual({from:"2024-02-01",to:"2024-03-01"}));
+ it("excludes today from upcoming titles",()=>expect(releaseWindowDates("upcoming","2026-12-01")).toEqual({from:"2026-12-02",to:"2027-03-01"}));
+ it("uses date bounds and removes conflicting year",()=>{const u=discoveryUrl({kind:"movie",year:"2020",genre:"",sort:"recent",page:1,releaseWindow:"7"});expect(u.searchParams.has("primary_release_year")).toBe(false);expect(u.searchParams.get("primary_release_date.gte")).toBeTruthy();expect(u.searchParams.get("primary_release_date.lte")).toBeTruthy();});
+ it("uses first air dates for TV and omits discovery filters on text search",()=>{const f={kind:"tv" as const,year:"",genre:"",sort:"popular" as const,page:1,releaseWindow:"upcoming" as const};expect(discoveryUrl(f).searchParams.get("sort_by")).toBe("first_air_date.asc");expect(discoveryUrl({...f,query:"A"}).searchParams.has("first_air_date.gte")).toBe(false);});
+});

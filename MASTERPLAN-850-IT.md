@@ -39,13 +39,13 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 71. [DA SVILUPPARE] Creare corsia uscite ultimi 7 giorni.
 72. [DA SVILUPPARE] Creare corsia uscite ultimi 30 giorni.
 73. [DA SVILUPPARE] Creare corsia film in arrivo.
-74. [DA SVILUPPARE] Limitare le novità a date non future.
+74. **[CODICE, TEST PENDENTI]** Limitare le novità a date non future.
 75. [DA SVILUPPARE] Mostrare date di uscita italiane quando disponibili.
 76. [DA SVILUPPARE] Separare uscita cinema e digitale.
 77. [DA SVILUPPARE] Filtrare anteprime da uscite effettive.
 78. **[CODICE, TEST PENDENTI]** Mostrare data aggiornamento catalogo.
 79. **[CODICE, TEST PENDENTI]** Aprire la scheda da una novità.
-80. [DA SVILUPPARE] Testare cambio mese e cambio anno.
+80. **[CODICE, TEST PENDENTI]** Testare cambio mese e cambio anno.
 
 ### Scoperta film
 

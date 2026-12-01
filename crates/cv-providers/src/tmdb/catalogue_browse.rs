@@ -52,6 +52,7 @@ fn catalogue_params(endpoint: &str, values: &[Vec<String>]) -> Result<Params, Pr
             "vote_count.gte" => "vote_count.gte",
             "vote_average.gte" => "vote_average.gte",
             "primary_release_date.lte" => "primary_release_date.lte",
+            "primary_release_date.gte" => "primary_release_date.gte",
             "first_air_date.gte" => "first_air_date.gte",
             "first_air_date.lte" => "first_air_date.lte",
             "with_genres" => "with_genres",

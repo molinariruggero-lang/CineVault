@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { transport } from "../../lib/transport";
 import { Button } from "../../components/Button";
 import { decodeGenres, decodePage, defaultGenres, mergeGenres, discoveryUrl, fetchMetadata, appendBrowseItems, readBrowsePreferences, genreSummary } from "./tmdbCatalogueModel";
-import type { BrowseGenre, BrowseItem, BrowseSort, MediaType } from "./tmdbCatalogueModel";
+import type { BrowseGenre, BrowseItem, BrowseSort, MediaType, ReleaseWindow } from "./tmdbCatalogueModel";
 import type { CatalogueEntry } from "./catalogueModel";
 import { CataloguePoster } from "./CataloguePoster";
 import { CatalogueTitleDetail } from "./CatalogueTitleDetail";
@@ -31,6 +31,7 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
   const [columns,setColumns]=useState(initial.columns);
   const [items,setItems]=useState<BrowseItem[]>([]);
   const [detailId,setDetailId]=useState<number|null>(null);
+  const [releaseWindow,setReleaseWindow]=useState<ReleaseWindow>("");
   const [page,setPage]=useState(1);
   const [pages,setPages]=useState(1);
   const [total,setTotal]=useState<number|null>(null);
@@ -59,7 +60,7 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
     const timeout=window.setTimeout(()=>controller.abort(),20000);
     try {
       const genreUrl=new URL("https://api.themoviedb.org/3/genre/"+kind+"/list?language=it-IT");
-      const [g,d]=await Promise.all([genresLoaded?Promise.resolve(null):requestMetadata(genreUrl,controller.signal),requestMetadata(discoveryUrl({kind,year,genre,sort,page:target,query,originalLanguage,minScore,minVotes,genres:[...(genre?[Number(genre)]:[]),...extraGenres],excludedGenres,genreMode}),controller.signal)]);
+      const [g,d]=await Promise.all([genresLoaded?Promise.resolve(null):requestMetadata(genreUrl,controller.signal),requestMetadata(discoveryUrl({kind,year,genre,sort,page:target,query,originalLanguage,minScore,minVotes,genres:[...(genre?[Number(genre)]:[]),...extraGenres],excludedGenres,genreMode,releaseWindow}),controller.signal)]);
       if(abort.current!==controller)return;
       const decoded=decodePage(d,kind);if(g!==null){setGenres(mergeGenres(defaultGenres(kind),decodeGenres(g)));setGenresLoaded(true);}setItems(old=>append?appendBrowseItems(old,decoded.items):decoded.items);setAuthStatus("Valida");setPages(decoded.pages);setTotal(decoded.total);setUpdatedAt(Date.now());setPage(target);setPageInput(String(target));
     } catch(e) {if(abort.current===controller){const message=controller.signal.aborted?"Richiesta interrotta o tempo scaduto.":typeof e==="string"?e:e instanceof Error?e.message:"Errore TMDB.";setError(message);if(!controller.signal.aborted)setAuthStatus("Ultima richiesta non riuscita");}}
@@ -75,14 +76,15 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
       {!desktop&&<label>Chiave API v3 / token di lettura <input type="password" autoComplete="off" className="rounded border border-line-section bg-surface-card p-1" value={token} onChange={e=>{reset();setToken(e.target.value);setAuthStatus("Non verificata");setGenres(defaultGenres(kind));setGenresLoaded(false);}}/></label>}
       <label>Tipo <select value={kind} onChange={e=>{reset();const k=e.target.value==="tv"?"tv":"movie";setKind(k);setGenre("");setExtraGenres([]);setExcludedGenres([]);setGenres(defaultGenres(k));setGenresLoaded(false);}}><option value="movie">Film</option><option value="tv">Serie TV</option></select></label>
       <label>Titolo (facoltativo) <input className="rounded border border-line-section bg-surface-card p-1" value={query} onChange={e=>{reset();setQuery(e.target.value);}}/></label>
-      <label>Anno <select value={year} onChange={e=>{reset();setYear(e.target.value);}}><option value="">Tutti</option>{Array.from({length:new Date().getFullYear()-1870+1},(_,i)=>new Date().getFullYear()-i).map(y=><option key={y}>{y}</option>)}</select></label>
+      <label>Anno <select disabled={!!releaseWindow&&!query.trim()} value={year} onChange={e=>{reset();setYear(e.target.value);}}><option value="">Tutti</option>{Array.from({length:new Date().getFullYear()-1870+1},(_,i)=>new Date().getFullYear()-i).map(y=><option key={y}>{y}</option>)}</select></label>
       <label>Genere <select disabled={!!query.trim()} value={genre} onChange={e=>{reset();setGenre(e.target.value);}}><option value="">Tutti</option>{genres.map(g=><option value={g.id} key={g.id}>{g.name}</option>)}</select></label>
-      <label>Ordina <select disabled={!!query.trim()} value={sort} onChange={e=>{reset();setSort(e.target.value as BrowseSort);}}><option value="popular">Popolarità</option><option value="recent">Più recenti</option><option value="rated">Più votati</option></select></label>
+      <label>Uscite <select disabled={!!query.trim()} value={releaseWindow} onChange={e=>{reset();setYear("");setReleaseWindow(e.target.value as ReleaseWindow);}}><option value="">Tutte</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="upcoming">Prossimi 90 giorni</option></select></label>
+      <label>Ordina <select disabled={!!query.trim()||releaseWindow==="upcoming"} value={sort} onChange={e=>{reset();setSort(e.target.value as BrowseSort);}}><option value="popular">Popolarità</option><option value="recent">Più recenti</option><option value="rated">Più votati</option></select></label>
       <label>Lingua originale <select disabled={!!query.trim()} value={originalLanguage} onChange={e=>{reset();setOriginalLanguage(e.target.value);}}><option value="">Tutte</option><option value="it">Italiano</option><option value="en">Inglese</option><option value="fr">Francese</option><option value="es">Spagnolo</option><option value="de">Tedesco</option><option value="ja">Giapponese</option><option value="ko">Coreano</option></select></label>
       <label>Voto minimo <select disabled={!!query.trim()} value={minScore} onChange={e=>{reset();setMinScore(Number(e.target.value));}}>{[0,5,6,7,8,9].map(n=><option key={n} value={n}>{n||"Tutti"}</option>)}</select></label>
       <label>Numero voti minimo <select disabled={!!query.trim()} value={minVotes} onChange={e=>{reset();setMinVotes(Number(e.target.value));}}>{[0,10,50,100,500,1000].map(n=><option key={n} value={n}>{n||"Tutti"}</option>)}</select></label>
       <Button disabled={busy||!ready} onClick={()=>void search(1)}>{busy?"Caricamento…":"Esplora"}</Button>
-      <Button size="sm" onClick={()=>{reset();setQuery("");setYear("");setGenre("");setExtraGenres([]);setExcludedGenres([]);setGenreMode("all");setSort("popular");setOriginalLanguage("");setMinScore(0);setMinVotes(0);setOnlyPosters(false);setColumns("normal");}}>Azzera filtri</Button>
+      <Button size="sm" onClick={()=>{reset();setQuery("");setYear("");setReleaseWindow("");setGenre("");setExtraGenres([]);setExcludedGenres([]);setGenreMode("all");setSort("popular");setOriginalLanguage("");setMinScore(0);setMinVotes(0);setOnlyPosters(false);setColumns("normal");}}>Azzera filtri</Button>
     </div>
     <div role="group" aria-label="Categorie" className="flex flex-wrap gap-1.5"><Button size="sm" disabled={!!query.trim()} onClick={()=>{reset();setGenre("");}}>Tutti</Button>{genres.map(g=><button type="button" key={g.id} aria-pressed={genre===String(g.id)} disabled={!!query.trim()} onClick={()=>{reset();setGenre(String(g.id));}} className={"rounded border border-line-section px-2 py-1 text-text "+(genre===String(g.id)?"font-bold bg-surface-card":"")}>{g.name}</button>)}</div>
     <details className="rounded border border-line-section p-2">
@@ -93,6 +95,7 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
       <Button size="sm" onClick={()=>{reset();setGenre("");setExtraGenres([]);setExcludedGenres([]);setGenreMode("all");}}>Azzera generi</Button>
       <p className="text-text-muted">I filtri riguardano il catalogo cinematografico TMDB, non la lingua audio o la disponibilità dei file.</p>
     </details>
+    {releaseWindow&&!query.trim()&&<p className="text-text-muted">Intervallo attivo: {releaseWindow==="upcoming"?"prossimi 90 giorni":"ultimi "+releaseWindow+" giorni"}. Date primarie TMDB; la data italiana può differire.</p>}
     {!genresLoaded&&<p className="text-text-muted">Generi disponibili da subito; Esplora aggiorna le categorie dalla fonte ufficiale.</p>}
     <label>Dimensione locandine <select value={columns} onChange={e=>setColumns(e.target.value)}><option value="compact">Compatte</option><option value="normal">Normali</option><option value="large">Grandi</option></select></label>
     <label><input type="checkbox" checked={onlyPosters} onChange={e=>setOnlyPosters(e.target.checked)}/> Mostra solo titoli con locandina</label>
