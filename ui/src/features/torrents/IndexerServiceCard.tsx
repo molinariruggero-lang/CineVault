@@ -165,6 +165,8 @@ export function IndexerServiceCard({
 }: IndexerServiceCardProps) {
   const { status } = service;
   const [password, setPassword] = useState<string | null>(null);
+  const [query,setQuery]=useState("");
+  const [filter,setFilter]=useState("all");
   const state = stateTag(status);
   const canDownload = status?.state === "notInstalled" || status?.state === "failed";
   const running = status?.state === "running";
@@ -300,12 +302,12 @@ export function IndexerServiceCard({
         />
       ) : null}
       {on && service.indexers.length > 0 ? (
-        <ul
+        <><div className="flex flex-wrap items-center gap-3 px-4 py-2"><span>Indicizzatori configurati: {service.indexers.length} · attivi: {service.indexers.filter(i=>!i.userOff).length} · funzionanti: {service.indexers.filter(i=>!i.userOff&&i.state==="working").length}</span><label>Cerca motore <input value={query} onChange={e=>setQuery(e.target.value)} className="rounded border border-line-section bg-surface-card p-1"/></label><label>Stato <select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tutti</option><option value="on">Attivi</option><option value="off">Disattivati</option><option value="working">Funzionanti</option><option value="issues">Da verificare</option></select></label></div><ul
           aria-label={t("torrents.indexer.listLabel")}
           className="m-0 list-none p-0"
           data-testid="indexer-list"
         >
-          {service.indexers.map((indexer) => (
+          {service.indexers.filter(i=>i.name.toLowerCase().includes(query.trim().toLowerCase())&&(filter==="all"||(filter==="on"&&!i.userOff)||(filter==="off"&&i.userOff)||(filter==="working"&&!i.userOff&&i.state==="working")||(filter==="issues"&&!i.userOff&&i.state!=="working"))).map((indexer) => (
             <IndexerRow
               key={indexer.id}
               indexer={indexer}
@@ -316,7 +318,7 @@ export function IndexerServiceCard({
               }}
             />
           ))}
-        </ul>
+        </ul></>
       ) : null}
     </section>
   );

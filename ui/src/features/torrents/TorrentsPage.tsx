@@ -612,7 +612,8 @@ function TorrentsContent() {
             </label>
             {genrePending ? <span role="status">Verifica dei generi…</span> : null}
             {genre && !genrePending && genreState.key === genreRequestKey && genreState.errors > 0 ? <span role="status">Metadati non disponibili per {genreState.errors} titoli; prova senza filtro genere.</span> : null}
-            {genre ? <span>Filtro sui titoli restituiti dalla ricerca; usa il Catalogo per sfogliare tutti i titoli importati.</span> : null}
+            {genre ? <span>Il filtro si applica ai suggerimenti di titolo, non ai risultati grezzi dei motori.</span> : null}
+            <Button size="sm" onClick={()=>void navigate({to:"/torrents/catalogue"})}>Sfoglia film e serie per genere</Button>
           </> : null}
           <label className="flex items-center gap-2"><input type="checkbox" checked={italianFirst} onChange={(e) => setItalianFirst(e.target.checked)} /> Italiano indicato in cima</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={italianOnly} onChange={(e) => setItalianOnly(e.target.checked)} /> Solo indicazione ITA</label>
@@ -636,6 +637,7 @@ function TorrentsContent() {
             {releases.sources.map(s => { const p = releases.providers.find(p => p.provider === s.id); return <div key={s.id} className="flex flex-wrap items-center gap-2"><strong>{sourceName(s.id, releases.sources)}</strong><span>{s.skipped !== null ? `Esclusa: ${String(s.skipped)}` : p === undefined ? "In attesa" : `${p.state === "done" ? "Risposta" : p.state === "searching" ? "Ricerca" : p.state === "failed" ? "Errore" : p.state === "rejected" ? "Rifiutata" : p.state === "needs-key" ? "Chiave necessaria" : "Non disponibile"} · ${p.count} risultati`}</span>{p?.reason && <span className="text-text-muted">{p.reason}</span>}{p?.retryable && p.state !== "searching" && p.state !== "done" && <Button size="sm" onClick={() => releases.retry(s.id)}>Riprova</Button>}</div>; })}
             <span>Risultati non corrispondenti esclusi: {Math.max(0, releases.releases.length - matching.length)}</span>
             <Button size="sm" variant="ghost" onClick={() => void navigate({ to: "/settings", search: { section: "torrents" } })}>Impostazioni fonti</Button>
+            <Button size="sm" variant="ghost" onClick={()=>void navigate({to:"/torrents/engines"})}>Motori</Button>
           </div>
         </details>}
         <div

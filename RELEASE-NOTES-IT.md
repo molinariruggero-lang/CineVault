@@ -1,8 +1,9 @@
-# CineVault 1.7.3 IT
+# CineVault 1.7.4 IT
 
-- Esplorazione TMDB in italiano: film e serie, filtri per anno e genere, novità, popolarità, voto e ricerca per titolo separata.
-- Paginazione e salvataggio dei metadati nel catalogo locale, deduplicazione per ID TMDB e tipo, esportazione JSON e ordinamenti.
-- Suggerimenti dei titoli: limite backend da 12 a 40 per tipo; segnalazione metadati mancanti durante il filtro genere.
-- Traduzioni aggiuntive, nuovi test automatici e canale aggiornamenti firmato invariato.
+- Catalogo per film e serie con 19 generi film e 16 generi TV subito disponibili, aggiornati dalla fonte ufficiale TMDB.
+- Accesso al catalogo dalla ricerca, selezione rapida delle categorie e tre dimensioni delle locandine.
+- Supporto chiave API v3 oppure token di lettura in memoria, gestione poster mancanti.
+- Nuova sezione Motori, accesso alle fonti esistenti, conteggi, filtri per stato, ricerca degli indicizzatori configurati.
+- Due test supplementari dei generi.
 
-Il token di lettura TMDB deve essere inserito localmente nella schermata e resta in memoria; non viene salvato. Nessun nuovo motore torrent e nessuna importazione automatica da CB01. Test live del catalogo, esportazione sul PC e aggiornamento in-app ancora da verificare.
+Il catalogo usa TMDB, non CB01 o StreamingCommunity. I generi si applicano ai metadati dei titoli e non classificano automaticamente ogni torrent. Non sono stati aggiunti nuovi motori nativi; la sezione riusa il servizio indicizzatori e il connettore Torznab esistenti. Collaudo Windows e API live da verificare.

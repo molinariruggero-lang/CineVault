@@ -5,6 +5,7 @@ import { catalogueGenres, exportCatalogue, filterCatalogue, parseCatalogue } fro
 import type { CatalogueEntry } from "./catalogueModel";
 import { TorrentsViewSwitch } from "./TorrentsViewSwitch";
 import { TmdbCatalogue } from "./TmdbCatalogue";
+import { CataloguePoster } from "./CataloguePoster";
 const STORE = "cinevault.it.catalogue.v1";
 function load(): CatalogueEntry[] { try { return parseCatalogue(JSON.parse(localStorage.getItem(STORE) ?? "[]")); } catch { return []; } }
 export function CataloguePage() {
@@ -68,7 +69,7 @@ export function CataloguePage() {
     <div className="min-h-0 flex-1 overflow-auto">
       <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
         {filtered.slice(0,limit).map((e,i)=><article key={e.kind+"|"+(e.tmdbId??(e.title+"|"+e.year))+"|"+i} className="flex flex-col gap-2 rounded border border-line-section bg-surface-card p-2">
-          {showPosters&&e.poster?<img src={e.poster} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[2/3] w-full rounded object-cover" onError={ev=>{ev.currentTarget.style.visibility="hidden";}}/>:<div className="flex aspect-[2/3] items-center justify-center bg-surface-card text-text-muted">Locandina</div>}
+          <CataloguePoster key={showPosters?e.poster:""} url={showPosters?e.poster:""} title={e.title}/>
           <strong>{e.title}</strong><span>{e.year??"Anno sconosciuto"} · {e.kind==="show"?"Serie TV":"Film"}</span><span className="text-text-muted">{e.genres.join(" · ")}</span>
           {e.overview&&<details><summary>Trama</summary><p>{e.overview}</p></details>}
           {e.source&&<span className="text-text-muted">{e.source}</span>}

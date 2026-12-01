@@ -1,4 +1,5 @@
 import { RefreshCw } from "lucide-react";
+import {useState} from "react";
 
 import { Button } from "../../components/Button";
 import { Switch } from "../../components/Switch";
@@ -84,6 +85,7 @@ function SourceRow({ source, now, busy, onSwitch }: SourceRowProps) {
  */
 export function TorrentSourcesSection() {
   const values = useSettingsStore((state) => state.values);
+  const [filter,setFilter]=useState("all");
   const statuses = useSourceStatuses();
   const now = useNow(30_000);
   const indexer = useIndexerService();
@@ -133,8 +135,9 @@ export function TorrentSourcesSection() {
           {t("torrents.sources.check")}
         </Button>
       </FormRow>
+      <div className="flex flex-wrap items-center gap-3 px-4 py-2"><span>Motori integrati: {builtIn.length} · attivi: {builtIn.filter(s=>s.on).length} · verificati funzionanti: {builtIn.filter(s=>s.on&&s.health==="working").length}</span><label>Stato <select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tutti</option><option value="on">Attivi</option><option value="off">Disattivati</option><option value="working">Funzionanti</option><option value="issues">Da verificare</option></select></label></div>
       <div role="list" aria-label={t("torrents.sources.heading")}>
-        {builtIn.map((source) => (
+        {builtIn.filter(source=>filter==="all"||(filter==="on"&&source.on)||(filter==="off"&&!source.on)||(filter==="working"&&source.on&&source.health==="working")||(filter==="issues"&&source.on&&source.health!=="working")).map((source) => (
           <SourceRow
             key={source.id}
             source={source}

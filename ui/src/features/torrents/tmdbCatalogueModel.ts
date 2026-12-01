@@ -3,6 +3,14 @@ export type MediaType = "movie" | "tv";
 export type BrowseSort = "popular" | "recent" | "rated";
 export interface BrowseFilters { kind: MediaType; year: string; genre: string; sort: BrowseSort; page: number; query?: string; }
 export interface BrowseGenre { id: number; name: string; }
+export function mergeGenres(defaults: readonly BrowseGenre[], fetched: readonly BrowseGenre[]): BrowseGenre[] {
+  const map=new Map(defaults.map(g=>[g.id,g]));for(const g of fetched)map.set(g.id,g);return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"it"));
+}
+export function defaultGenres(kind:MediaType): BrowseGenre[] {
+  const movie: [number,string][]=[[28,"Azione"],[12,"Avventura"],[16,"Animazione"],[35,"Commedia"],[80,"Crime"],[99,"Documentario"],[18,"Drammatico"],[10751,"Famiglia"],[14,"Fantasy"],[36,"Storico"],[27,"Horror"],[10402,"Musica"],[9648,"Mistero"],[10749,"Romance"],[878,"Fantascienza"],[10770,"Film TV"],[53,"Thriller"],[10752,"Guerra"],[37,"Western"]];
+  const tv:[number,string][]=[[10759,"Azione e avventura"],[16,"Animazione"],[35,"Commedia"],[80,"Crime"],[99,"Documentario"],[18,"Drammatico"],[10751,"Famiglia"],[10762,"Bambini"],[9648,"Mistero"],[10763,"Notizie"],[10764,"Reality"],[10765,"Fantascienza e fantasy"],[10766,"Soap"],[10767,"Talk show"],[10768,"Guerra e politica"],[37,"Western"]];
+  return (kind==="movie"?movie:tv).map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"it"));
+}
 export interface BrowseItem { id: number; title: string; year: string; overview: string; poster: string; genres: number[]; score: number | null; }
 export function discoveryUrl(f: BrowseFilters): URL {
   const query=f.query?.trim()??"";
@@ -52,7 +60,9 @@ export function decodePage(data:unknown,kind:MediaType):{items:BrowseItem[];page
 }
 export async function fetchMetadata(url:URL,token:string,signal:AbortSignal):Promise<unknown> {
   if(url.origin!=="https://api.themoviedb.org")throw Error("Indirizzo API non consentito.");
-  const response=await fetch(url,{headers:{Authorization:"Bearer "+token.trim(),Accept:"application/json"},signal,redirect:"error",credentials:"omit",cache:"no-store"});
+  const key=token.trim();const target=new URL(url);const headers:Record<string,string>={Accept:"application/json"};
+  if(/^[a-f0-9]{32}$/i.test(key))target.searchParams.set("api_key",key);else headers.Authorization="Bearer "+key;
+  let response:Response;try {response=await fetch(target,{headers,signal,redirect:"error",credentials:"omit",cache:"no-store"});}catch{throw Error("Connessione a TMDB non riuscita.");}
   if(response.status===401||response.status===403)throw Error("Token TMDB non valido o accesso negato.");
   if(response.status===429)throw Error("Limite richieste TMDB raggiunto. Riprova più tardi.");
   if(!response.ok)throw Error("TMDB ha restituito HTTP "+response.status+".");

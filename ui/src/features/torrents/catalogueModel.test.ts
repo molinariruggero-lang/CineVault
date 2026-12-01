@@ -24,3 +24,9 @@ describe("catalogue persistence and discovery",()=>{
   it("searches a title with official search endpoint, not incompatible discovery filters",()=>{const u=discoveryUrl({kind:"movie",query:"Film",year:"2020",genre:"27",sort:"rated",page:1});expect(u.pathname).toBe("/3/search/movie");expect(u.searchParams.get("query")).toBe("Film");expect(u.searchParams.get("primary_release_year")).toBe("2020");expect(u.searchParams.has("with_genres")).toBe(false);});
   it("uses first air date year for TV search",()=>{const u=discoveryUrl({kind:"tv",query:"Serie",year:"2025",genre:"",sort:"popular",page:1});expect(u.searchParams.get("first_air_date_year")).toBe("2025");});
 });
+
+import {defaultGenres,mergeGenres} from "./tmdbCatalogueModel";
+describe("catalogue genres",()=>{
+  it("provides movie and television genres immediately",()=>{expect(defaultGenres("movie")).toHaveLength(19);expect(defaultGenres("tv")).toHaveLength(16);expect(defaultGenres("movie").find(g=>g.id===27)?.name).toBe("Horror");});
+  it("merges official names without dropping categories or duplicating ids",()=>{const result=mergeGenres(defaultGenres("movie"),[{id:28,name:"Azione ufficiale"},{id:999,name:"Extra"}]);expect(result).toHaveLength(20);expect(result.find(g=>g.id===28)?.name).toBe("Azione ufficiale");});
+});
