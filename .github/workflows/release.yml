@@ -1,4 +1,5 @@
 name: CineVault IT - Release Windows firmata
+# Pipeline condivisa con il ramo predefinito per evitare divergenze di permessi sui tag.
 on:
   workflow_dispatch:
   push:
