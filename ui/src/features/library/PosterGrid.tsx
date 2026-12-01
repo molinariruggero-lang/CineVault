@@ -185,6 +185,7 @@ export function PosterGrid({
                 const pointer = selection.itemProps(key);
                 const art = posterNode(row);
                 const current = index === currentIndex;
+                const genreLine = italianGenres(row.genres ?? []).join(" · ") || t("library.genre.unknown");
                 return (
                   <div
                     key={key}
@@ -212,8 +213,8 @@ export function PosterGrid({
                       onDoubleClick={pointer.onDoubleClick}
                       draggable={false}
                     />
-                    <div className="mt-1 truncate text-(length:--fs-12) font-(weight:--fw-600) text-text-2" title={italianGenres(row.genres??[]).join(' · ') || t('library.genre.unknown')}>
-                      {italianGenres(row.genres??[]).join(' · ') || t('library.genre.unknown')}
+                    <div className="mt-1 truncate text-(length:--fs-12) font-(weight:--fw-600) text-text-2" title={genreLine}>
+                      {genreLine}
                     </div>
                   </div>
                 );

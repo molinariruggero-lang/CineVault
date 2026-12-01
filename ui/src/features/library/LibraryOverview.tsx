@@ -8,7 +8,7 @@ import type { TitleType } from "./libraryStore";
 import { overviewTmdbId,readItalianOverview,italianGenres } from "./libraryOverviewModel";
 
 export function LibraryOverview({id,type,onOpen,onHide}:{id:string;type:TitleType;onOpen:()=>void;onHide:()=>void}) {
-  const local=useQuery({queryKey:type==="movies"?["movie-detail",id]:["tv-show",id],queryFn:async()=>type==="movies"?await currentDetailBackend().movie(id):await currentTvBackend().show(id),staleTime:30000,retry:false});
+  const local=useQuery({queryKey:type==="movies"?["library-overview-local","movie",id]:["library-overview-local","tv",id],queryFn:async()=>type==="movies"?await currentDetailBackend().movie(id):await currentTvBackend().show(id),staleTime:30000,retry:false});
   const tmdbId=overviewTmdbId(local.data?.ids??[]);
   const kind=type==="movies"?"movie":"tv";
   const italian=useQuery({queryKey:["library-italian-overview",kind,tmdbId],enabled:isTauri()&&tmdbId!==null,queryFn:async()=>{if(tmdbId===null)return "";const raw=await invoke<string>("catalogue_tmdb_metadata",{endpoint:kind+"/"+tmdbId,params:[["language","it-IT"]]});return readItalianOverview(JSON.parse(raw),kind,tmdbId);},staleTime:15*60*1000,retry:false});

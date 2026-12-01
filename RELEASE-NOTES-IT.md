@@ -1,8 +1,8 @@
-# CineVault 1.7.7 IT
+# CineVault 1.7.8 IT
 
-- Schede dettagliate film e serie: regia, cast, durata, paesi, classificazioni italiane, stagioni, speciali ed episodi.
-- Filtri ultimi 7/30 giorni e prossimi 90 giorni; date italiane di uscita distinte per cinema, digitale e altri tipi.
-- Disponibilità in Italia tramite TMDB/JustWatch: abbonamento, acquisto, noleggio, gratuiti e pubblicità, verifica su richiesta e data ultima lettura. Non attesta disponibilità in tempo reale sul servizio.
-- 48 nuovi punti del masterplan con codice, rispetto alla 1.7.6; 20 nuovi test mirati (19 frontend e un Rust, con ulteriori assert Rust).
+- Videoteca originale: generi italiani sotto ogni locandina, metadati locali letti in una query per pagina.
+- Selezione singola: pannello trama sotto griglia, con recupero TMDB in italiano quando disponibile; fallback locale dichiarato senza certezza di lingua.
+- Traduzione integrale delle chiavi catalogate di videoteca, serie TV e cronologia, più ulteriori stringhe condivise.
+- Quattro test mirati nuovi inclusi nella pipeline.
 
-Nessun nuovo motore torrent nativo e nessun import automatico da CB01/StreamingCommunity. Test live e aggiornamento sul PC ancora da verificare. Il catalogo è separato dalla videoteca originale. I collegamenti esterni sono limitati alle pagine TMDB; la disponibilità non comprende deep link diretti ai servizi.
+Traduzione complessiva: 936 voci esplicite nel dizionario, non ancora traduzione completa dell'app. Nessuna modifica intenzionale ai file media o al database persistente; la lettura aggiunge i generi dal database esistente. Collaudo UI Windows, verifica TMDB live e primo aggiornamento sul PC ancora necessari.

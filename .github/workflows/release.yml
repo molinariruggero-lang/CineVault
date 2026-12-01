@@ -55,7 +55,7 @@ jobs:
         working-directory: ui
         run: |
           bun run typecheck
-          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts
+          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts src/features/library/libraryOverview.test.ts
       - name: Native catalogue tests
         run: cargo test -p cv-providers catalogue_browse::tests
       - name: Build Windows NSIS installer
