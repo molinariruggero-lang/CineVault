@@ -1,4 +1,5 @@
 name: CineVault IT - Release Windows firmata
+# Pipeline condivisa con il ramo predefinito per evitare divergenze di permessi sui tag.
 on:
   workflow_dispatch:
   push:
@@ -55,7 +56,11 @@ jobs:
         working-directory: ui
         run: |
           bun run typecheck
-          bun run test src/features/torrents/italianFilters.test.ts
+          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts src/features/library/libraryOverview.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts
+      - name: Native catalogue tests
+        run: cargo test -p cv-providers catalogue_browse::tests
+      - name: Native desktop access tests
+        run: cargo test -p cinevault-app --bin cinevault-app desktop_access::tests
       - name: Build Windows NSIS installer
         run: bun run tauri build --bundles nsis
       - name: Collect installer
@@ -92,6 +97,14 @@ jobs:
         run: |
           set -euo pipefail
           tag="it-v$VERSION"
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
+          if [[ "$latest" =~ ^it-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            newest=$(printf "%s\n%s\n" "${latest#it-v}" "$VERSION" | sort -V | tail -1)
+            if [ "$newest" != "$VERSION" ] || [ "$latest" = "$tag" ]; then
+              echo "::error::Release version is not newer than the existing signed release."
+              exit 1
+            fi
+          fi
           if gh release view --repo "$GITHUB_REPOSITORY" --json tagName >/dev/null 2>&1; then
             gh release download --repo "$GITHUB_REPOSITORY" --pattern public-key.txt --output previous-key.txt
             cmp previous-key.txt out/public-key.txt
