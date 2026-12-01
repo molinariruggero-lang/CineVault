@@ -40,8 +40,8 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 72. [DA SVILUPPARE] Creare corsia uscite ultimi 30 giorni.
 73. [DA SVILUPPARE] Creare corsia film in arrivo.
 74. **[CODICE, TEST PENDENTI]** Limitare le novità a date non future.
-75. [DA SVILUPPARE] Mostrare date di uscita italiane quando disponibili.
-76. [DA SVILUPPARE] Separare uscita cinema e digitale.
+75. **[CODICE, TEST PENDENTI]** Mostrare date di uscita italiane quando disponibili.
+76. **[CODICE, TEST PENDENTI]** Separare uscita cinema e digitale.
 77. [DA SVILUPPARE] Filtrare anteprime da uscite effettive.
 78. **[CODICE, TEST PENDENTI]** Mostrare data aggiornamento catalogo.
 79. **[CODICE, TEST PENDENTI]** Aprire la scheda da una novità.
@@ -96,7 +96,7 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 116. **[CODICE, TEST PENDENTI]** Mostrare paesi produzione.
 117. **[CODICE, TEST PENDENTI]** Mostrare certificazione con paese.
 118. **[CODICE, TEST PENDENTI]** Mostrare collezione o saga ufficiale.
-119. [DA SVILUPPARE] Mostrare collegamento alla scheda TMDB.
+119. **[CODICE, TEST PENDENTI]** Mostrare collegamento alla scheda TMDB.
 120. **[CODICE, TEST PENDENTI]** Segnalare campi non disponibili.
 
 ### Scheda serie
@@ -153,16 +153,16 @@ Ogni punto richiede evidenza nel codice, prova automatica o procedura riproducib
 
 ### Disponibilità legale
 
-161. [DA SVILUPPARE] Mostrare provider autorizzati disponibili in Italia.
-162. [DA SVILUPPARE] Separare abbonamento da noleggio e acquisto.
-163. [DA SVILUPPARE] Separare servizi gratuiti autorizzati.
-164. [DA SVILUPPARE] Mostrare paese di disponibilità.
-165. [DA SVILUPPARE] Mostrare data ultimo controllo.
+161. **[CODICE, TEST PENDENTI]** Mostrare provider autorizzati disponibili in Italia.
+162. **[CODICE, TEST PENDENTI]** Separare abbonamento da noleggio e acquisto.
+163. **[CODICE, TEST PENDENTI]** Separare servizi gratuiti autorizzati.
+164. **[CODICE, TEST PENDENTI]** Mostrare paese di disponibilità.
+165. **[CODICE, TEST PENDENTI]** Mostrare data ultimo controllo.
 166. [DA SVILUPPARE] Aprire pagina ufficiale del provider.
-167. [DA SVILUPPARE] Non dedurre disponibilità dalla sola presenza in TMDB.
-168. [DA SVILUPPARE] Indicare se dati regionali sono mancanti.
-169. [DA SVILUPPARE] Aggiornare disponibilità su richiesta.
-170. [DA SVILUPPARE] Testare provider non più disponibile.
+167. **[CODICE, TEST PENDENTI]** Non dedurre disponibilità dalla sola presenza in TMDB.
+168. **[CODICE, TEST PENDENTI]** Indicare se dati regionali sono mancanti.
+169. **[CODICE, TEST PENDENTI]** Aggiornare disponibilità su richiesta.
+170. **[CODICE, TEST PENDENTI]** Testare provider non più disponibile.
 
 ### Cataloghi esterni autorizzati
 

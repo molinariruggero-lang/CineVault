@@ -17,6 +17,7 @@ fn detail_append(endpoint: &str) -> Option<&'static str> {
         ["movie", id] if valid_id(id, false) => Some("credits,release_dates"),
         ["tv", id] if valid_id(id, false) => Some("credits,content_ratings"),
         ["tv", id, "season", season] if valid_id(id, false) && valid_id(season, true) => Some(""),
+        ["movie" | "tv", id, "watch", "providers"] if valid_id(id, false) => Some(""),
         _ => None,
     }
 }
@@ -107,6 +108,10 @@ mod tests {
     fn restricts_detail_endpoints_and_appended_fields() {
         assert!(catalogue_params("movie/123", &[pair("append_to_response", "credits,release_dates")]).is_ok());
         assert!(catalogue_params("tv/42/season/0", &[]).is_ok());
+        assert!(catalogue_params("movie/42/watch/providers", &[]).is_ok());
+        assert!(catalogue_params("tv/42/watch/providers", &[]).is_ok());
+        assert!(catalogue_params("movie/0/watch/providers", &[]).is_err());
+        assert!(catalogue_params("movie/42/watch/providers", &[pair("api_key", "secret")]).is_err());
         for path in ["tv/0", "movie/../account", "movie/123/account_states", "tv/1/season/-1", "tv/1/season/999999999999", "movie/1?api_key=x"] {
             assert!(catalogue_params(path, &[]).is_err());
         }

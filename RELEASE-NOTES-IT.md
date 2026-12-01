@@ -1,9 +1,8 @@
-# CineVault 1.7.6 IT
+# CineVault 1.7.7 IT
 
-- Catalogo multigenere (AND/OR, esclusioni, riepilogo, preferenze).
-- Windows: riuso della chiave TMDB già salvata, verifica credenziale, accesso alle impostazioni Provider. La chiave rimane nel backend.
-- Paginazione: prima/ultima, carica altri con deduplicazione, totale dichiarato distinto dai titoli caricati, ultimo caricamento.
-- Preferenze di esplorazione senza credenziali, salvate localmente.
-- 14 nuovi test frontend e cinque test Rust specifici.
+- Schede dettagliate film e serie: regia, cast, durata, paesi, classificazioni italiane, stagioni, speciali ed episodi.
+- Filtri ultimi 7/30 giorni e prossimi 90 giorni; date italiane di uscita distinte per cinema, digitale e altri tipi.
+- Disponibilità in Italia tramite TMDB/JustWatch: abbonamento, acquisto, noleggio, gratuiti e pubblicità, verifica su richiesta e data ultima lettura. Non attesta disponibilità in tempo reale sul servizio.
+- 48 nuovi punti del masterplan con codice, rispetto alla 1.7.6; 20 nuovi test mirati (19 frontend e un Rust, con ulteriori assert Rust).
 
-30 punti del Masterplan 850 con codice (inclusi 8 del commit precedente), ancora da collaudare. Nessun nuovo motore nativo e nessun import automatico da CB01 o StreamingCommunity. La cancellazione delle richieste native ignora la risposta nella UI; il lavoro nativo può concludersi separatamente. La grafica originale e i dati esistenti della videoteca non sono stati modificati intenzionalmente.
+Nessun nuovo motore torrent nativo e nessun import automatico da CB01/StreamingCommunity. Test live e aggiornamento sul PC ancora da verificare. Il catalogo è separato dalla videoteca originale. I collegamenti esterni sono limitati alle pagine TMDB; la disponibilità non comprende deep link diretti ai servizi.

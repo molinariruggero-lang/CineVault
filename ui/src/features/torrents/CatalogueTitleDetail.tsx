@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../components/Button";
 import { CataloguePoster } from "./CataloguePoster";
-import { decodeDetail, decodeSeason, detailUrl, episodeCode, isFutureDate, localDate, seasonUrl } from "./catalogueDetailsModel";
+import { CatalogueAvailability } from "./CatalogueAvailability";
+import { decodeDetail, decodeSeason, detailUrl, episodeCode, isFutureDate, localDate, seasonUrl, titlePage } from "./catalogueDetailsModel";
 import type { TitleDetail, EpisodeInfo } from "./catalogueDetailsModel";
 import type { BrowseItem, MediaType } from "./tmdbCatalogueModel";
 type Request=(url:URL,signal:AbortSignal)=>Promise<unknown>;
 const unavailable="Non disponibile";
+const releaseNames:Record<number,string>={1:"Anteprima",2:"Cinema (limitata)",3:"Cinema",4:"Digitale",5:"Supporto fisico",6:"TV"};
 const num=(n:number|null)=>n===null?unavailable:String(n);
 const errorMessage=(e:unknown)=>typeof e==="string"?e:e instanceof Error?e.message:"Errore metadati.";
 const statusNames:Record<string,string>={"Returning Series":"In corso","Ended":"Conclusa","Canceled":"Cancellata","In Production":"In produzione","Planned":"Annunciata","Released":"Uscito","Post Production":"Post-produzione","Rumored":"Non confermato","Pilot":"Pilota"};
@@ -47,6 +49,9 @@ export function CatalogueTitleDetail({item,kind,request,onClose}:{item:BrowseIte
     <strong>Stagioni</strong>{detail.seasons.length===0&&<p>Nessuna stagione restituita da TMDB.</p>}
     <div className="flex flex-col gap-2">{detail.seasons.map(s=><article className="flex items-start gap-2 rounded border border-line-section p-2" key={s.number}>{s.poster&&<img src={s.poster} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-14 rounded"/>}<div className="flex flex-col gap-1"><strong>{s.number===0?"Speciali":s.name}</strong><span>{localDate(s.date)} · {num(s.count)} episodi</span>{s.overview&&<details><summary>Trama stagione</summary><p>{s.overview}</p></details>}<Button size="sm" disabled={seasonBusy&&season===s.number} onClick={()=>void loadSeason(s.number)}>Mostra episodi</Button></div></article>)}</div>
     {season!==null&&<div aria-busy={seasonBusy}><strong>{season===0?"Speciali":"Stagione "+season}</strong>{seasonBusy&&<p role="status">Caricamento episodi…</p>}{seasonError&&<p role="alert">{seasonError}</p>}{!seasonBusy&&!seasonError&&!episodes.length&&<p>Nessun episodio restituito.</p>}{episodes.map(ep=><Episode key={ep.number} episode={ep}/>)}</div>}</>}
+    {kind==="movie"&&<details><summary>Uscite italiane ({detail.releases.length})</summary>{detail.releases.length?<ul>{detail.releases.map((r,i)=><li key={i}>{releaseNames[r.type]} · {localDate(r.date)}{r.certification?" · "+r.certification:""}</li>)}</ul>:<p>Date italiane non disponibili.</p>}</details>}
+    <a className="underline" href={titlePage(kind,item.id)} target="_blank" rel="noopener noreferrer">Scheda ufficiale TMDB</a>
+    <CatalogueAvailability kind={kind} id={item.id} request={request}/>
     <p className="text-text-muted">Fonte metadati: TMDB. La scheda non attesta la disponibilità del video.</p></>}
   </section>;
 }
