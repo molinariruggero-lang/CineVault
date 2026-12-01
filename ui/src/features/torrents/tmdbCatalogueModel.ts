@@ -1,21 +1,27 @@
 // Public metadata discovery. No credential persistence; requests only to the official API.
 export type MediaType = "movie" | "tv";
 export type BrowseSort = "popular" | "recent" | "rated";
-export interface BrowseFilters { kind: MediaType; year: string; genre: string; sort: BrowseSort; page: number; }
+export interface BrowseFilters { kind: MediaType; year: string; genre: string; sort: BrowseSort; page: number; query?: string; }
 export interface BrowseGenre { id: number; name: string; }
 export interface BrowseItem { id: number; title: string; year: string; overview: string; poster: string; genres: number[]; score: number | null; }
 export function discoveryUrl(f: BrowseFilters): URL {
-  const url = new URL("https://api.themoviedb.org/3/discover/"+f.kind);
+  const query=f.query?.trim()??"";
+  const url = new URL("https://api.themoviedb.org/3/"+(query?"search":"discover")+"/"+f.kind);
   url.searchParams.set("language","it-IT");
   url.searchParams.set("include_adult","false");
   url.searchParams.set("page",String(Math.max(1,Math.min(500,Math.trunc(f.page)||1))));
+  if(query){
+    url.searchParams.set("query",query.slice(0,200));
+    if(/^\d{4}$/.test(f.year))url.searchParams.set(f.kind==="movie"?"primary_release_year":"first_air_date_year",f.year);
+    return url;
+  }
   const date = f.kind==="movie"?"primary_release_date":"first_air_date";
   url.searchParams.set("sort_by", f.sort==="recent"?date+".desc":f.sort==="rated"?"vote_average.desc":"popularity.desc");
   if(f.sort==="rated") url.searchParams.set("vote_count.gte","100");
   if(f.sort==="recent") url.searchParams.set(date+".lte",new Date().toISOString().slice(0,10));
   if(/^\d{4}$/.test(f.year)){
     if(f.kind==="movie")url.searchParams.set("primary_release_year",f.year);
-    else {url.searchParams.set("first_air_date.gte",f.year+"-01-01");url.searchParams.set("first_air_date.lte",f.year+"-12-31");}
+    else {url.searchParams.set("first_air_date.gte",f.year+"-01-01");const end=f.year+"-12-31";const today=new Date().toISOString().slice(0,10);url.searchParams.set("first_air_date.lte",f.sort==="recent"&&today<end?today:end);}
   }
   if(/^[1-9]\d*$/.test(f.genre))url.searchParams.set("with_genres",f.genre);
   return url;

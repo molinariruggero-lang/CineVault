@@ -34,10 +34,9 @@ import { TitleLine } from "./TitleLine";
 import { TorrentNotice } from "./TorrentNotice";
 import { useTitleDetails } from "./titleQueries";
 import { currentTorrentBackend } from "./torrentBackend";
-import { GENRES, hasGenre, preferItalian } from "./italianFilters";
+import { GENRES, hasGenre, italianHint, preferItalian } from "./italianFilters";
 import type { ReleaseSearchTarget, TitleHit, TorrentRelease } from "./torrentBackend";
 import { noSourceAnswered, sourceName, titleName } from "./torrentModel";
-import { italianHint } from "./italianFilters";
 import {
   onlyParam,
   parseOnly,
@@ -220,7 +219,7 @@ function TorrentsContent() {
   const genreKey = genre ? JSON.stringify(yearHits.map((hit) => ({
     id: hit.id, kind: hit.kind === "show" ? "show" : "movie", tmdbId: hit.tmdbId,
   }))) : "[]";
-  const [genreState, setGenreState] = useState<{ key: string; ids: string[] }>({ key: "", ids: [] });
+  const [genreState, setGenreState] = useState<{ key: string; ids: string[]; errors: number }>({ key: "", ids: [], errors: 0 });
   const genreRequestKey = genre + ":" + genreKey;
   useEffect(() => {
     if (!genre || genreKey === "[]") return;
@@ -228,16 +227,17 @@ function TorrentsContent() {
     const candidates = JSON.parse(genreKey) as { id: string; kind: "show" | "movie"; tmdbId: number }[];
     void (async () => {
       const ids: string[] = [];
+      let errors = 0;
       for (let start = 0; start < candidates.length && !cancelled; start += 8) {
         const matches = await Promise.all(candidates.slice(start, start + 8).map(async (candidate) => {
           try {
             const details = await currentTorrentBackend().details(candidate.kind, candidate.tmdbId);
             return hasGenre(details.genres, genre) ? candidate.id : null;
-          } catch { return null; }
+          } catch { errors++; return null; }
         }));
         ids.push(...matches.filter((id): id is string => id !== null));
       }
-      if (!cancelled) setGenreState({ key: genreRequestKey, ids });
+      if (!cancelled) setGenreState({ key: genreRequestKey, ids, errors });
     })();
     return () => { cancelled = true; };
   }, [genre, genreKey, genreRequestKey]);
@@ -611,6 +611,7 @@ function TorrentsContent() {
               </select>
             </label>
             {genrePending ? <span role="status">Verifica dei generi…</span> : null}
+            {genre && !genrePending && genreState.key === genreRequestKey && genreState.errors > 0 ? <span role="status">Metadati non disponibili per {genreState.errors} titoli; prova senza filtro genere.</span> : null}
             {genre ? <span>Filtro sui titoli restituiti dalla ricerca; usa il Catalogo per sfogliare tutti i titoli importati.</span> : null}
           </> : null}
           <label className="flex items-center gap-2"><input type="checkbox" checked={italianFirst} onChange={(e) => setItalianFirst(e.target.checked)} /> Italiano indicato in cima</label>

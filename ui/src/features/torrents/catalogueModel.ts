@@ -1,7 +1,7 @@
 import { GENRES, hasGenre } from "./italianFilters";
 export interface CatalogueEntry {
   title: string; year: number | null; kind: "movie" | "show"; genres: string[];
-  overview: string; poster: string; source: string;
+  overview: string; poster: string; source: string; tmdbId?: number;
 }
 const str = (v: unknown, max = 500) => typeof v === "string" ? v.trim().slice(0,max) : "";
 const norm = (v: string) => v.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();
@@ -23,12 +23,17 @@ export function parseCatalogue(value: unknown): CatalogueEntry[] {
     const g = r.genres ?? r.genre ?? r.generi ?? r.genere;
     const values = Array.isArray(g) ? g : typeof g === "string" ? g.split(/[,;|]/) : [];
     const gs = [...new Set(values.map(v=>str(v,80)).filter(Boolean))];
-    const entry: CatalogueEntry = {title,year,kind,genres:gs,overview:str(r.overview ?? r.plot ?? r.trama,3000),poster:posterUrl(r.poster ?? r.locandina),source:str(r.source ?? r.fonte,120)};
-    const id = norm(title)+"|"+(year??"")+"|"+kind;
+    const idValue = r.tmdbId ?? r.tmdb_id;
+    const tmdbId = typeof idValue === "number" && Number.isSafeInteger(idValue) && idValue > 0 ? idValue : undefined;
+    const entry: CatalogueEntry = {title,year,kind,genres:gs,overview:str(r.overview ?? r.plot ?? r.trama,3000),poster:posterUrl(r.poster ?? r.locandina),source:str(r.source ?? r.fonte,120),...(tmdbId === undefined ? {} : {tmdbId})};
+    const id = tmdbId === undefined ? norm(title)+"|"+(year??"")+"|"+kind : kind+"|tmdb:"+tmdbId;
     const prev = found.get(id);
     found.set(id,prev ? {...prev,genres:[...new Set([...prev.genres,...entry.genres])],overview:prev.overview||entry.overview,poster:prev.poster||entry.poster,source:prev.source||entry.source} : entry);
   }
   return [...found.values()];
+}
+export function exportCatalogue(entries: readonly CatalogueEntry[]): string {
+  return JSON.stringify({schema:"cinevault-it-catalogue",version:1,items:entries},null,2);
 }
 export function catalogueGenres(entries: readonly CatalogueEntry[]) {
   const out = new Set<string>();

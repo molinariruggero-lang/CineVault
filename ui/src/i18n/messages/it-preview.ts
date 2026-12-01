@@ -396,5 +396,15 @@ export const itPreview = {
   "settingsPage.updates.releaseNotes": "Note di rilascio",
   "settingsPage.updates.releaseNotes.hint": "Le modifiche di ogni versione di CineVault",
   "settingsPage.updates.releaseNotes.open": "Vedi tutte le modifiche",
-  "changelog.whatsNew.title": "Aggiornato a CineVault {version}"
+  "changelog.whatsNew.title": "Aggiornato a CineVault {version}",
+  "torrentsPage.mark.gap.tip": "Contiene episodi mancanti nella videoteca",
+  "torrentsPage.mark.held.tip": "Possiedi tutti gli episodi inclusi",
+  "torrentsPage.mark.better.tip": "Possiedi tutti gli episodi inclusi, ma questa copia ha una qualità migliore",
+  "torrents.indexer.languages.description": "Lingue delle fonti configurate. La lingua della fonte non garantisce la lingua del contenuto.",
+  "torrentsPage.cmp.row.hdr": "HDR",
+  "torrentsPage.cmp.row.codec": "Codec",
+  "torrentsPage.cmp.row.audio": "Audio",
+  "torrentsPage.cmp.sdr": "SDR",
+  "torrentsPage.cmp.unknown": "—",
+  "torrentsPage.source.more": "{name} +{count}"
 } as const;

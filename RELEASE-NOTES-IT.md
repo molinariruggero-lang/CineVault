@@ -1,8 +1,8 @@
-# CineVault 1.7.2 IT
+# CineVault 1.7.3 IT
 
-- Nuovo Catalogo: importazione JSON locale di film e serie, filtri per anno, genere e tipo, deduplicazione, locandine HTTPS facoltative e ricerca titolo.
-- Diagnostica dei risultati e delle fonti interrogate, riprova per fonte, accesso alle impostazioni.
-- Filtro opzionale dei risultati con indicazione ITA, azzeramento filtri anche nel feed.
-- Controllo generi su tutti i suggerimenti restituiti, a gruppi di otto.
+- Esplorazione TMDB in italiano: film e serie, filtri per anno e genere, novità, popolarità, voto e ricerca per titolo separata.
+- Paginazione e salvataggio dei metadati nel catalogo locale, deduplicazione per ID TMDB e tipo, esportazione JSON e ordinamenti.
+- Suggerimenti dei titoli: limite backend da 12 a 40 per tipo; segnalazione metadati mancanti durante il filtro genere.
+- Traduzioni aggiuntive, nuovi test automatici e canale aggiornamenti firmato invariato.
 
-Non è disponibile l'importazione automatica di CB01. Il catalogo è locale e separato dalla videoteca originale. Nessun nuovo motore o aggiramento delle protezioni web. Traduzione ancora parziale.
+Il token di lettura TMDB deve essere inserito localmente nella schermata e resta in memoria; non viene salvato. Nessun nuovo motore torrent e nessuna importazione automatica da CB01. Test live del catalogo, esportazione sul PC e aggiornamento in-app ancora da verificare.

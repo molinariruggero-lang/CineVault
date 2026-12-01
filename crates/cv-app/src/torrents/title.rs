@@ -22,7 +22,7 @@ use crate::anime_crosswalk::is_anime;
 use crate::matching::MatchSettings;
 
 /// How many title hits a search lists.
-const MAX_HITS: usize = 12;
+const MAX_HITS: usize = 40;
 /// How long a show's episode list is reused between the season and episode pickers.
 const EPISODE_LIST_TTL: Duration = Duration::from_secs(10 * 60);
 
