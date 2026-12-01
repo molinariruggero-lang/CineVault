@@ -49,7 +49,7 @@ export function BrandMark({ variant = "lockup", size = 18, label, className }: B
       {...a11y}
     >
       {symbol}
-      <span data-testid="brand-wordmark" className="font-semibold whitespace-nowrap" style={{fontSize:size*CAP_TO_SYMBOL*1.35}}>Dr.Lode Videoteca</span>
+      <span data-testid="brand-wordmark" className="font-semibold whitespace-nowrap" style={{fontSize:size*0.81}}>Dr.Lode Videoteca</span>
     </span>
   );
 }

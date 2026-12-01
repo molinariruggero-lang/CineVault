@@ -2,8 +2,8 @@ import {useQuery} from "@tanstack/react-query";
 import {Button} from "../../components/Button";
 import {currentLibraryBackend} from "./libraryBackend";
 import type {LibraryKind} from "./libraryBackend";
-import type {AdvancedLibraryFilters as Filters} from "./advancedLibraryFilters";
-import {EMPTY_ADVANCED} from "./advancedLibraryFilters";
+import type {AdvancedLibraryFilters as Filters} from "./advancedLibraryModel";
+import {EMPTY_ADVANCED} from "./advancedLibraryModel";
 import {italianGenres} from "./libraryOverviewModel";
 export function AdvancedLibraryFilters({kind,value,onChange,onRatingSort}:{kind:Exclude<LibraryKind,"collections">;value:Filters;onChange:(f:Filters)=>void;onRatingSort:()=>void}){
  const options=useQuery({queryKey:["library","advanced-facets",kind],queryFn:async()=>{const b=currentLibraryBackend();const read=b.facetValues;const q={kind,sort:[],search:"",filters:[]};if(!read)return {genres:[],audio:[]};const [genres,audio]=await Promise.all([read(q,"genre"),read(q,"audio_language")]);return {genres,audio};},staleTime:60000,retry:false});

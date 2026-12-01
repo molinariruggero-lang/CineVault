@@ -26,7 +26,7 @@ import type { PaneFit } from "./usePaneFit";
 import { useLibraryListing } from "./useLibraryListing";
 import { LibraryOverview } from "./LibraryOverview";
 import { AdvancedLibraryFilters } from "./AdvancedLibraryFilters";
-import { EMPTY_ADVANCED,advancedChips,advancedFacets } from "./advancedLibraryFilters";
+import { EMPTY_ADVANCED,advancedChips,advancedFacets } from "./advancedLibraryModel";
 
 interface TitlesViewProps {
   type: TitleType;

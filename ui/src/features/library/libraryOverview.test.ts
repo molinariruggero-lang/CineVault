@@ -12,5 +12,5 @@ describe("genre colours",()=>{it("maps horror red and drama yellow in both langu
 
 it("handles unexpected genre names without inherited properties",()=>{expect(italianGenres(["constructor","toString"])).toEqual(["constructor","toString"]);expect(genreTone("constructor")).toBe("neutral");});
 
-import {advancedChips,advancedFacets,EMPTY_ADVANCED} from "./advancedLibraryFilters";
+import {advancedChips,advancedFacets,EMPTY_ADVANCED} from "./advancedLibraryModel";
 describe("advanced library filters",()=>{it("uses the native year and audio fields",()=>{expect(advancedChips({...EMPTY_ADVANCED,year:"2020",audio:"ita"})).toEqual([{field:"year",negated:false,values:[],min:2020,max:2020},{field:"audio_language",negated:false,values:["ita"],min:null,max:null}]);});it("ignores invalid year",()=>expect(advancedChips({...EMPTY_ADVANCED,year:"99"})).toEqual([]));it("supports ANY and ALL with distinct stored genre values",()=>{expect(advancedFacets({...EMPTY_ADVANCED,genres:["Horror","Horror","Drama"],mode:"all"})[0]).toMatchObject({id:"genre",mode:"all",values:["Horror","Drama"]});expect(advancedFacets(EMPTY_ADVANCED)).toEqual([]);});});
