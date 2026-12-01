@@ -12,7 +12,7 @@ const marker = "pub const BUILT_IN_PUBLIC_KEY: Option<&str> = None; // IT_RELEAS
 const version = () => JSON.parse(readFileSync("src-tauri/tauri.conf.json","utf8")).version;
 function key() {
   const pem = process.env.CINEVAULT_UPDATE_KEY;
-  if (!pem) throw Error("Missing GitHub secret CINEVAULT_UPDATE_KEY; run node scripts/it-release.mjs setup-key");
+  if (!pem) throw Error("Missing GitHub secret WE; run node scripts/it-release.mjs setup-key");
   const k = createPrivateKey(pem);
   if (k.asymmetricKeyType !== "ed25519") throw Error("Expected an Ed25519 private key");
   return k;
@@ -31,7 +31,7 @@ function gh(args, input) {
 switch (process.argv[2]) {
 case "setup-key": {
   const secrets = JSON.parse(gh(["secret","list","--repo",repo,"--json","name"]));
-  if (secrets.some(s=>s.name==="CINEVAULT_UPDATE_KEY")) {
+  if (secrets.some(s=>s.name.toUpperCase()==="WE")) {
     console.log("Secret already exists. No rotation performed."); break;
   }
   const dir=join(homedir(),".cinevault-it-keys"), path=join(dir,"update.pem");
@@ -42,7 +42,7 @@ case "setup-key": {
   }
   const pem=readFileSync(path,"utf8");
   if(createPrivateKey(pem).asymmetricKeyType!=="ed25519")throw Error("Invalid local signing key");
-  gh(["secret","set","CINEVAULT_UPDATE_KEY","--repo",repo],pem);
+  gh(["secret","set","WE","--repo",repo],pem);
   console.log("Secret configured. Keep the private backup at "+path+" outside Git and do not share it.");
   break;
 }
