@@ -48,3 +48,16 @@ describe("engine diagnostics",()=>{
   it("counts verified and disabled sources separately",()=>{expect(summarizeEngines(rows)).toEqual({total:3,enabled:2,working:1,disabled:1,issues:1});});
   it("exports only allowed health fields",()=>{const r=JSON.parse(engineStatusText([{...rows[0]!,id:"secret-id",apiKey:"secret"} as typeof rows[number]],null));expect(r.sources[0]).not.toHaveProperty("id");expect(r.sources[0]).not.toHaveProperty("apiKey");});
 });
+
+import {genreIds,genreParameters} from "./tmdbCatalogueModel";
+describe("multi-genre discovery",()=>{
+ const filters={kind:"movie" as const,year:"2026",genre:"",sort:"popular" as const,page:1};
+ it("combines all chosen genres",()=>expect(discoveryUrl({...filters,genres:[28,27],genreMode:"all"}).searchParams.get("with_genres")).toBe("27,28"));
+ it("matches any chosen genre",()=>expect(discoveryUrl({...filters,genres:[28,27],genreMode:"any"}).searchParams.get("with_genres")).toBe("27|28"));
+ it("excludes unwanted genres",()=>expect(discoveryUrl({...filters,excludedGenres:[35]}).searchParams.get("without_genres")).toBe("35"));
+ it("rejects invalid and duplicate identifiers",()=>expect(genreIds([27,27,-1,0,1.5,NaN,28])).toEqual([27,28]));
+ it("prevents conflicting inclusion and exclusion",()=>expect(genreParameters([27],[27,35])).toEqual({include:"27",exclude:"35"}));
+ it("preserves old single-genre inputs",()=>expect(discoveryUrl({...filters,genre:"27"}).searchParams.get("with_genres")).toBe("27"));
+ it("does not send unsupported search endpoint parameters",()=>expect(discoveryUrl({...filters,query:"Film",genres:[27],excludedGenres:[35]}).searchParams.has("without_genres")).toBe(false));
+ it("omits empty genre parameters",()=>expect(discoveryUrl(filters).searchParams.has("with_genres")).toBe(false));
+});

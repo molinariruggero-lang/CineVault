@@ -1,7 +1,7 @@
 // Public metadata discovery. No credential persistence; requests only to the official API.
 export type MediaType = "movie" | "tv";
 export type BrowseSort = "popular" | "recent" | "rated";
-export interface BrowseFilters { kind: MediaType; year: string; genre: string; sort: BrowseSort; page: number; query?: string; originalLanguage?:string; minScore?:number; minVotes?:number; }
+export interface BrowseFilters { kind: MediaType; year: string; genre: string; sort: BrowseSort; page: number; query?: string; originalLanguage?:string; minScore?:number; minVotes?:number; genres?:readonly number[]; genreMode?:"all"|"any"; excludedGenres?:readonly number[]; }
 export interface BrowseGenre { id: number; name: string; }
 export function mergeGenres(defaults: readonly BrowseGenre[], fetched: readonly BrowseGenre[]): BrowseGenre[] {
   const map=new Map(defaults.map(g=>[g.id,g]));for(const g of fetched)map.set(g.id,g);return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"it"));
@@ -12,6 +12,13 @@ export function defaultGenres(kind:MediaType): BrowseGenre[] {
   return (kind==="movie"?movie:tv).map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"it"));
 }
 export interface BrowseItem { id: number; title: string; year: string; overview: string; poster: string; genres: number[]; score: number | null; originalTitle:string; originalLanguage:string; }
+export function genreIds(values:readonly number[]):number[] {
+  return [...new Set(values.filter(id=>Number.isSafeInteger(id)&&id>0))].sort((a,b)=>a-b);
+}
+export function genreParameters(included:readonly number[],excluded:readonly number[],mode:"all"|"any"="all") {
+  const include=genreIds(included);const exclude=genreIds(excluded).filter(id=>!include.includes(id));
+  return {include:include.join(mode==="any"?"|":","),exclude:exclude.join(",")};
+}
 export function discoveryUrl(f: BrowseFilters): URL {
   const query=f.query?.trim()??"";
   const url = new URL("https://api.themoviedb.org/3/"+(query?"search":"discover")+"/"+f.kind);
@@ -31,7 +38,10 @@ export function discoveryUrl(f: BrowseFilters): URL {
     if(f.kind==="movie")url.searchParams.set("primary_release_year",f.year);
     else {url.searchParams.set("first_air_date.gte",f.year+"-01-01");const end=f.year+"-12-31";const today=new Date().toISOString().slice(0,10);url.searchParams.set("first_air_date.lte",f.sort==="recent"&&today<end?today:end);}
   }
-  if(/^[1-9]\d*$/.test(f.genre))url.searchParams.set("with_genres",f.genre);
+  const ids=f.genres??(/^[1-9]\d*$/.test(f.genre)?[Number(f.genre)]:[]);
+  const genres=genreParameters(ids,f.excludedGenres??[],f.genreMode);
+  if(genres.include)url.searchParams.set("with_genres",genres.include);
+  if(genres.exclude)url.searchParams.set("without_genres",genres.exclude);
   if(/^[a-z]{2}$/.test(f.originalLanguage??""))url.searchParams.set("with_original_language",f.originalLanguage!);
   if(f.minScore&&f.minScore>=1&&f.minScore<=10)url.searchParams.set("vote_average.gte",String(f.minScore));
   if(f.minVotes&&f.minVotes>=1&&f.minVotes<=10000)url.searchParams.set("vote_count.gte",String(Math.max(f.sort==="rated"?100:0,f.minVotes)));
