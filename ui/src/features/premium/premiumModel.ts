@@ -1,0 +1,57 @@
+import {discoveryUrl,decodePage} from "../torrents/tmdbCatalogueModel";
+import type {BrowseFilters,MediaType,BrowseItem} from "../torrents/tmdbCatalogueModel";
+export const SERVICES=[
+ {key:"netflix",name:"Netflix",aliases:["Netflix","Netflix Standard with Ads"],color:"#b20710"},
+ {key:"prime",name:"Amazon Prime Video",aliases:["Amazon Prime Video","Amazon Prime Video with Ads","Prime Video"],color:"#00729d"},
+ {key:"disney",name:"Disney+",aliases:["Disney Plus","Disney+"],color:"#18377d"},
+ {key:"max",name:"HBO Max",aliases:["HBO Max","Max","HBO Max Amazon Channel"],color:"#4934b8"},
+ {key:"apple",name:"Apple TV",aliases:["Apple TV","Apple TV Plus","Apple TV+"],color:"#282828"},
+ {key:"paramount",name:"Paramount+",aliases:["Paramount Plus","Paramount+","Paramount Plus Basic with Ads"],color:"#004dcb"},
+ {key:"now",name:"NOW",aliases:["NOW","Now TV"],color:"#007654"},
+ {key:"infinity",name:"Infinity+",aliases:["Infinity+","Infinity Plus","Mediaset Infinity","Infinity"],color:"#912381"},
+ {key:"crunchyroll",name:"Crunchyroll",aliases:["Crunchyroll"],color:"#b94c00"},
+ {key:"mubi",name:"MUBI",aliases:["MUBI"],color:"#263b6e"},
+ {key:"rakuten",name:"Rakuten TV",aliases:["Rakuten TV"],color:"#b01030"},
+ {key:"chili",name:"CHILI",aliases:["CHILI"],color:"#a64915"},
+ {key:"tim",name:"TIMVISION",aliases:["TIMvision","TIMVISION"],color:"#2049a1"},
+ {key:"discovery",name:"discovery+",aliases:["Discovery Plus","discovery+"],color:"#334d9e"},
+ {key:"cg",name:"CG TV Streaming",aliases:["CG TV Streaming","CG TV"],color:"#4a4a4a"},
+ {key:"iwonder",name:"IWONDERFULL",aliases:["IWONDERFULL","IWonderfull"],color:"#63358a"}
+] as const;
+export type ServiceKey=typeof SERVICES[number]["key"];
+export interface Provider {id:number;name:string;logo:string;}
+const norm=(s:string)=>s.toLowerCase().replace(/[\s+_-]/g,"");
+export function decodeProviders(raw:unknown):Provider[]{
+ if(!raw||typeof raw!=="object"||!("results" in raw)||!Array.isArray(raw.results))throw Error("Elenco piattaforme TMDB non valido.");
+ const map=new Map<number,Provider>();
+ for(const v of raw.results){if(!v||typeof v!=="object")continue;const r=v as Record<string,unknown>;if(typeof r.provider_id!=="number"||!Number.isSafeInteger(r.provider_id)||r.provider_id<=0||typeof r.provider_name!=="string")continue;
+ const logo=typeof r.logo_path==="string"&&/^\/[A-Za-z0-9_-]+\.(png|jpg|webp)$/i.test(r.logo_path)?"https://image.tmdb.org/t/p/w92"+r.logo_path:"";map.set(r.provider_id,{id:r.provider_id,name:r.provider_name,logo});}
+ return [...map.values()];
+}
+export function serviceProviders(providers:readonly Provider[],selected:readonly ServiceKey[]):Provider[]{
+ const names=new Set<string>(SERVICES.filter(s=>selected.includes(s.key)).flatMap(s=>s.aliases.map(norm)));
+ return providers.filter(p=>names.has(norm(p.name)));
+}
+export type Monetization=""|"flatrate"|"rent"|"buy"|"free"|"ads";
+export function premiumDiscover(f:BrowseFilters,ids:readonly number[],monetization:Monetization):URL{
+ if(f.query?.trim())throw Error("La ricerca per titolo richiede verifica della disponibilità.");
+ const valid=[...new Set(ids.filter(id=>Number.isSafeInteger(id)&&id>0))];
+ if(!valid.length)throw Error("Nessuna piattaforma selezionata è coperta da TMDB.");
+ const u=discoveryUrl(f);u.searchParams.set("watch_region","IT");u.searchParams.set("with_watch_providers",valid.join("|"));
+ if(monetization)u.searchParams.set("with_watch_monetization_types",monetization);
+ return u;
+}
+export function providerListUrl(kind:MediaType){return new URL("https://api.themoviedb.org/3/watch/providers/"+kind+"?language=it-IT&watch_region=IT");}
+export interface PremiumItem {kind:MediaType;item:BrowseItem;providers?:string[];}
+export function premiumKey(p:PremiumItem){return p.kind+"|"+p.item.id;}
+export function mergePremium(previous:readonly PremiumItem[],next:readonly PremiumItem[]){return [...new Map([...previous,...next].map(p=>[premiumKey(p),p])).values()];}
+export function decodePremiumPage(raw:unknown,kind:MediaType){const d=decodePage(raw,kind);return {...d,items:d.items.map(item=>({kind,item}))};}
+export function matchingOffers(raw:unknown,ids:readonly number[],mode:Monetization,expectedId:number):string[]{
+ if(!raw||typeof raw!=="object")throw Error("Risposta disponibilità non valida.");
+ const r=raw as Record<string,unknown>;if(r.id!==expectedId||!r.results||typeof r.results!=="object")throw Error("Disponibilità non verificabile.");
+ const region=(r.results as Record<string,unknown>).IT;if(!region||typeof region!=="object")return [];
+ const names=new Set<string>();for(const k of mode?[mode]:["flatrate","rent","buy","free","ads"]){const list=(region as Record<string,unknown>)[k];if(!Array.isArray(list))continue;for(const p of list){if(p&&typeof p==="object"&&ids.includes(p.provider_id)&&typeof p.provider_name==="string")names.add(p.provider_name);}}
+ return [...names];
+}
+export const SUBSCRIPTIONS="cinevault.it.premium.subscriptions.v1";
+export function readSubscriptions(raw:unknown):ServiceKey[]{return Array.isArray(raw)?SERVICES.filter(s=>raw.includes(s.key)).map(s=>s.key):[];}

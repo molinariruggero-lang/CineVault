@@ -30,6 +30,7 @@ export const shell = {
   "shell.page.software": "PC software",
   "shell.page.security": "Security",
   "shell.page.jellyfin": "Jellyfin",
+  "shell.page.premium": "On Demand Premium",
   "shell.page.settings": "Settings",
   "shell.sidebar": "Main",
   "shell.menu": "Menu",

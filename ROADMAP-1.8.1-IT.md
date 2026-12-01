@@ -143,3 +143,43 @@ Registro completo del pacchetto richiesto. `NUOVO CODICE` indica modifiche 1.8.2
 - Dr.Lode Videoteca: nome visibile, titoli finestra, menu, schermata accesso, marchio testuale. Identificativo tecnico, productName installer, cartelle dati e canale aggiornamenti mantenuti per compatibilità; migrazione del nome installer da collaudare separatamente.
 - Jellyfin: connessione e client web già presenti; integrazione nativa non completata.
 - Backup giochi JSON con conferma e conservazione delle schede esistenti: parte del punto 71, non backup integrale di tutte le impostazioni.
+
+## On Demand Premium — estensione a 150 punti
+
+116. [NUOVO CODICE] Nuova voce On Demand Premium nel menu laterale
+117. [NUOVO CODICE] Selettore delle 16 piattaforme
+118. [PARZIALE] Loghi delle piattaforme
+119. [PARZIALE] Catalogo aggregato
+120. [PARZIALE] Catalogo individuale per piattaforma
+121. [PARZIALE] Ricerca simultanea dei titoli
+122. [NUOVO CODICE] Sezione film
+123. [NUOVO CODICE] Sezione serie TV
+124. [PARZIALE] Sezione documentari
+125. [PARZIALE] Sezione anime
+126. [PARZIALE] Classifica dei 10 film più popolari
+127. [PARZIALE] Classifica delle 10 serie più popolari
+128. [APERTO] Classifiche settimanali
+129. [APERTO] Classifiche mensili
+130. [APERTO] Novità della giornata
+131. [PARZIALE] Novità della settimana
+132. [PARZIALE] Novità del mese
+133. [PARZIALE] Prossime uscite
+134. [APERTO] Contenuti in scadenza
+135. [NUOVO CODICE] Filtro per genere
+136. [NUOVO CODICE] Generi colorati
+137. [NUOVO CODICE] Filtro per anno
+138. [NUOVO CODICE] Filtro per valutazione
+139. [NUOVO CODICE] Filtro per piattaforme a cui sei abbonato
+140. [NUOVO CODICE] Distinzione tra abbonamento, noleggio e acquisto
+141. [PARZIALE] Locandine ad alta definizione
+142. [PARZIALE] Trame in italiano
+143. [APERTO] Trailer ufficiali
+144. [PARZIALE] Cast e regia
+145. [PARZIALE] Stagioni ed episodi
+146. [PARZIALE] Collegamento alla piattaforma per la visione
+147. [APERTO] Indicazione dei titoli già presenti nella videoteca
+148. [NUOVO CODICE] Eliminazione dei duplicati tra piattaforme
+149. [APERTO] Aggiornamento automatico dei cataloghi
+150. [APERTO] Suggerimenti basati sui tuoi gusti e voti personali
+
+Classifiche TMDB, non dati di ascolto. Uscite primarie, non ingressi nel catalogo. Copertura delle 16 piattaforme da verificare tramite elenco reale IT. Tutto il nuovo codice richiede collaudo.

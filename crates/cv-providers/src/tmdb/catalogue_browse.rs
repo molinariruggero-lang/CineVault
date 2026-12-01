@@ -24,10 +24,11 @@ fn detail_append(endpoint: &str) -> Option<&'static str> {
 
 fn catalogue_params(endpoint: &str, values: &[Vec<String>]) -> Result<Params, ProviderError> {
     let detail = detail_append(endpoint);
-    if (!matches!(endpoint, "discover/movie" | "discover/tv" | "search/movie" | "search/tv" | "genre/movie/list" | "genre/tv/list" | "configuration") && detail.is_none()) || values.len() > 24 {
+    if (!matches!(endpoint, "discover/movie" | "discover/tv" | "search/movie" | "search/tv" | "genre/movie/list" | "genre/tv/list" | "configuration" | "watch/providers/movie" | "watch/providers/tv") && detail.is_none()) || values.len() > 24 {
         return Err(invalid());
     }
     let mut params: Params = vec![("language", "it-IT".to_owned())];
+    if endpoint.starts_with("watch/providers/") { params.push(("watch_region", "IT".to_owned())); }
     if endpoint.starts_with("discover/") || endpoint.starts_with("search/") {
         params.push(("include_adult", "false".to_owned()));
     }
@@ -42,6 +43,10 @@ fn catalogue_params(endpoint: &str, values: &[Vec<String>]) -> Result<Params, Pr
                 "append_to_response" if !append.is_empty() && pair[1] == append => continue,
                 _ => return Err(invalid()),
             }
+        }
+        if endpoint.starts_with("watch/providers/") {
+            if pair[0] == "language" || (pair[0] == "watch_region" && pair[1] == "IT") { continue; }
+            return Err(invalid());
         }
         let name = match pair[0].as_str() {
             "language" | "include_adult" => continue,
@@ -59,14 +64,21 @@ fn catalogue_params(endpoint: &str, values: &[Vec<String>]) -> Result<Params, Pr
             "with_genres" => "with_genres",
             "without_genres" => "without_genres",
             "with_original_language" => "with_original_language",
+            "watch_region" => "watch_region",
+            "with_watch_providers" => "with_watch_providers",
+            "with_watch_monetization_types" => "with_watch_monetization_types",
             _ => return Err(invalid()),
         };
         if params.iter().any(|(key, _)| *key == name) { return Err(invalid()); }
         if name == "page" && !pair[1].parse::<u16>().is_ok_and(|n| (1..=500).contains(&n)) { return Err(invalid()); }
         if endpoint.starts_with("genre/") || endpoint == "configuration" { return Err(invalid()); }
         if endpoint.starts_with("search/") && !matches!(name, "query" | "page" | "primary_release_year" | "first_air_date_year") { return Err(invalid()); }
+        if name == "watch_region" && pair[1] != "IT" { return Err(invalid()); }
+        if name == "with_watch_providers" && !pair[1].split('|').all(|id| valid_id(id, false)) { return Err(invalid()); }
+        if name == "with_watch_monetization_types" && !pair[1].split('|').all(|v| matches!(v, "flatrate" | "free" | "ads" | "rent" | "buy")) { return Err(invalid()); }
         params.push((name, pair[1].clone()));
     }
+    if params.iter().any(|(k,_)| matches!(*k, "with_watch_providers" | "with_watch_monetization_types")) && !params.iter().any(|(k,v)| *k == "watch_region" && v == "IT") { return Err(invalid()); }
     Ok(params)
 }
 
@@ -123,4 +135,5 @@ mod tests {
         assert!(catalogue_params("discover/movie", &[pair("with_genres", "27,28")]).is_ok());
         assert!(catalogue_params("search/movie", &[pair("with_genres", "27")]).is_err());
     }
+ #[test] fn italian_provider_discovery(){assert!(catalogue_params("watch/providers/movie",&[]).is_ok());assert!(catalogue_params("watch/providers/tv",&[pair("watch_region","US")]).is_err());assert!(catalogue_params("discover/movie",&[pair("watch_region","IT"),pair("with_watch_providers","8|119"),pair("with_watch_monetization_types","flatrate|rent")]).is_ok());assert!(catalogue_params("discover/movie",&[pair("with_watch_providers","8")]).is_err());assert!(catalogue_params("discover/tv",&[pair("watch_region","IT"),pair("with_watch_providers","8|bad")]).is_err());assert!(catalogue_params("search/movie",&[pair("watch_region","IT")]).is_err());}
 }
