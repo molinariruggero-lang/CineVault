@@ -1,0 +1,54 @@
+// Public metadata discovery. No credential persistence; requests only to the official API.
+export type MediaType = "movie" | "tv";
+export type BrowseSort = "popular" | "recent" | "rated";
+export interface BrowseFilters { kind: MediaType; year: string; genre: string; sort: BrowseSort; page: number; }
+export interface BrowseGenre { id: number; name: string; }
+export interface BrowseItem { id: number; title: string; year: string; overview: string; poster: string; genres: number[]; score: number | null; }
+export function discoveryUrl(f: BrowseFilters): URL {
+  const url = new URL("https://api.themoviedb.org/3/discover/"+f.kind);
+  url.searchParams.set("language","it-IT");
+  url.searchParams.set("include_adult","false");
+  url.searchParams.set("page",String(Math.max(1,Math.min(500,Math.trunc(f.page)||1))));
+  const date = f.kind==="movie"?"primary_release_date":"first_air_date";
+  url.searchParams.set("sort_by", f.sort==="recent"?date+".desc":f.sort==="rated"?"vote_average.desc":"popularity.desc");
+  if(f.sort==="rated") url.searchParams.set("vote_count.gte","100");
+  if(f.sort==="recent") url.searchParams.set(date+".lte",new Date().toISOString().slice(0,10));
+  if(/^\d{4}$/.test(f.year)){
+    if(f.kind==="movie")url.searchParams.set("primary_release_year",f.year);
+    else {url.searchParams.set("first_air_date.gte",f.year+"-01-01");url.searchParams.set("first_air_date.lte",f.year+"-12-31");}
+  }
+  if(/^[1-9]\d*$/.test(f.genre))url.searchParams.set("with_genres",f.genre);
+  return url;
+}
+function object(v: unknown): Record<string,unknown> {return v!==null&&typeof v==="object"?v as Record<string,unknown>:{};}
+const text = (v:unknown)=>typeof v==="string"?v.trim():"";
+export function decodeGenres(data:unknown):BrowseGenre[] {
+  const raw=object(data).genres;
+  if(!Array.isArray(raw))throw Error("Risposta generi TMDB non valida.");
+  return raw.flatMap(v=>{const r=object(v);return typeof r.id==="number"&&Number.isSafeInteger(r.id)&&r.id>0&&text(r.name)?[{id:r.id,name:text(r.name)}]:[];}).sort((a,b)=>a.name.localeCompare(b.name,"it"));
+}
+export function decodePage(data:unknown,kind:MediaType):{items:BrowseItem[];pages:number} {
+  const d=object(data);
+  if(!Array.isArray(d.results))throw Error("Risposta catalogo TMDB non valida.");
+  const found=new Map<number,BrowseItem>();
+  for(const v of d.results){
+    const r=object(v), title=text(kind==="movie"?r.title:r.name);
+    if(!title||typeof r.id!=="number"||!Number.isSafeInteger(r.id)||r.id<=0||r.adult===true)continue;
+    const date=text(kind==="movie"?r.release_date:r.first_air_date);
+    const poster=text(r.poster_path);
+    found.set(r.id,{id:r.id,title,year:/^\d{4}-\d{2}-\d{2}$/.test(date)?date.slice(0,4):"",overview:text(r.overview),
+      poster:/^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(poster)?"https://image.tmdb.org/t/p/w342"+poster:"",
+      genres:Array.isArray(r.genre_ids)?r.genre_ids.filter((x):x is number=>typeof x==="number"&&Number.isSafeInteger(x)):[],
+      score:typeof r.vote_average==="number"&&r.vote_average>0&&r.vote_average<=10?r.vote_average:null});
+  }
+  const pages=typeof d.total_pages==="number"&&Number.isFinite(d.total_pages)?Math.max(1,Math.min(500,Math.trunc(d.total_pages))):1;
+  return {items:[...found.values()],pages};
+}
+export async function fetchMetadata(url:URL,token:string,signal:AbortSignal):Promise<unknown> {
+  if(url.origin!=="https://api.themoviedb.org")throw Error("Indirizzo API non consentito.");
+  const response=await fetch(url,{headers:{Authorization:"Bearer "+token.trim(),Accept:"application/json"},signal,redirect:"error",credentials:"omit",cache:"no-store"});
+  if(response.status===401||response.status===403)throw Error("Token TMDB non valido o accesso negato.");
+  if(response.status===429)throw Error("Limite richieste TMDB raggiunto. Riprova più tardi.");
+  if(!response.ok)throw Error("TMDB ha restituito HTTP "+response.status+".");
+  return response.json();
+}

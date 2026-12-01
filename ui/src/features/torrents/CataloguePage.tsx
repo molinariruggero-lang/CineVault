@@ -4,11 +4,13 @@ import { Button } from "../../components/Button";
 import { catalogueGenres, filterCatalogue, parseCatalogue } from "./catalogueModel";
 import type { CatalogueEntry } from "./catalogueModel";
 import { TorrentsViewSwitch } from "./TorrentsViewSwitch";
+import { TmdbCatalogue } from "./TmdbCatalogue";
 const STORE = "cinevault.it.catalogue.v1";
 function load(): CatalogueEntry[] { try { return parseCatalogue(JSON.parse(localStorage.getItem(STORE) ?? "[]")); } catch { return []; } }
 export function CataloguePage() {
   const navigate = useNavigate();
   const [entries,setEntries] = useState(load);
+  const [mode,setMode] = useState<"tmdb"|"local">("tmdb");
   const [query,setQuery] = useState("");
   const [year,setYear] = useState("");
   const [genre,setGenre] = useState("");
@@ -31,6 +33,8 @@ export function CataloguePage() {
   }
   return <section className="flex h-full min-h-0 flex-col gap-3 p-4" aria-label="Catalogo film e serie">
     <div className="flex flex-wrap items-center gap-3"><TorrentsViewSwitch value="catalogue"/><h1 className="text-text">Catalogo film e serie</h1></div>
+    <div className="flex gap-2"><Button size="sm" onClick={()=>setMode("tmdb")}>Esplora TMDB</Button><Button size="sm" onClick={()=>setMode("local")}>Catalogo locale ({entries.length})</Button></div>
+    {mode==="tmdb" ? <TmdbCatalogue/> : <>
     <p className="text-text-muted">Importa metadati JSON di cataloghi che puoi utilizzare. Nessun video viene scaricato. L'importazione automatica da siti esterni non è disponibile.</p>
     <label>Importa catalogo JSON <input type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];if(f)void importFile(f);e.target.value="";}}/></label>
     <p className="text-text-muted">Campi: title/titolo, year/anno, kind/tipo, genres/generi, overview/trama, poster/locandina, source/fonte.</p>
@@ -57,5 +61,6 @@ export function CataloguePage() {
       {filtered.length>limit&&<Button onClick={()=>setLimit(n=>n+60)}>Carica altri</Button>}
       {!filtered.length&&<p>{entries.length?"Nessun titolo corrisponde ai filtri.":"Importa un file JSON per popolare il catalogo."}</p>}
     </div>
+    </>}
   </section>;
 }
