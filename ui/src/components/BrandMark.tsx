@@ -1,5 +1,5 @@
 import { cx } from "../lib/cx";
-import { SYMBOL, WORDMARK } from "./brandPaths";
+import { SYMBOL } from "./brandPaths";
 
 interface BrandMarkProps {
   /** `lockup` is the symbol and the wordmark; `symbol` is the symbol alone (the collapsed rail). */
@@ -14,10 +14,6 @@ interface BrandMarkProps {
   className?: string;
 }
 
-/** Wordmark cap height as a share of the symbol's height, so the letters sit at the ring's middle. */
-const CAP_TO_SYMBOL = 0.6;
-/** Cap height of the wordmark in its own units (Archivo SemiExpanded at 96 units). */
-const WORDMARK_CAP = 65.86;
 
 /**
  * The CineVault brand mark (assets/brand/): a C-shaped ring with round terminals and a 2:3
@@ -46,7 +42,6 @@ export function BrandMark({ variant = "lockup", size = 18, label, className }: B
   if (variant === "symbol") {
     return <span className={cx("inline-flex", className)}>{symbol}</span>;
   }
-  const scale = (size * CAP_TO_SYMBOL) / WORDMARK_CAP;
   return (
     <span
       className={cx("inline-flex items-center", className)}
@@ -54,17 +49,7 @@ export function BrandMark({ variant = "lockup", size = 18, label, className }: B
       {...a11y}
     >
       {symbol}
-      <svg
-        width={Math.round(WORDMARK.width * scale * 10) / 10}
-        height={Math.round(WORDMARK.height * scale * 10) / 10}
-        viewBox={WORDMARK.viewBox}
-        focusable="false"
-        aria-hidden="true"
-        data-testid="brand-wordmark"
-      >
-        <path d={WORDMARK.letters} fill="currentColor" />
-        <path d={WORDMARK.tittle} className="fill-gold" />
-      </svg>
+      <span data-testid="brand-wordmark" className="font-semibold whitespace-nowrap" style={{fontSize:size*CAP_TO_SYMBOL*1.35}}>Dr.Lode Videoteca</span>
     </span>
   );
 }

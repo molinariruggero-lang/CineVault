@@ -22,6 +22,6 @@ export function parseCatalogueCsv(input:string):CatalogueEntry[]{
  const head=rows.shift()?.map(s=>s.trim().toLowerCase())??[];
  if(!head.includes("title")&&!head.includes("titolo"))throw Error("Colonna title o titolo obbligatoria.");
  const aliases=new Set(["title","titolo","year","anno","kind","type","tipo","genres","genre","generi","genere","overview","plot","trama","poster","locandina","source","fonte","tmdbid","tmdb_id","originaltitle","score"]);
- const objects=rows.map(r=>Object.fromEntries(head.flatMap((k,i)=>{if(!aliases.has(k))return [];const v=r[i]??"";if(k==="tmdbid"||k==="tmdb_id")return [["tmdbId",Number(v)]];if(k==="score")return [[k,Number(v)]];if(k==="originaltitle")return [["originalTitle",v]];return [[k,v]];})));
+ const objects=rows.map(r=>Object.fromEntries(head.flatMap<[string,unknown]>((k,i)=>{if(!aliases.has(k))return [];const v=r[i]??"";if(k==="tmdbid"||k==="tmdb_id")return [["tmdbId",Number(v)]];if(k==="score")return [[k,Number(v)]];if(k==="originaltitle")return [["originalTitle",v]];return [[k,v]];})));
  return parseCatalogue(objects);
 }
