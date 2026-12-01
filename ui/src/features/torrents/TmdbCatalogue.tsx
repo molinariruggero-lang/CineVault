@@ -12,6 +12,8 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
   const [year,setYear]=useState("");
   const [genre,setGenre]=useState("");
   const [sort,setSort]=useState<BrowseSort>("popular");
+  const [originalLanguage,setOriginalLanguage]=useState("");const [minScore,setMinScore]=useState(0);const [minVotes,setMinVotes]=useState(0);
+  const [onlyPosters,setOnlyPosters]=useState(false);const [pageInput,setPageInput]=useState("1");
   const [genres,setGenres]=useState<BrowseGenre[]>(()=>defaultGenres("movie"));
   const [genresLoaded,setGenresLoaded]=useState(false);
   const [columns,setColumns]=useState("normal");
@@ -23,7 +25,7 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
   const abort=useRef<AbortController|null>(null);
   useEffect(()=>()=>abort.current?.abort(),[]);
   function reset(){
-    abort.current?.abort();abort.current=null;setBusy(false);setItems([]);setPage(1);setPages(1);setError("");setSaveMessage("");
+    abort.current?.abort();abort.current=null;setBusy(false);setItems([]);setPage(1);setPageInput("1");setPages(1);setError("");setSaveMessage("");
   }
   async function search(target:number) {
     if(!token.trim()){setError("Inserisci la chiave API v3 o il token di lettura di TMDB.");return;}
@@ -32,14 +34,14 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
     const timeout=window.setTimeout(()=>controller.abort(),20000);
     try {
       const genreUrl=new URL("https://api.themoviedb.org/3/genre/"+kind+"/list?language=it-IT");
-      const [g,d]=await Promise.all([genresLoaded?Promise.resolve(null):fetchMetadata(genreUrl,token,controller.signal),fetchMetadata(discoveryUrl({kind,year,genre,sort,page:target,query}),token,controller.signal)]);
+      const [g,d]=await Promise.all([genresLoaded?Promise.resolve(null):fetchMetadata(genreUrl,token,controller.signal),fetchMetadata(discoveryUrl({kind,year,genre,sort,page:target,query,originalLanguage,minScore,minVotes}),token,controller.signal)]);
       if(abort.current!==controller)return;
-      const decoded=decodePage(d,kind);if(g!==null){setGenres(mergeGenres(defaultGenres(kind),decodeGenres(g)));setGenresLoaded(true);}setItems(decoded.items);setPages(decoded.pages);setPage(target);
+      const decoded=decodePage(d,kind);if(g!==null){setGenres(mergeGenres(defaultGenres(kind),decodeGenres(g)));setGenresLoaded(true);}setItems(decoded.items);setPages(decoded.pages);setPage(target);setPageInput(String(target));
     } catch(e) {if(abort.current===controller)setError(controller.signal.aborted?"Richiesta interrotta o tempo scaduto.":e instanceof Error?e.message:"Errore TMDB.");}
     finally {window.clearTimeout(timeout);if(abort.current===controller){setBusy(false);abort.current=null;}}
   }
   function save(rows:BrowseItem[]) {
-    setSaveMessage(onSave(rows.map(e=>({title:e.title,tmdbId:e.id,year:e.year?Number(e.year):null,kind:kind==="movie"?"movie":"show",genres:e.genres.flatMap(id=>{const g=genres.find(g=>g.id===id);return g?[g.name]:[];}),overview:e.overview,poster:e.poster,source:"TMDB"}))));
+    setSaveMessage(onSave(rows.map(e=>({title:e.title,tmdbId:e.id,year:e.year?Number(e.year):null,kind:kind==="movie"?"movie":"show",genres:e.genres.flatMap(id=>{const g=genres.find(g=>g.id===id);return g?[g.name]:[];}),overview:e.overview,poster:e.poster,source:"TMDB",originalTitle:e.originalTitle,...(e.score===null?{}:{score:e.score})}))));
   }
   return <div className="flex min-h-0 flex-1 flex-col gap-3">
     <p className="text-text-muted">Esplora il catalogo ufficiale TMDB in italiano. La chiave o il token resta in memoria durante questa schermata; non viene salvato o inviato ad altri servizi. Inseriscilo localmente, non in chat.</p>
@@ -50,27 +52,35 @@ export function TmdbCatalogue({onSave}:{onSave:(entries:CatalogueEntry[])=>strin
       <label>Anno <select value={year} onChange={e=>{reset();setYear(e.target.value);}}><option value="">Tutti</option>{Array.from({length:new Date().getFullYear()-1870+1},(_,i)=>new Date().getFullYear()-i).map(y=><option key={y}>{y}</option>)}</select></label>
       <label>Genere <select disabled={!!query.trim()} value={genre} onChange={e=>{reset();setGenre(e.target.value);}}><option value="">Tutti</option>{genres.map(g=><option value={g.id} key={g.id}>{g.name}</option>)}</select></label>
       <label>Ordina <select disabled={!!query.trim()} value={sort} onChange={e=>{reset();setSort(e.target.value as BrowseSort);}}><option value="popular">Popolarità</option><option value="recent">Più recenti</option><option value="rated">Più votati</option></select></label>
+      <label>Lingua originale <select disabled={!!query.trim()} value={originalLanguage} onChange={e=>{reset();setOriginalLanguage(e.target.value);}}><option value="">Tutte</option><option value="it">Italiano</option><option value="en">Inglese</option><option value="fr">Francese</option><option value="es">Spagnolo</option><option value="de">Tedesco</option><option value="ja">Giapponese</option><option value="ko">Coreano</option></select></label>
+      <label>Voto minimo <select disabled={!!query.trim()} value={minScore} onChange={e=>{reset();setMinScore(Number(e.target.value));}}>{[0,5,6,7,8,9].map(n=><option key={n} value={n}>{n||"Tutti"}</option>)}</select></label>
+      <label>Numero voti minimo <select disabled={!!query.trim()} value={minVotes} onChange={e=>{reset();setMinVotes(Number(e.target.value));}}>{[0,10,50,100,500,1000].map(n=><option key={n} value={n}>{n||"Tutti"}</option>)}</select></label>
       <Button disabled={busy||!token.trim()} onClick={()=>void search(1)}>{busy?"Caricamento…":"Esplora"}</Button>
-      <Button size="sm" onClick={()=>{reset();setQuery("");setYear("");setGenre("");setSort("popular");}}>Azzera filtri</Button>
+      <Button size="sm" onClick={()=>{reset();setQuery("");setYear("");setGenre("");setSort("popular");setOriginalLanguage("");setMinScore(0);setMinVotes(0);setOnlyPosters(false);}}>Azzera filtri</Button>
     </div>
     <div role="group" aria-label="Categorie" className="flex flex-wrap gap-1.5"><Button size="sm" disabled={!!query.trim()} onClick={()=>{reset();setGenre("");}}>Tutti</Button>{genres.map(g=><button type="button" key={g.id} aria-pressed={genre===String(g.id)} disabled={!!query.trim()} onClick={()=>{reset();setGenre(String(g.id));}} className={"rounded border border-line-section px-2 py-1 text-text "+(genre===String(g.id)?"font-bold bg-surface-card":"")}>{g.name}</button>)}</div>
     {!genresLoaded&&<p className="text-text-muted">Generi disponibili da subito; Esplora aggiorna le categorie dalla fonte ufficiale.</p>}
     <label>Dimensione locandine <select value={columns} onChange={e=>setColumns(e.target.value)}><option value="compact">Compatte</option><option value="normal">Normali</option><option value="large">Grandi</option></select></label>
+    <label><input type="checkbox" checked={onlyPosters} onChange={e=>setOnlyPosters(e.target.checked)}/> Mostra solo titoli con locandina</label>
+    {busy&&<Button size="sm" onClick={()=>{abort.current?.abort();}}>Annulla richiesta</Button>}
     {query.trim()&&<p className="text-text-muted">La ricerca per titolo usa la rilevanza TMDB; genere e ordinamento sono disponibili in modalità esplorazione senza titolo.</p>}
     {error&&<p role="alert">{error}</p>}
     {saveMessage&&<p role="status">{saveMessage}</p>}
     <Button size="sm" disabled={busy||!items.length} onClick={()=>save(items)}>Salva metadati della pagina nel catalogo locale</Button>
-    <div className="flex flex-wrap items-center gap-2"><Button size="sm" disabled={busy||page<=1} onClick={()=>void search(page-1)}>Precedente</Button><span>Pagina {page} di {pages}</span><Button size="sm" disabled={busy||page>=pages} onClick={()=>void search(page+1)}>Successiva</Button></div>
+    <div className="flex flex-wrap items-center gap-2"><Button size="sm" disabled={busy||page<=1} onClick={()=>void search(page-1)}>Precedente</Button><span>Pagina {page} di {pages} · {items.length} titoli ricevuti</span><label>Vai a <input type="number" min={1} max={pages} value={pageInput} onChange={e=>setPageInput(e.target.value)} className="w-20 rounded border border-line-section bg-surface-card p-1"/></label><Button size="sm" disabled={busy||!token.trim()||!Number.isInteger(Number(pageInput))||Number(pageInput)<1||Number(pageInput)>pages} onClick={()=>void search(Number(pageInput))}>Vai</Button><Button size="sm" disabled={busy||page>=pages} onClick={()=>void search(page+1)}>Successiva</Button></div>
     <div className="min-h-0 flex-1 overflow-auto" aria-busy={busy}>
       <div className={"grid gap-3 "+(columns==="compact"?"grid-cols-[repeat(auto-fill,minmax(125px,1fr))]":columns==="large"?"grid-cols-[repeat(auto-fill,minmax(230px,1fr))]":"grid-cols-[repeat(auto-fill,minmax(170px,1fr))]")}>
-        {items.map(e=><article key={e.id} className="flex flex-col gap-2 rounded border border-line-section bg-surface-card p-2">
+        {items.filter(e=>!onlyPosters||!!e.poster).map(e=><article key={e.id} className="flex flex-col gap-2 rounded border border-line-section bg-surface-card p-2">
           <CataloguePoster key={e.poster} url={e.poster} title={e.title}/>
           <strong>{e.title}</strong><span>{e.year||"Anno sconosciuto"}{e.score===null?"":" · "+e.score.toFixed(1)+"/10"}</span><span className="text-text-muted">{e.genres.map(id=>genres.find(g=>g.id===id)?.name).filter(Boolean).join(" · ")}</span>
           {e.overview&&<details><summary>Trama</summary><p>{e.overview}</p></details>}
+          {e.originalTitle&&e.originalTitle!==e.title&&<span className="text-text-muted">Originale: {e.originalTitle}</span>}
+          {e.originalLanguage&&<span className="text-text-muted">Lingua originale: {e.originalLanguage.toUpperCase()}</span>}
           <span className="text-text-muted">ID TMDB: {e.id}</span>
           <Button size="sm" onClick={()=>save([e])}>Salva nel catalogo</Button>
         </article>)}
       </div>
+      {onlyPosters&&items.length>0&&items.every(e=>!e.poster)&&<p>Nessun titolo con locandina in questa pagina.</p>}
       {!busy&&!error&&!items.length&&<p>Nessun titolo visualizzato. Premi Esplora per caricare una pagina.</p>}
     </div>
     <p className="text-text-muted">Dati e immagini: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>

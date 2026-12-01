@@ -1,5 +1,5 @@
 import { describe,it,expect } from "vitest";
-import { parseCatalogue,catalogueGenres,filterCatalogue,exportCatalogue } from "./catalogueModel";
+import { parseCatalogue,catalogueGenres,filterCatalogue,exportCatalogue,catalogueKey,catalogueStats,filterExtras,updateCatalogueEntry } from "./catalogueModel";
 describe("catalogue",()=>{
   it("normalises Italian aliases and merges duplicates",()=>{const r=parseCatalogue([{titolo:"È un film",anno:2020,genere:"Action"},{title:"E un film",year:2020,genres:["Drama"]}]);expect(r).toHaveLength(1);expect(r[0]?.genres).toEqual(["Action","Drama"]);});
   it("keeps films and shows separate",()=>{expect(parseCatalogue([{title:"X",year:2020},{title:"X",year:2020,kind:"show"}])).toHaveLength(2);});
@@ -29,4 +29,15 @@ import {defaultGenres,mergeGenres} from "./tmdbCatalogueModel";
 describe("catalogue genres",()=>{
   it("provides movie and television genres immediately",()=>{expect(defaultGenres("movie")).toHaveLength(19);expect(defaultGenres("tv")).toHaveLength(16);expect(defaultGenres("movie").find(g=>g.id===27)?.name).toBe("Horror");});
   it("merges official names without dropping categories or duplicating ids",()=>{const result=mergeGenres(defaultGenres("movie"),[{id:28,name:"Azione ufficiale"},{id:999,name:"Extra"}]);expect(result).toHaveLength(20);expect(result.find(g=>g.id===28)?.name).toBe("Azione ufficiale");});
+});
+
+describe("1.7.5 catalogue filters and personal metadata",()=>{
+  it("normalizes punctuation and matches original titles",()=>{const rows=parseCatalogue([{title:"Il film",originalTitle:"The-Film"}]);expect(filterCatalogue(rows,"film the","","","")).toHaveLength(1);});
+  it("validates scores and rating ranges",()=>{const rows=parseCatalogue([{title:"A",score:99,personalRating:2.5},{title:"B",score:7.5,personalRating:5}]);expect(rows[0]?.score).toBeUndefined();expect(rows[0]?.personalRating).toBeUndefined();expect(rows[1]?.personalRating).toBe(5);});
+  it("keeps local annotations on reimport",()=>{const rows=parseCatalogue([{title:"A",tmdbId:1,watched:true,personalRating:4},{title:"A",tmdbId:1,watched:false,score:8}]);expect(rows[0]?.watched).toBe(true);expect(rows[0]?.personalRating).toBe(4);expect(rows[0]?.score).toBe(8);});
+  it("supports intersecting source, watched and rating filters",()=>{const rows=parseCatalogue([{title:"A",source:"TMDB",watched:true,personalRating:4,score:8},{title:"B",source:"Other",score:9}]);expect(filterExtras(rows,{source:"TMDB",watched:"yes",rated:true,minScore:7})).toHaveLength(1);});
+  it("counts catalogue statistics",()=>{const rows=parseCatalogue([{title:"A",watched:true,personalRating:4},{title:"B",kind:"show"}]);expect(catalogueStats(rows)).toEqual({total:2,movies:1,shows:1,watched:1,rated:1,missingPoster:2});});
+  it("edits a single title and clears rating",()=>{const rows=parseCatalogue([{title:"A",personalRating:4},{title:"B",personalRating:5}]);const next=updateCatalogueEntry(rows,catalogueKey(rows[0]!),{personalRating:undefined,watched:true});expect(next[0]?.personalRating).toBeUndefined();expect(next[0]?.watched).toBe(true);expect(next[1]?.personalRating).toBe(5);});
+  it("adds supported discovery filters only in discovery mode",()=>{const f={kind:"movie" as const,year:"",genre:"",sort:"rated" as const,page:1,originalLanguage:"it",minScore:7,minVotes:50};const u=discoveryUrl(f);expect(u.searchParams.get("with_original_language")).toBe("it");expect(u.searchParams.get("vote_average.gte")).toBe("7");expect(u.searchParams.get("vote_count.gte")).toBe("100");expect(discoveryUrl({...f,query:"A"}).searchParams.has("with_original_language")).toBe(false);});
+  it("decodes original title and language",()=>{const a=decodePage({results:[{id:1,title:"A",original_title:"B",original_language:"it"}]},"movie").items[0];expect(a?.originalTitle).toBe("B");expect(a?.originalLanguage).toBe("it");});
 });
