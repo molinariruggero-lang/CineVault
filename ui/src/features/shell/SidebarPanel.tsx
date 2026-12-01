@@ -7,6 +7,7 @@ import {
   Gamepad2,
   Monitor,
   LockKeyhole,
+  Gauge,
   Tv,
   Clapperboard,
   History,
@@ -46,13 +47,14 @@ import { useSidebarDrives } from "./useSidebarDrives";
 
 interface NavTarget {
   id: Exclude<Destination, "activity" | "settings">;
-  to: "/library" | "/scrape" | "/rename" | "/drives" | "/torrents" | "/torrents/games" | "/software" | "/jellyfin" | "/premium" | "/security";
+  to: "/library" | "/scrape" | "/rename" | "/drives" | "/torrents" | "/torrents/games" | "/software" | "/jellyfin" | "/premium" | "/control" | "/security";
   label: MessageKey;
   icon: LucideIcon;
 }
 
 const NAV: readonly NavTarget[] = [
   { id: "library", to: "/library", label: "shell.page.library", icon: LayoutGrid },
+  { id: "control", to: "/control", label: "shell.page.control", icon: Gauge },
   { id: "scrape", to: "/scrape", label: "shell.page.scrape", icon: ScanSearch },
   { id: "rename", to: "/rename", label: "shell.page.rename", icon: PenLine },
   { id: "drives", to: "/drives", label: "shell.page.drives", icon: HardDrive },

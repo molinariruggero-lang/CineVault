@@ -31,6 +31,7 @@ export const shell = {
   "shell.page.security": "Security",
   "shell.page.jellyfin": "Jellyfin",
   "shell.page.premium": "On Demand Premium",
+  "shell.page.control": "Control center",
   "shell.page.settings": "Settings",
   "shell.sidebar": "Main",
   "shell.menu": "Menu",

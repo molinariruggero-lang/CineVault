@@ -943,5 +943,6 @@ export const itPreview = {
   "shell.page.software": "Programmi PC",
   "shell.page.security": "Sicurezza",
   "shell.page.jellyfin": "Jellyfin",
-  "shell.page.premium": "On Demand Premium"
+  "shell.page.premium": "On Demand Premium",
+  "shell.page.control": "Centro di controllo"
 } as const;

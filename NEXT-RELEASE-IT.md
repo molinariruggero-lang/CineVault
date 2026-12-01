@@ -1,3 +1,3 @@
-# Priorità successive a 1.8.2
+# Dopo 1.9.0
 
-Verificare la build 1.8.2 e il passaggio da 1.8.1 senza perdita della password o della videoteca. Proseguire i punti aperti del registro ROADMAP-1.8.1-IT.md: ricerca, traduzioni, metadati, inventario software/giochi, sicurezza e collaudo. Non creare nuove build concorrenti senza necessità.
+Verificare il collaudo della release consolidata e conservazione dati. Priorità: Jellyfin API autenticata con segreti nativi e test server reale; player integrato e ripresa; inventario Windows WinGet e piattaforme gaming; traduzione completa; sicurezza avanzata; ricerca autorizzata e diagnostica. La 2.0 va pubblicata solo dopo i criteri di collaudo. Nessun falso conteggio di punti completati.
