@@ -24,6 +24,7 @@ import { useLibraryActions } from "./useLibraryActions";
 import type { TitleTarget } from "./useLibraryActions";
 import type { PaneFit } from "./usePaneFit";
 import { useLibraryListing } from "./useLibraryListing";
+import { LibraryOverview } from "./LibraryOverview";
 
 interface TitlesViewProps {
   type: TitleType;
@@ -121,6 +122,10 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
     [selection.selected, listing.seen, type],
   );
   const actions = useLibraryActions(targets);
+  const overviewId=selection.count===1?[...selection.selected][0]??null:null;
+  const [hiddenOverview,setHiddenOverview]=useState<string|null>(null);
+  useEffect(()=>setHiddenOverview(null),[overviewId]);
+  const showOverview=overviewId!==null&&hiddenOverview!==overviewId;
 
   // The toolbar's Reload media info button acts on the selection, or on this whole list.
   const selectedIds = useMemo(() => [...selection.selected], [selection.selected]);
@@ -227,6 +232,7 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
         onClearText={onClearText}
         footer={footer}
       />
+      <div className="relative flex min-h-0 flex-1 flex-col">
       {state.view === "grid" ? (
         <PosterGrid
           type={type}
@@ -262,6 +268,8 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
         onClear={selection.clear}
         promoteRemove={state.filters.problems === "missing"}
       />
+      </div>
+      {showOverview&&overviewId!==null&&<LibraryOverview key={type+"|"+overviewId} id={overviewId} type={type} onOpen={()=>open(overviewId)} onHide={()=>setHiddenOverview(overviewId)}/>}
     </>
   );
 }

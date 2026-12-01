@@ -1,0 +1,9 @@
+import {describe,it,expect} from "vitest";
+import {overviewTmdbId,readItalianOverview,italianGenres} from "./libraryOverviewModel";
+import { t } from "../../i18n/catalog";
+describe("Italian library overview",()=>{
+ it("selects only a valid TMDB id",()=>{expect(overviewTmdbId([{provider:"imdb",value:"tt12"},{provider:"tmdb",value:"42"}])).toBe(42);expect(overviewTmdbId([{provider:"tmdb",value:"../../account"}])).toBeNull();});
+ it("rejects mismatched metadata and handles missing synopsis",()=>{expect(readItalianOverview({id:42,title:"Film",overview:" Una trama. "},"movie",42)).toBe("Una trama.");expect(readItalianOverview({id:99,title:"Film",overview:"Wrong"},"movie",42)).toBe("");expect(readItalianOverview({id:42,name:"Serie",overview:null},"tv",42)).toBe("");});
+ it("translates known genres, preserves unknown metadata and removes duplicates",()=>{expect(italianGenres(["Drama","Drammatico","Horror","Comedy"," ","Custom"])).toEqual(["Drammatico","Horror","Commedia","Custom"]);});
+ it("translates visible library labels",()=>{expect(t("library.type.movies")).toBe("Film");expect(t("library.drive.chip",{value:"Tutte"})).toBe("Unità: Tutte");expect(t("library.sortBy.titleAsc")).toBe("Titolo A–Z");expect(t("library.problems.chip",{count:0})).toBe("Problemi 0");});
+});

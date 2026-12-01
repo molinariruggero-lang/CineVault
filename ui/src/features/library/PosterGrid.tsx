@@ -14,6 +14,7 @@ import { cardTitle, problemNote, qualityTier, stageBadgeOf, yearText } from "./t
 import type { LibraryRow } from "./libraryBackend";
 import type { ListViewProps } from "./viewTypes";
 import "./library.css";
+import { italianGenres } from "./libraryOverviewModel";
 
 /** Rows drawn beyond the viewport on each side, so a fast fling meets drawn rows, not blanks. */
 const ROW_OVERSCAN = 4;
@@ -211,6 +212,9 @@ export function PosterGrid({
                       onDoubleClick={pointer.onDoubleClick}
                       draggable={false}
                     />
+                    <div className="mt-1 truncate text-(length:--fs-12) font-(weight:--fw-600) text-text-2" title={italianGenres(row.genres??[]).join(' · ') || t('library.genre.unknown')}>
+                      {italianGenres(row.genres??[]).join(' · ') || t('library.genre.unknown')}
+                    </div>
                   </div>
                 );
               })}

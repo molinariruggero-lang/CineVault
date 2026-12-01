@@ -43,6 +43,7 @@ pub struct VideoRow {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TableFacts {
     pub plot: String,
+    pub genres: Vec<String>,
     pub note: String,
     pub certification: String,
     pub edition: String,
@@ -130,6 +131,7 @@ pub fn table_facts_for(
     let ids = ids_json(items)?;
 
     read_item_columns(conn, &ids, &mut facts)?;
+    read_genres(conn, &ids, &mut facts)?;
     read_ratings(conn, &ids, preference, &mut facts)?;
     read_main_video(conn, &ids, &mut facts)?;
     read_total_sizes(conn, &ids, &mut facts)?;
@@ -184,6 +186,21 @@ fn read_item_columns(
                 ..TableFacts::default()
             },
         );
+    }
+    Ok(())
+}
+
+fn read_genres(conn: &Connection, ids: &str, facts: &mut HashMap<ItemId, TableFacts>) -> DbResult<()> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT l.item_id, g.name FROM item_genre l JOIN genre g ON g.id = l.genre_id \
+         WHERE l.item_id IN (SELECT value FROM json_each(?1)) ORDER BY l.item_id, l.position, g.name",
+    )?;
+    let mut rows = stmt.query([ids])?;
+    while let Some(row) = rows.next()? {
+        let id = ItemId(row.get(0)?);
+        if let Some(entry) = facts.get_mut(&id) {
+            entry.genres.push(row.get(1)?);
+        }
     }
     Ok(())
 }

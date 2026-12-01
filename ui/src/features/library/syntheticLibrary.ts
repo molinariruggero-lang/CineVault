@@ -263,6 +263,7 @@ export function syntheticRow(index: number, kind: LibraryKind = "movies"): Libra
     card,
     original_title: card.original_title,
     sort_title: card.title.replace(/^The /, ""),
+    genres: [],
     plot_excerpt: matched
       ? `A ${card.title.toLowerCase()} story told over ${40 + (h % 120)} minutes, with a long middle and a short end.`
       : "",

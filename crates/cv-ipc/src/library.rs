@@ -584,6 +584,7 @@ pub struct LibraryRowDto {
     pub sort_title: String,
     /// The start of the plot, for the list view.
     pub plot_excerpt: String,
+    pub genres: Vec<String>,
     /// Premiere or first-aired date as ISO text.
     pub release_date: Option<String>,
     pub runtime_minutes: u32,
@@ -1087,6 +1088,7 @@ impl LibraryReader {
                     original_title: row.original_title,
                     sort_title: row.sort_title,
                     plot_excerpt: excerpt(&fact.plot),
+                    genres: fact.genres,
                     release_date: row.release_date,
                     runtime_minutes: row.runtime_minutes,
                     filename: video.filename.clone(),

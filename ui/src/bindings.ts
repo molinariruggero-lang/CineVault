@@ -2515,6 +2515,7 @@ export type LibraryRowDto = {
 	sort_title: string,
 	/**  The start of the plot, for the list view. */
 	plot_excerpt: string,
+	genres: string[],
 	/**  Premiere or first-aired date as ISO text. */
 	release_date: string | null,
 	runtime_minutes: number,
