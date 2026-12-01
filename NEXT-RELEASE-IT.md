@@ -1,5 +1,6 @@
-# Prossima evoluzione dopo 1.7.4
+# Prossima evoluzione dopo 1.7.5
 
-- Collaudo Windows del catalogo, aggiornamento in-app, connessione TMDB e stato motori reali.
-- Riutilizzo nativo della credenziale TMDB già salvata e persistenza robusta del catalogo.
-- Migliorare copertura delle fonti autorizzate e traduzione integrale.
+- Riutilizzo nativo della credenziale TMDB già salvata, senza esportarla al frontend.
+- Database dedicato al catalogo, migrazione e recupero errori.
+- Traduzione integrale e collaudo Windows.
+- Copertura delle fonti autorizzate e verifica effettiva dei motori configurati.
