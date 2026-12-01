@@ -32,7 +32,7 @@
     "publisher": "CineVault",
     "copyright": "Copyright (c) CineVault contributors",
     "category": "Video",
-    "shortDescription": "Fast movie and TV library manager.",
+    "shortDescription": "Dr.Lode Videoteca: film, serie TV, giochi, software e cataloghi streaming.",
     "longDescription": "CineVault scans media folders, identifies titles, writes Kodi, Jellyfin and Emby NFO and artwork files, and renames folders from templates with undo.",
     "icon": [
       "icons/32x32.png",

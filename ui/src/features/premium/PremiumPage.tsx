@@ -30,7 +30,7 @@ export function PremiumPage(){
  const keys=useMemo(()=>SERVICES.filter(s=>(!selected||s.key===selected)&&(!onlyMine||subscriptions.includes(s.key))).map(s=>s.key),[selected,onlyMine,subscriptions]);
  const kinds:readonly MediaType[]=kind==="all"?types:[kind];
  const genres=kind==="all"?defaultGenres("movie").filter(g=>defaultGenres("tv").some(t=>t.id===g.id)):defaultGenres(kind);
- function reset(){active.current?.abort();active.current=null;setBusy(false);setItems([]);setPage(0);setPages(1);setDetail(null);setError("");setStatus("");setChecked(null);}
+ function reset(){active.current?.abort();active.current=null;setBusy(false);setItems([]);setPage(0);setPages(1);setDetail(null);setError("");setStatus("");setChecked(null);setProviders({});}
  function changeSubscriptions(key:ServiceKey){const next=subscriptions.includes(key)?subscriptions.filter(x=>x!==key):[...subscriptions,key];try{localStorage.setItem(SUBSCRIPTIONS,JSON.stringify(next));setSubscriptions(next);if(onlyMine)reset();}catch{setError("Impossibile salvare gli abbonamenti.");}}
  async function request(url:URL,signal:AbortSignal):Promise<unknown>{
   if(url.origin!=="https://api.themoviedb.org"||signal.aborted)throw Error("Richiesta non consentita o annullata.");
@@ -74,7 +74,7 @@ export function PremiumPage(){
  const coverage=Object.values(providers).flat();
  return <section className="flex h-full min-h-0 flex-col gap-3 p-4" aria-label="On Demand Premium">
   <h1 className="text-[22px] font-semibold">On Demand Premium · Italia</h1>
-  <div className="shrink-0 flex flex-col gap-2"><p className="text-text-muted">Cataloghi indicizzati da TMDB / JustWatch. Le classifiche mostrano popolarità TMDB, non visualizzazioni ufficiali. Le novità indicano date di uscita, non ingresso sulla piattaforma.</p>
+  <div className="shrink-0 flex flex-col gap-2 max-h-[58%] overflow-y-auto"><p className="text-text-muted">Cataloghi indicizzati da TMDB / JustWatch. Le classifiche mostrano popolarità TMDB, non visualizzazioni ufficiali. Le novità indicano date di uscita, non ingresso sulla piattaforma.</p>
   {!native&&<label>Chiave TMDB <input type="password" autoComplete="off" className={field} value={token} onChange={e=>{reset();setToken(e.target.value);}}/></label>}
   {native&&<div><Button size="sm" onClick={()=>void navigate({to:"/settings",search:{section:"providers"}})}>Impostazioni TMDB</Button></div>}
   <div className="flex flex-wrap gap-2"><Button size="sm" variant={selected===null?"primary":"default"} onClick={()=>{reset();setSelected(null);}}>Tutte le piattaforme</Button><label className="self-center"><input type="checkbox" checked={onlyMine} onChange={e=>{reset();setOnlyMine(e.target.checked);}}/> Solo i miei abbonamenti</label></div>
