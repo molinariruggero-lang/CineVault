@@ -29,6 +29,7 @@ import { SettingsPage } from "./features/settings/SettingsPage";
 import { TorrentsPage } from "./features/torrents/TorrentsPage";
 import { CataloguePage } from "./features/torrents/CataloguePage";
 import { GenreMoviesPage } from "./features/torrents/GenreMoviesPage";
+import { PcGamesPage } from "./features/torrents/PcGamesPage";
 import { EnginesPage } from "./features/torrents/EnginesPage";
 import { validateTorrentsSearch, validateWishlistSearch } from "./features/torrents/torrentsSearch";
 import { WishlistPage } from "./features/torrents/WishlistPage";
@@ -164,6 +165,12 @@ const genreMoviesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/torrents/genres",
   component: GenreMoviesPage,
+});
+
+const pcGamesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/torrents/games",
+  component: PcGamesPage,
 });
 
 const enginesRoute = createRoute({
@@ -315,6 +322,7 @@ const routeTree = rootRoute.addChildren([
   torrentsRoute,
   catalogueRoute,
   genreMoviesRoute,
+  pcGamesRoute,
   enginesRoute,
   wishlistRoute,
   activityRoute,

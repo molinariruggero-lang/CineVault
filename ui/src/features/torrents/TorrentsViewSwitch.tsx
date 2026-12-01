@@ -4,7 +4,7 @@ import { SegmentedControl } from "../../components/SegmentedControl";
 import { t } from "../../i18n/catalog";
 import { useWishlistNewCount } from "./wishlistQueries";
 
-type View = "search" | "wishlist" | "catalogue" | "engines" | "genres";
+type View = "search" | "wishlist" | "catalogue" | "engines" | "genres" | "games";
 
 /**
  * "Search · Wishlist" at the top of both Torrents views (spec `torrent-wishlist` "Wishlist
@@ -21,6 +21,7 @@ export function TorrentsViewSwitch({ value }: { value: View }) {
         { value: "search", label: t("wishlist.switch.search") },
         { value: "catalogue", label: "Catalogo" },
         { value: "genres", label: "Film per genere" },
+        { value: "games", label: "Giochi PC" },
         { value: "engines", label: "Motori" },
         {
           value: "wishlist",
@@ -30,7 +31,7 @@ export function TorrentsViewSwitch({ value }: { value: View }) {
       ]}
       value={value}
       onChange={(view) =>
-        void navigate({ to: view === "search" ? "/torrents" : view === "catalogue" ? "/torrents/catalogue" : view === "engines" ? "/torrents/engines" : view === "genres" ? "/torrents/genres" : "/torrents/wishlist" })
+        void navigate({ to: view === "search" ? "/torrents" : view === "catalogue" ? "/torrents/catalogue" : view === "engines" ? "/torrents/engines" : view === "genres" ? "/torrents/genres" : view === "games" ? "/torrents/games" : "/torrents/wishlist" })
       }
     />
   );
