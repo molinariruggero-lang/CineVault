@@ -27,6 +27,7 @@ import { NetworkSharePage } from "./features/shares/NetworkSharePage";
 import { validateNetworkShareSearch } from "./features/shares/shareMode";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { TorrentsPage } from "./features/torrents/TorrentsPage";
+import { CataloguePage } from "./features/torrents/CataloguePage";
 import { validateTorrentsSearch, validateWishlistSearch } from "./features/torrents/torrentsSearch";
 import { WishlistPage } from "./features/torrents/WishlistPage";
 import { NotFoundPage } from "./routes/NotFoundPage";
@@ -149,6 +150,12 @@ const torrentsRoute = createRoute({
   // `?title=movie:123` opens with that title confirmed; `&season=1&episode=2` also picks the scope.
   validateSearch: validateTorrentsSearch,
   component: TorrentsPage,
+});
+
+const catalogueRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/torrents/catalogue",
+  component: CataloguePage,
 });
 
 const wishlistRoute = createRoute({
@@ -292,6 +299,7 @@ const routeTree = rootRoute.addChildren([
   renameRoute,
   drivesRoute,
   torrentsRoute,
+  catalogueRoute,
   wishlistRoute,
   activityRoute,
   historyRoute,

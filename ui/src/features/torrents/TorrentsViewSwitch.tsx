@@ -4,7 +4,7 @@ import { SegmentedControl } from "../../components/SegmentedControl";
 import { t } from "../../i18n/catalog";
 import { useWishlistNewCount } from "./wishlistQueries";
 
-type View = "search" | "wishlist";
+type View = "search" | "wishlist" | "catalogue";
 
 /**
  * "Search · Wishlist" at the top of both Torrents views (spec `torrent-wishlist` "Wishlist
@@ -19,6 +19,7 @@ export function TorrentsViewSwitch({ value }: { value: View }) {
       className="shrink-0"
       options={[
         { value: "search", label: t("wishlist.switch.search") },
+        { value: "catalogue", label: "Catalogo" },
         {
           value: "wishlist",
           label: t("wishlist.switch.wishlist"),
@@ -27,7 +28,7 @@ export function TorrentsViewSwitch({ value }: { value: View }) {
       ]}
       value={value}
       onChange={(view) =>
-        void navigate({ to: view === "search" ? "/torrents" : "/torrents/wishlist" })
+        void navigate({ to: view === "search" ? "/torrents" : view === "catalogue" ? "/torrents/catalogue" : "/torrents/wishlist" })
       }
     />
   );

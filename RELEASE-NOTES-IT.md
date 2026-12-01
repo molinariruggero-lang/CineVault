@@ -1,8 +1,8 @@
-# CineVault 1.7.1 IT
+# CineVault 1.7.2 IT
 
-- Canale aggiornamenti indipendente dal progetto originale.
-- Manifest Ed25519 firmato e verifica SHA-256 degli installer.
-- Traduzione della sezione aggiornamenti e mantenimento dei filtri precedenti.
-- Nessuna modifica al database, alla grafica o alle impostazioni salvate.
+- Nuovo Catalogo: importazione JSON locale di film e serie, filtri per anno, genere e tipo, deduplicazione, locandine HTTPS facoltative e ricerca titolo.
+- Diagnostica dei risultati e delle fonti interrogate, riprova per fonte, accesso alle impostazioni.
+- Filtro opzionale dei risultati con indicazione ITA, azzeramento filtri anche nel feed.
+- Controllo generi su tutti i suggerimenti restituiti, a gruppi di otto.
 
-La traduzione delle altre aree è ancora parziale.
+Non è disponibile l'importazione automatica di CB01. Il catalogo è locale e separato dalla videoteca originale. Nessun nuovo motore o aggiramento delle protezioni web. Traduzione ancora parziale.

@@ -55,7 +55,7 @@ jobs:
         working-directory: ui
         run: |
           bun run typecheck
-          bun run test src/features/torrents/italianFilters.test.ts
+          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts
       - name: Build Windows NSIS installer
         run: bun run tauri build --bundles nsis
       - name: Collect installer

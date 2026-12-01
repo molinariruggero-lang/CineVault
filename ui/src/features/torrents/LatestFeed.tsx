@@ -17,7 +17,7 @@ import { ReleaseTable } from "./ReleaseTable";
 import { TIERS, sortReleases, tierCounts, tierOf, useFeedSort } from "./releaseSort";
 import type { FeedRow, TitleHit, TorrentRelease } from "./torrentBackend";
 import { siteName } from "./torrentModel";
-import { preferItalian } from "./italianFilters";
+import { italianHint, preferItalian } from "./italianFilters";
 import { columnsBesidePanel, isLowQuality } from "./feedView";
 import type { FeedView } from "./feedView";
 import { useLatestFeed } from "./useLatestFeed";
@@ -44,7 +44,10 @@ function names(sources: readonly FeedSourceView[], keep: (source: FeedSourceView
 
 interface LatestFeedProps {
   italianFirst?: boolean;
+  italianOnly?: boolean;
   yearFilter?: string;
+  onClearYear?: () => void;
+  onClearItalian?: () => void;
   view: FeedView;
   onView: (view: FeedView) => void;
   /** Searches every source for a title the panel matched. */
@@ -60,7 +63,7 @@ interface LatestFeedProps {
  * end reads the next page of every source that has one. The Details button, Enter or a
  * double-click opens the side panel, which looks the title up only then.
  */
-export function LatestFeed({ view, onView, onSearch, onCount, italianFirst = false, yearFilter = "" }: LatestFeedProps) {
+export function LatestFeed({ view, onView, onSearch, onCount, italianFirst = false, italianOnly = false, yearFilter = "", onClearYear, onClearItalian }: LatestFeedProps) {
   const format = useFormat();
   const feed = useLatestFeed(view.kind, true);
   const [sort, setSort] = useFeedSort();
@@ -69,8 +72,8 @@ export function LatestFeed({ view, onView, onSearch, onCount, italianFirst = fal
 
   const byId = useMemo(() => new Map(feed.rows.map((row) => [row.release.id, row])), [feed.rows]);
   const visible = useMemo(
-    () => feed.rows.filter((row) => (!view.hideLow || !isLowQuality(row.release)) && (!yearFilter || String(row.year) === yearFilter)),
-    [feed.rows, view.hideLow, yearFilter],
+    () => feed.rows.filter((row) => (!view.hideLow || !isLowQuality(row.release)) && (!yearFilter || String(row.year) === yearFilter) && (!italianOnly || italianHint(row.release.name))),
+    [feed.rows, view.hideLow, yearFilter, italianOnly],
   );
   const releases = useMemo(
     // The table's own "Better" tag compares with one owned copy; the feed marks rows itself.
@@ -238,7 +241,7 @@ export function LatestFeed({ view, onView, onSearch, onCount, italianFirst = fal
         className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-text-2"
       >
         <p className="m-0">{t("torrentsFeed.allHidden")}</p>
-        <Button onClick={() => onView({ ...view, tier: "all", hideLow: false })}>
+        <Button onClick={() => { onView({ ...view, tier: "all", hideLow: false }); onClearYear?.(); onClearItalian?.(); }}>
           {t("torrents.filters.clear")}
         </Button>
       </div>

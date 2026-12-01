@@ -36,7 +36,8 @@ import { useTitleDetails } from "./titleQueries";
 import { currentTorrentBackend } from "./torrentBackend";
 import { GENRES, hasGenre, preferItalian } from "./italianFilters";
 import type { ReleaseSearchTarget, TitleHit, TorrentRelease } from "./torrentBackend";
-import { noSourceAnswered, titleName } from "./torrentModel";
+import { noSourceAnswered, sourceName, titleName } from "./torrentModel";
+import { italianHint } from "./italianFilters";
 import {
   onlyParam,
   parseOnly,
@@ -189,6 +190,7 @@ function TorrentsContent() {
   const [year, setYear] = useState("");
   const [genre, setGenre] = useState("");
   const [italianFirst, setItalianFirst] = useState(true);
+  const [italianOnly, setItalianOnly] = useState(false);
   // The route's title leads until the person types; then the search of the text does.
   const [typed, setTyped] = useState(false);
   const useRoute = routed !== null && !typed;
@@ -215,7 +217,7 @@ function TorrentsContent() {
   const suggestedRaw: readonly TitleHit[] =
     !suggesting || match.short ? [] : fresh.length > 0 || match.settled ? fresh : kept;
   const yearHits = suggestedRaw.filter((hit) => !year || String(hit.year) === year);
-  const genreKey = genre ? JSON.stringify(yearHits.slice(0, 12).map((hit) => ({
+  const genreKey = genre ? JSON.stringify(yearHits.map((hit) => ({
     id: hit.id, kind: hit.kind === "show" ? "show" : "movie", tmdbId: hit.tmdbId,
   }))) : "[]";
   const [genreState, setGenreState] = useState<{ key: string; ids: string[] }>({ key: "", ids: [] });
@@ -224,18 +226,23 @@ function TorrentsContent() {
     if (!genre || genreKey === "[]") return;
     let cancelled = false;
     const candidates = JSON.parse(genreKey) as { id: string; kind: "show" | "movie"; tmdbId: number }[];
-    void Promise.all(candidates.map(async (candidate) => {
-      try {
-        const details = await currentTorrentBackend().details(candidate.kind, candidate.tmdbId);
-        return hasGenre(details.genres, genre) ? candidate.id : null;
-      } catch { return null; }
-    })).then((ids) => {
-      if (!cancelled) setGenreState({ key: genreRequestKey, ids: ids.filter((id): id is string => id !== null) });
-    });
+    void (async () => {
+      const ids: string[] = [];
+      for (let start = 0; start < candidates.length && !cancelled; start += 8) {
+        const matches = await Promise.all(candidates.slice(start, start + 8).map(async (candidate) => {
+          try {
+            const details = await currentTorrentBackend().details(candidate.kind, candidate.tmdbId);
+            return hasGenre(details.genres, genre) ? candidate.id : null;
+          } catch { return null; }
+        }));
+        ids.push(...matches.filter((id): id is string => id !== null));
+      }
+      if (!cancelled) setGenreState({ key: genreRequestKey, ids });
+    })();
     return () => { cancelled = true; };
   }, [genre, genreKey, genreRequestKey]);
   const genrePending = !!genre && genreKey !== "[]" && genreState.key !== genreRequestKey;
-  const suggested = !genre ? yearHits : genrePending ? [] : yearHits.slice(0, 12).filter((hit) => genreState.ids.includes(hit.id));
+  const suggested = !genre ? yearHits : genrePending ? [] : yearHits.filter((hit) => genreState.ids.includes(hit.id));
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const pick = (choice: TitleHit) => {
     setPicked(choice);
@@ -330,11 +337,9 @@ function TorrentsContent() {
   const textFilter = useMemo(() => parseReleaseFilter(filterText), [filterText]);
   // The text narrows first, so the chip counts say what each chip would show.
   const narrowed = useMemo(
-    () =>
-      isEmptyFilter(textFilter)
-        ? matching
-        : matching.filter((release) => matchesFilter(release.name, textFilter)),
-    [matching, textFilter],
+    () => matching.filter((release) => (!italianOnly || italianHint(release.name)) &&
+      (isEmptyFilter(textFilter) || matchesFilter(release.name, textFilter))),
+    [matching, textFilter, italianOnly],
   );
   const [sort, setSort] = useRememberedSort();
   const [chosen, setChosen] = useState<Chosen>("all");
@@ -442,7 +447,10 @@ function TorrentsContent() {
         view={feedView}
         onView={setFeedView}
         italianFirst={italianFirst}
+        italianOnly={italianOnly}
         yearFilter={year}
+        onClearYear={() => setYear("")}
+        onClearItalian={() => setItalianOnly(false)}
         onSearch={(hit) => {
           pick(hit);
           field.current?.focus();
@@ -469,7 +477,7 @@ function TorrentsContent() {
       <Message role="status">
         <p className="m-0">
           {narrowed.length === 0
-            ? t("torrentsPage.noText", { text: filterText.trim() })
+            ? italianOnly ? "Nessun risultato con indicazione italiana e i filtri attuali." : t("torrentsPage.noText", { text: filterText.trim() })
             : betterOn || gapsOn
               ? t("torrentsPage.noLibraryFilter")
               : t("torrentsPage.noTier", { tier: chosen })}
@@ -479,6 +487,7 @@ function TorrentsContent() {
             setChosen("all");
             setFilters(NO_FILTERS);
             setFilterText("");
+            setItalianOnly(false);
           }}
         >
           {t("torrents.filters.clear")}
@@ -602,9 +611,11 @@ function TorrentsContent() {
               </select>
             </label>
             {genrePending ? <span role="status">Verifica dei generi…</span> : null}
-            {genre ? <span>Filtro sui primi 12 titoli trovati; inserisci un titolo.</span> : null}
+            {genre ? <span>Filtro sui titoli restituiti dalla ricerca; usa il Catalogo per sfogliare tutti i titoli importati.</span> : null}
           </> : null}
           <label className="flex items-center gap-2"><input type="checkbox" checked={italianFirst} onChange={(e) => setItalianFirst(e.target.checked)} /> Italiano indicato in cima</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={italianOnly} onChange={(e) => setItalianOnly(e.target.checked)} /> Solo indicazione ITA</label>
+          <span className="text-text-muted">La lingua nel nome non garantisce la traccia audio.</span>
         </div>
         <TitleLine
           name={name}
@@ -618,6 +629,14 @@ function TorrentsContent() {
             : { extra: <WishlistButton target={ref} search={search} routed={routed} /> })}
         />
         {card}
+        {ref !== null && <details className="rounded border border-line-section p-2 text-(length:--fs-12)">
+          <summary className="cursor-pointer">Diagnostica: {releases.sources.filter(s => s.skipped === null).length} fonti interrogabili · {releases.providers.filter(p => p.state === "done").length} risposte · {matching.length} risultati corrispondenti</summary>
+          <div className="flex flex-col gap-1 pt-2">
+            {releases.sources.map(s => { const p = releases.providers.find(p => p.provider === s.id); return <div key={s.id} className="flex flex-wrap items-center gap-2"><strong>{sourceName(s.id, releases.sources)}</strong><span>{s.skipped !== null ? `Esclusa: ${String(s.skipped)}` : p === undefined ? "In attesa" : `${p.state === "done" ? "Risposta" : p.state === "searching" ? "Ricerca" : p.state === "failed" ? "Errore" : p.state === "rejected" ? "Rifiutata" : p.state === "needs-key" ? "Chiave necessaria" : "Non disponibile"} · ${p.count} risultati`}</span>{p?.reason && <span className="text-text-muted">{p.reason}</span>}{p?.retryable && p.state !== "searching" && p.state !== "done" && <Button size="sm" onClick={() => releases.retry(s.id)}>Riprova</Button>}</div>; })}
+            <span>Risultati non corrispondenti esclusi: {Math.max(0, releases.releases.length - matching.length)}</span>
+            <Button size="sm" variant="ghost" onClick={() => void navigate({ to: "/settings", search: { section: "torrents" } })}>Impostazioni fonti</Button>
+          </div>
+        </details>}
         <div
           className={
             ref === null
