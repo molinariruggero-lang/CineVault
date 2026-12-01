@@ -1,4 +1,5 @@
 import { activeLocale, numberFormat } from "./locale";
+import { itPreview } from "./messages/it-preview";
 import { activity } from "./messages/en/activity";
 import { artwork } from "./messages/en/artwork";
 import { common } from "./messages/en/common";
@@ -76,9 +77,9 @@ export type MessageParams = Readonly<Record<string, string | number>>;
  * chosen by this language, not by the regional format, so "1 job" stays correct whatever the
  * date and number region is.
  */
-const CATALOGUE_LANGUAGE = "en";
+const CATALOGUE_LANGUAGE = "it";
 
-const messages: Readonly<Record<MessageKey, string>> = en;
+const messages: Readonly<Record<MessageKey, string>> = { ...en, ...itPreview };
 
 const pluralRules = new Intl.PluralRules(CATALOGUE_LANGUAGE);
 

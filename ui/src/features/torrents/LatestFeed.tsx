@@ -17,6 +17,7 @@ import { ReleaseTable } from "./ReleaseTable";
 import { TIERS, sortReleases, tierCounts, tierOf, useFeedSort } from "./releaseSort";
 import type { FeedRow, TitleHit, TorrentRelease } from "./torrentBackend";
 import { siteName } from "./torrentModel";
+import { preferItalian } from "./italianFilters";
 import { columnsBesidePanel, isLowQuality } from "./feedView";
 import type { FeedView } from "./feedView";
 import { useLatestFeed } from "./useLatestFeed";
@@ -42,6 +43,8 @@ function names(sources: readonly FeedSourceView[], keep: (source: FeedSourceView
 }
 
 interface LatestFeedProps {
+  italianFirst?: boolean;
+  yearFilter?: string;
   view: FeedView;
   onView: (view: FeedView) => void;
   /** Searches every source for a title the panel matched. */
@@ -57,7 +60,7 @@ interface LatestFeedProps {
  * end reads the next page of every source that has one. The Details button, Enter or a
  * double-click opens the side panel, which looks the title up only then.
  */
-export function LatestFeed({ view, onView, onSearch, onCount }: LatestFeedProps) {
+export function LatestFeed({ view, onView, onSearch, onCount, italianFirst = false, yearFilter = "" }: LatestFeedProps) {
   const format = useFormat();
   const feed = useLatestFeed(view.kind, true);
   const [sort, setSort] = useFeedSort();
@@ -66,8 +69,8 @@ export function LatestFeed({ view, onView, onSearch, onCount }: LatestFeedProps)
 
   const byId = useMemo(() => new Map(feed.rows.map((row) => [row.release.id, row])), [feed.rows]);
   const visible = useMemo(
-    () => (view.hideLow ? feed.rows.filter((row) => !isLowQuality(row.release)) : feed.rows),
-    [feed.rows, view.hideLow],
+    () => feed.rows.filter((row) => (!view.hideLow || !isLowQuality(row.release)) && (!yearFilter || String(row.year) === yearFilter)),
+    [feed.rows, view.hideLow, yearFilter],
   );
   const releases = useMemo(
     // The table's own "Better" tag compares with one owned copy; the feed marks rows itself.
@@ -78,11 +81,12 @@ export function LatestFeed({ view, onView, onSearch, onCount }: LatestFeedProps)
   const shown = useMemo(() => {
     const inTier =
       view.tier === "all" ? releases : releases.filter((release) => tierOf(release) === view.tier);
-    return sortReleases(inTier, sort, (release) => {
+    const sorted = sortReleases(inTier, sort, (release) => {
       const [first] = release.sources;
       return first === undefined ? "" : (feed.sources.find((s) => s.id === first)?.name ?? first);
     });
-  }, [releases, view.tier, sort, feed.sources]);
+    return italianFirst ? preferItalian(sorted) : sorted;
+  }, [releases, view.tier, sort, feed.sources, italianFirst]);
 
   useEffect(() => {
     onCount?.(feed.firstLoad ? null : visible.length);

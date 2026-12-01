@@ -33,6 +33,8 @@ import {
 import { TitleLine } from "./TitleLine";
 import { TorrentNotice } from "./TorrentNotice";
 import { useTitleDetails } from "./titleQueries";
+import { currentTorrentBackend } from "./torrentBackend";
+import { GENRES, hasGenre, preferItalian } from "./italianFilters";
 import type { ReleaseSearchTarget, TitleHit, TorrentRelease } from "./torrentBackend";
 import { noSourceAnswered, titleName } from "./torrentModel";
 import {
@@ -184,13 +186,18 @@ function TorrentsContent() {
   // Opening the page puts the cursor in the field.
   useEffect(() => field.current?.focus(), []);
   const [text, setText] = useState(search.q ?? "");
+  const [year, setYear] = useState("");
+  const [genre, setGenre] = useState("");
+  const [italianFirst, setItalianFirst] = useState(true);
   // The route's title leads until the person types; then the search of the text does.
   const [typed, setTyped] = useState(false);
   const useRoute = routed !== null && !typed;
   // The title the person picked from the suggestions. Nothing is searched before this.
   const [picked, setPicked] = useState<TitleHit | null>(null);
   // The suggestions are looked up while no title is chosen.
-  const match = useTitleMatch(text, !useRoute && picked === null);
+  const searchText = year && text.trim() && !/\(\d{4}\)$/.test(text.trim())
+    ? text.trim() + " (" + year + ")" : text;
+  const match = useTitleMatch(searchText, !useRoute && picked === null);
 
   const hit = picked;
   const ref: TitleRef | null = useRoute
@@ -205,8 +212,30 @@ function TorrentsContent() {
   const fresh = suggesting ? match.hits : [];
   if (match.short && kept.length > 0) setKept([]);
   else if (fresh.length > 0 && fresh !== kept) setKept(fresh);
-  const suggested: readonly TitleHit[] =
+  const suggestedRaw: readonly TitleHit[] =
     !suggesting || match.short ? [] : fresh.length > 0 || match.settled ? fresh : kept;
+  const yearHits = suggestedRaw.filter((hit) => !year || String(hit.year) === year);
+  const genreKey = genre ? JSON.stringify(yearHits.slice(0, 12).map((hit) => ({
+    id: hit.id, kind: hit.kind === "show" ? "show" : "movie", tmdbId: hit.tmdbId,
+  }))) : "[]";
+  const [genreState, setGenreState] = useState<{ key: string; ids: string[] }>({ key: "", ids: [] });
+  const genreRequestKey = genre + ":" + genreKey;
+  useEffect(() => {
+    if (!genre || genreKey === "[]") return;
+    let cancelled = false;
+    const candidates = JSON.parse(genreKey) as { id: string; kind: "show" | "movie"; tmdbId: number }[];
+    void Promise.all(candidates.map(async (candidate) => {
+      try {
+        const details = await currentTorrentBackend().details(candidate.kind, candidate.tmdbId);
+        return hasGenre(details.genres, genre) ? candidate.id : null;
+      } catch { return null; }
+    })).then((ids) => {
+      if (!cancelled) setGenreState({ key: genreRequestKey, ids: ids.filter((id): id is string => id !== null) });
+    });
+    return () => { cancelled = true; };
+  }, [genre, genreKey, genreRequestKey]);
+  const genrePending = !!genre && genreKey !== "[]" && genreState.key !== genreRequestKey;
+  const suggested = !genre ? yearHits : genrePending ? [] : yearHits.slice(0, 12).filter((hit) => genreState.ids.includes(hit.id));
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const pick = (choice: TitleHit) => {
     setPicked(choice);
@@ -344,8 +373,9 @@ function TorrentsContent() {
         (!betterOn || verdictOf(release) === "better") &&
         (!gapsOn || marks.get(release.id) === "gap"),
     );
-    return sortReleases(kept, sort, (release) => sourceText(release, releases.sources));
-  }, [narrowed, chosen, betterOn, gapsOn, marks, sort, releases.sources]);
+    const sorted = sortReleases(kept, sort, (release) => sourceText(release, releases.sources));
+    return italianFirst ? preferItalian(sorted) : sorted;
+  }, [narrowed, chosen, betterOn, gapsOn, marks, sort, releases.sources, italianFirst]);
   const nameExtra = useMemo(
     () =>
       holdings === null
@@ -411,6 +441,8 @@ function TorrentsContent() {
       <LatestFeed
         view={feedView}
         onView={setFeedView}
+        italianFirst={italianFirst}
+        yearFilter={year}
         onSearch={(hit) => {
           pick(hit);
           field.current?.focus();
@@ -538,7 +570,7 @@ function TorrentsContent() {
               groups={[{ id: "titles", label: "", items: suggestions }]}
               term={text.trim()}
               maxWidth={720}
-              {...(match.settled && suggested.length === 0
+              {...(match.settled && !genrePending && suggested.length === 0
                 ? {
                     empty: match.failed ? (
                       <span className="flex items-center gap-3">
@@ -554,6 +586,25 @@ function TorrentsContent() {
                 : {})}
             />
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-(length:--fs-12)">
+          {ref === null ? <>
+            <label className="flex items-center gap-2">Anno
+              <select className="rounded border border-line-section bg-surface-card p-1 text-text" value={year} onChange={(e) => setYear(e.target.value)}>
+                <option value="">Tutti gli anni</option>
+                {Array.from({ length: new Date().getFullYear() - 1870 }, (_, i) => new Date().getFullYear() - i).map((y) => <option key={y} value={String(y)}>{y}</option>)}
+              </select>
+            </label>
+            <label className="flex items-center gap-2">Genere
+              <select className="rounded border border-line-section bg-surface-card p-1 text-text" value={genre} onChange={(e) => setGenre(e.target.value)}>
+                <option value="">Tutti i generi</option>
+                {Object.keys(GENRES).map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
+            {genrePending ? <span role="status">Verifica dei generi…</span> : null}
+            {genre ? <span>Filtro sui primi 12 titoli trovati; inserisci un titolo.</span> : null}
+          </> : null}
+          <label className="flex items-center gap-2"><input type="checkbox" checked={italianFirst} onChange={(e) => setItalianFirst(e.target.checked)} /> Italiano indicato in cima</label>
         </div>
         <TitleLine
           name={name}
