@@ -41,3 +41,10 @@ describe("1.7.5 catalogue filters and personal metadata",()=>{
   it("adds supported discovery filters only in discovery mode",()=>{const f={kind:"movie" as const,year:"",genre:"",sort:"rated" as const,page:1,originalLanguage:"it",minScore:7,minVotes:50};const u=discoveryUrl(f);expect(u.searchParams.get("with_original_language")).toBe("it");expect(u.searchParams.get("vote_average.gte")).toBe("7");expect(u.searchParams.get("vote_count.gte")).toBe("100");expect(discoveryUrl({...f,query:"A"}).searchParams.has("with_original_language")).toBe(false);});
   it("decodes original title and language",()=>{const a=decodePage({results:[{id:1,title:"A",original_title:"B",original_language:"it"}]},"movie").items[0];expect(a?.originalTitle).toBe("B");expect(a?.originalLanguage).toBe("it");});
 });
+
+import {summarizeEngines,engineStatusText} from "./engineSummary";
+describe("engine diagnostics",()=>{
+  const rows=[{id:"1",name:"A",kind:"built-in",on:true,health:"working",checkedAt:null},{id:"2",name:"B",kind:"torznab",on:true,health:"error",checkedAt:null},{id:"3",name:"C",kind:"indexer",on:false,health:"off",checkedAt:null}];
+  it("counts verified and disabled sources separately",()=>{expect(summarizeEngines(rows)).toEqual({total:3,enabled:2,working:1,disabled:1,issues:1});});
+  it("exports only allowed health fields",()=>{const r=JSON.parse(engineStatusText([{...rows[0]!,id:"secret-id",apiKey:"secret"} as typeof rows[number]],null));expect(r.sources[0]).not.toHaveProperty("id");expect(r.sources[0]).not.toHaveProperty("apiKey");});
+});

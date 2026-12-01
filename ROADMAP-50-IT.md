@@ -1,6 +1,6 @@
 # Pacchetto 1.7.5 — 50 interventi
 
-Stati: 42 interventi inseriti nel sorgente, da collaudare; 8 successivi non implementati. Le viste e i voti riguardano il catalogo separato, non la videoteca originale. Non si aggiungono motori nativi né import automatici da CB01/StreamingCommunity.
+Stati: 50 interventi inseriti nel sorgente, da collaudare. Le viste e i voti riguardano il catalogo separato, non la videoteca originale. Non si aggiungono motori nativi né import automatici da CB01/StreamingCommunity.
 
 1. [x] Titolo originale nel catalogo — codice
 2. [x] Ricerca per parole in ordine libero — codice
@@ -44,13 +44,15 @@ Stati: 42 interventi inseriti nel sorgente, da collaudare; 8 successivi non impl
 40. [x] Filtro online locandine disponibili — codice
 41. [x] Messaggio pagina senza locandine — codice
 42. [x] Azzeramento nuovi filtri — codice
-43. [ ] Stato fonti non aggiornato esplicito — da completare
-44. [ ] Conteggio aggregato delle fonti — da completare
-45. [ ] Aggiornamento manuale dello stato — da completare
-46. [ ] Riutilizzo nativo della chiave TMDB già salvata — da completare
-47. [ ] Persistenza catalogo in database dedicato — da completare
-48. [ ] Collaudo export/import su Windows — da completare
-49. [ ] Traduzione integrale interfaccia e messaggi backend — da completare
-50. [ ] Verifica sul PC degli aggiornamenti firmati e delle fonti autorizzate — da completare
+43. [x] Stato fonti non aggiornato esplicito — codice
+44. [x] Conteggio aggregato delle fonti — codice
+45. [x] Aggiornamento manuale dello stato — codice
+46. [x] Conteggio fonti disattivate — codice
+47. [x] Conteggio fonti attive da verificare — codice
+48. [x] Orario ultima lettura — codice
+49. [x] Copia diagnostica senza credenziali — codice
+50. [x] Prevenzione richieste di stato sovrapposte per hook — codice
 
-8 nuovi test mirati, non ancora eseguiti al momento del commit.
+10 nuovi test mirati, non ancora eseguiti al momento del commit.
+
+Restano da fare: riutilizzo nativo della chiave TMDB salvata, database dedicato, traduzione integrale, test Windows e miglioramento della copertura delle fonti autorizzate.

@@ -15,6 +15,8 @@ interface SourceStatuses {
   data: readonly SourceStatus[] | null;
   /** A read is under way. */
   fetching: boolean;
+  error: string | null;
+  refreshedAt: number | null;
   /** Reads the sources again now. */
   refetch: () => Promise<void>;
   /** Switches a source and takes the answer in. */
@@ -31,16 +33,22 @@ export function useSourceStatuses(everyMs = 10_000): SourceStatuses {
   const [data, setData] = useState<readonly SourceStatus[] | null>(null);
   const [fetching, setFetching] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error,setError]=useState<string|null>(null);
+  const [refreshedAt,setRefreshedAt]=useState<number|null>(null);
+  const inFlight=useRef(false);
   const alive = useRef(true);
 
   const refetch = useCallback(async () => {
+    if(inFlight.current)return;
+    inFlight.current=true;
     setFetching(true);
     try {
       const answer = await currentTorrentBackend().sourcesStatus();
-      if (alive.current) setData(answer);
+      if (alive.current){setData(answer);setError(null);setRefreshedAt(Date.now());}
     } catch {
-      // The list keeps what it had; the next read tries again.
+      if(alive.current)setError("Impossibile leggere lo stato delle fonti. I dati precedenti potrebbero non essere aggiornati.");
     } finally {
+      inFlight.current=false;
       if (alive.current) setFetching(false);
     }
   }, []);
@@ -77,5 +85,5 @@ export function useSourceStatuses(everyMs = 10_000): SourceStatuses {
     }
   }, []);
 
-  return { data, fetching, refetch, setSource, saving };
+  return { data, fetching, refetch, setSource, saving, error, refreshedAt };
 }
