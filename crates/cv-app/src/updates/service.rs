@@ -28,12 +28,12 @@ pub const CHANNEL_KEY: &str = "general.update-channel";
 /// the newest release in the project repository. The address redirects to the file of the
 /// latest release, so it never changes.
 pub const BUILT_IN_CHANNEL: &str =
-    "https://github.com/mustafayevt/CineVault/releases/latest/download/manifest.json";
+    "https://github.com/molinariruggero-lang/CineVault/releases/latest/download/manifest.json";
 /// Read instead when [`BUILT_IN_CHANNEL`] cannot be reached or answers an error (the earlier
 /// releases repository, which the project moved out of). Never used for a channel the user set,
 /// and never after a signature or manifest failure.
 pub const FALLBACK_CHANNEL: &str =
-    "https://github.com/mustafayevt/CineVault-releases/releases/latest/download/manifest.json";
+    "https://github.com/molinariruggero-lang/CineVault/releases/latest/download/manifest.json";
 /// Setting: how often to look, `daily` (default), `weekly` or `monthly`.
 pub const INTERVAL_KEY: &str = "general.update-interval";
 /// Setting: the public key the manifest must be signed with, when it is not the built-in one.

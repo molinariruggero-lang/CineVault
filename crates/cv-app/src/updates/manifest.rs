@@ -35,7 +35,7 @@ use super::UpdateError;
 
 /// The public key (base64, 32 bytes) releases are signed with (`bun run release:keys`). A key in Settings (`general.update-public-key`) wins over it,
 /// which is how the local test channel works.
-pub const BUILT_IN_PUBLIC_KEY: Option<&str> = Some("53G71tWBhUldHsBBE+aasXwgAOehYaPDLRb8HZNFUNs=");
+pub const BUILT_IN_PUBLIC_KEY: Option<&str> = None; // IT_RELEASE_PUBLIC_KEY
 
 /// The biggest envelope read from a channel.
 pub const MAX_MANIFEST_BYTES: u64 = 512 * 1024;

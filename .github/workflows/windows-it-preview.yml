@@ -1,7 +1,5 @@
 name: CineVault IT - Windows installer
 on:
-  push:
-    branches: [cinevault-it-preview]
   workflow_dispatch:
 permissions:
   contents: read
