@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [cinevault-it-preview]
-    paths: [src-tauri/tauri.conf.json]
+    paths: [src-tauri/tauri.conf.json, .github/workflows/release.yml]
 permissions:
   contents: read
 concurrency:
@@ -40,7 +40,7 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Signing tests and trusted key
         env:
-          CINEVAULT_UPDATE_KEY: ${{ secrets.CINEVAULT_UPDATE_KEY }}
+          CINEVAULT_UPDATE_KEY: ${{ secrets.WE }}
         run: |
           node scripts/it-release.mjs self-test
           node scripts/it-release.mjs prepare
@@ -82,7 +82,7 @@ jobs:
           path: out
       - name: Verify and sign manifest
         env:
-          CINEVAULT_UPDATE_KEY: ${{ secrets.CINEVAULT_UPDATE_KEY }}
+          CINEVAULT_UPDATE_KEY: ${{ secrets.WE }}
         run: node scripts/it-release.mjs manifest
       - name: Publish completed release
         env:

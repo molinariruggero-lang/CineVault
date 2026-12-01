@@ -96,7 +96,7 @@ for (const key of ["signingIdentity", "certificateThumbprint", "providerShortNam
 const workflowDir = join(root, ".github", "workflows");
 for (const file of existsSync(workflowDir) ? readdirSync(workflowDir) : []) {
   const text = readFileSync(join(workflowDir, file), "utf8");
-  const allowedSecrets = file === "release.yml" ? ["GITHUB_TOKEN", "CINEVAULT_UPDATE_KEY"] : ["GITHUB_TOKEN"];
+  const allowedSecrets = file === "release.yml" ? ["GITHUB_TOKEN", "WE"] : ["GITHUB_TOKEN"];
   for (const [, name] of text.matchAll(/\$\{\{\s*secrets\.(\w+)/g)) {
     if (!allowedSecrets.includes(name)) fail(`${file} reads the repository secret ${name}`);
   }
