@@ -19,7 +19,7 @@ export function GenreMoviesPage(){
   const [selected,setSelected]=useState<string|null>(null);
   const [sort,setSort]=useState("recent");
   const films=useMemo(()=>data.entries.filter(e=>e.kind==="movie"),[data]);
-  const categories=useMemo(()=>[...new Set([...defaultGenres("movie").map(g=>g.name),...films.flatMap(e=>italianGenres(e.genres))])].sort((a,b)=>a.localeCompare(b,"it")),[films]);
+  const categories=useMemo(()=>[...new Set([...italianGenres(defaultGenres("movie").map(g=>g.name)),...films.flatMap(e=>italianGenres(e.genres))])].sort((a,b)=>a.localeCompare(b,"it")),[films]);
   const counts=useMemo(()=>{const map=new Map<string,number>();for(const f of films)for(const g of italianGenres(f.genres))map.set(g,(map.get(g)??0)+1);return map;},[films]);
   const years=useMemo(()=>[...new Set(films.flatMap(f=>f.year===null?[]:[f.year]))].sort((a,b)=>b-a),[films]);
   const filtered=useMemo(()=>films.filter(f=>(!genre||italianGenres(f.genres).includes(genre))&&(!year||String(f.year)===year)).sort((a,b)=>sort==="az"?a.title.localeCompare(b.title,"it"):sort==="rating"?(b.score??0)-(a.score??0)||a.title.localeCompare(b.title,"it"):(b.year??0)-(a.year??0)||a.title.localeCompare(b.title,"it")),[films,genre,year,sort]);

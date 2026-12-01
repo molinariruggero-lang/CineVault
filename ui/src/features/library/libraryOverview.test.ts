@@ -9,3 +9,5 @@ describe("Italian library overview",()=>{
 });
 
 describe("genre colours",()=>{it("maps horror red and drama yellow in both languages",()=>{expect(genreTone("Horror")).toBe("red");expect(genreTone("Drama")).toBe("yellow");expect(genreTone("Drammatico")).toBe("yellow");});it("uses neutral styling for unknown genres",()=>expect(genreTone("Custom")).toBe("neutral"));});
+
+it("handles unexpected genre names without inherited properties",()=>{expect(italianGenres(["constructor","toString"])).toEqual(["constructor","toString"]);expect(genreTone("constructor")).toBe("neutral");});

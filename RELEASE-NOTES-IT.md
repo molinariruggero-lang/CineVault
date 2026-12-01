@@ -1,8 +1,9 @@
-# CineVault 1.7.8 IT
+# CineVault 1.7.9 IT
 
-- Videoteca originale: generi italiani sotto ogni locandina, metadati locali letti in una query per pagina.
-- Selezione singola: pannello trama sotto griglia, con recupero TMDB in italiano quando disponibile; fallback locale dichiarato senza certezza di lingua.
-- Traduzione integrale delle chiavi catalogate di videoteca, serie TV e cronologia, più ulteriori stringhe condivise.
-- Quattro test mirati nuovi inclusi nella pipeline.
+- Home: tasto Aggiorna applicazione, versione installata, esito del controllo e revisione della nuova release tramite il servizio firmato già esistente.
+- Riquadro della trama ampliato, testo più leggibile e generi colorati nella griglia e nella scheda.
+- Horror rosso, Drammatico giallo, Thriller arancione, Azione blu, Commedia verde, Fantascienza viola; altri colori secondo genere. Due generi visibili sotto le locandine, indicatore degli ulteriori generi.
+- Film per genere nel menu Torrent: navigazione dei metadati locali, categorie, conteggi, anno, ordinamento, trama e caricamento progressivo. Non richiede TMDB; richiede un catalogo precedentemente importato.
+- Tre nuovi test del modello dei colori e della gestione dei generi.
 
-Traduzione complessiva: 936 voci esplicite nel dizionario, non ancora traduzione completa dell'app. Nessuna modifica intenzionale ai file media o al database persistente; la lettura aggiunge i generi dal database esistente. Collaudo UI Windows, verifica TMDB live e primo aggiornamento sul PC ancora necessari.
+CB01 non è collegato: il dominio non è stato accessibile alla verifica. Il nuovo browser non ricerca copie dei film né certifica disponibilità video. Traduzione dell'intera applicazione non ancora completa. Verifica UI Windows e aggiornamento dal PC ancora da eseguire.
