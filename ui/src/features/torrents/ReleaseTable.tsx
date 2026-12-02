@@ -2,6 +2,8 @@ import { Copy, Info, Scale, Send } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
+import {addBasket} from "../premium/premiumBasketModel";
+import {PremiumTransferBasket} from "../premium/PremiumTransferBasket";
 import { Dialog } from "../../components/Dialog";
 import { Button } from "../../components/Button";
 import { IconButton } from "../../components/IconButton";
@@ -428,7 +430,7 @@ export function ReleaseTable({
   return (
     // The frame only tells the pane width; it takes no room of its own.
     <div ref={frame} className="contents">
-      <div className="flex flex-wrap items-center gap-2 px-3 py-1"><span>{selection.count} selezionati</span><Button size="sm" disabled={selection.count===0||batchBusy} onClick={selection.clear}>Deseleziona</Button><Button size="sm" disabled={batchBusy||batchRows.length===0||batchRows.length>100} onClick={()=>{setBatchMessage("");setBatchOpen(true);}}>Invia selezionati ({batchRows.length})</Button><span className="text-text-muted">Ctrl/Shift per selezione multipla · max 100</span>{batchMessage&&<span role="status">{batchMessage}</span>}</div>
+      <div className="flex flex-wrap items-center gap-2 px-3 py-1"><span>{selection.count} selezionati</span><Button size="sm" disabled={selection.count===0||batchBusy} onClick={selection.clear}>Deseleziona</Button><Button size="sm" disabled={batchBusy||batchRows.length===0||batchRows.length>100} onClick={()=>{setBatchMessage("");setBatchOpen(true);}}>Invia selezionati ({batchRows.length})</Button><Button size="sm" disabled={batchBusy||!batchRows.length||batchRows.length>100} onClick={()=>addBasket(batchRows)}>Aggiungi al carrello</Button><PremiumTransferBasket/><span className="text-text-muted">Ctrl/Shift per selezione multipla · max 100</span>{batchMessage&&<span role="status">{batchMessage}</span>}</div>
       <Dialog open={batchOpen} onOpenChange={v=>{if(!batchBusy)setBatchOpen(v);}} title="Conferma invio multiplo" description="Controlla i contenuti e i diritti di distribuzione prima di inviarli al client." footer={<><Button disabled={batchBusy} onClick={()=>setBatchOpen(false)}>Annulla</Button><Button variant="primary" disabled={batchBusy||!batchRows.length||batchRows.length>100} onClick={()=>void sendBatch()}>{batchBusy?"Invio…":"Conferma "+batchRows.length+" elementi"}</Button></>}><div className="max-h-[45vh] overflow-auto">{batchRows.map(row=><p key={row.id} className="break-all">{row.name}</p>)}</div></Dialog>
       <Table
         aria-label={ariaLabel}

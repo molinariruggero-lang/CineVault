@@ -3,3 +3,5 @@ Correzione urgente On Demand Premium: ogni titolo restituito dal discovery viene
 Sessione mantenuta in memoria durante la navigazione: piattaforma, genere, anno, tipo, testo, offerta, catalogo, pagine e posizione di scorrimento. Pulsante ritorno a On Demand. Nessuna credenziale salvata nella sessione. Chiusura dell'app azzera la sessione.
 
 Selezione multipla dei titoli On Demand (max 100), coda in memoria con ricerca precedente/successiva e invio multiplo dei risultati scelti nella tabella Torrent, previa conferma esplicita. Nessun download automatico.
+
+Carrello in memoria per raccogliere i risultati esplicitamente scelti durante più ricerche, rimuoverli singolarmente e confermare un unico invio cumulativo. I risultati non inviati restano nel carrello; nessun salvataggio persistente dei link.
