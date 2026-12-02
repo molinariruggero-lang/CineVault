@@ -1,4 +1,4 @@
-//! Read-only qBittorrent WebUI connection on the user's own computer.
+//! Authenticated local qBittorrent WebUI connection on the user's own computer.
 use reqwest::{Client, Url};
 use serde_json::{Value,json};
 use std::sync::Mutex;
@@ -49,5 +49,21 @@ pub async fn qbit_snapshot(address:String)->Result<String,String>{
 #[tauri::command]
 #[specta::specta]
 pub fn qbit_disconnect()->Result<(),String>{*SESSION.lock().map_err(|_|"Sessione non disponibile.")?=None;Ok(())}
+
+/// Pause or resume explicitly selected transfers, without deleting or moving files.
+#[tauri::command]
+#[specta::specta]
+pub async fn qbit_control(address:String,hashes:Vec<String>,action:String)->Result<(),String>{
+ let base=base(&address)?;
+ if hashes.is_empty()||hashes.len()>100||hashes.iter().any(|h|!matches!(h.len(),40|64)||!h.bytes().all(|b|b.is_ascii_hexdigit())){return Err("Selezione trasferimenti non valida.".into());}
+ let (endpoint,legacy)=match action.as_str(){"pause"=>("stop","pause"),"resume"=>("start","resume"),_=>return Err("Azione non consentita.".into())};
+ let cookie={let g=SESSION.lock().map_err(|_|"Sessione non disponibile.")?;g.as_ref().filter(|(b,_)|b==&base).map(|(_,c)|c.clone()).ok_or("Accedi a qBittorrent.")?};
+ let c=client()?;let mut form=Url::parse("http://localhost/").map_err(|_|"Errore interno.")?;form.query_pairs_mut().append_pair("hashes",&hashes.join("|"));
+ let payload=form.query().unwrap_or_default().to_owned();
+ let post=|ep:&str|c.post(format!("{base}/api/v2/torrents/{ep}")).header("Cookie",&cookie).header("Referer",&base).header("Content-Type","application/x-www-form-urlencoded").body(payload.clone());
+ let mut res=post(endpoint).send().await.map_err(|_|"WebUI non raggiungibile.")?;
+ if res.status().as_u16()==404{res=post(legacy).send().await.map_err(|_|"WebUI non raggiungibile.")?;}
+ body(res).await?;Ok(())
+}
 #[cfg(test)]
 mod tests{use super::*;#[test]fn local_only(){assert_eq!(base("http://localhost:8080").unwrap(),"http://127.0.0.1:8080");assert!(base("http://example.org:8080").is_err());assert!(base("http://localhost:8080/foo").is_err());}#[test]fn cookies(){assert_eq!(cookie_pair("SID=abc123; HttpOnly").as_deref(),Some("SID=abc123"));assert_eq!(cookie_pair("QBT_SID_8080=xyz; Path=/").as_deref(),Some("QBT_SID_8080=xyz"));assert!(cookie_pair("bad=abc").is_none());}}

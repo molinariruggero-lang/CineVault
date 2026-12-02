@@ -25,6 +25,7 @@ import type { TitleTarget } from "./useLibraryActions";
 import type { PaneFit } from "./usePaneFit";
 import { useLibraryListing } from "./useLibraryListing";
 import { LibraryOverview } from "./LibraryOverview";
+import {AudioAuditPanel} from "./AudioAuditPanel";
 import { AdvancedLibraryFilters } from "./AdvancedLibraryFilters";
 import { EMPTY_ADVANCED,advancedChips,advancedFacets } from "./advancedLibraryModel";
 
@@ -236,6 +237,7 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
         onClearText={onClearText}
         footer={footer}
       />
+      {type==="movies"&&<AudioAuditPanel/>}
       <AdvancedLibraryFilters kind={kind} value={advanced} onChange={setAdvanced} onRatingSort={()=>setSort(type,[{field:"user_rating",descending:true}])}/>
       <div className="relative flex min-h-0 flex-1 flex-col">
       {state.view === "grid" ? (

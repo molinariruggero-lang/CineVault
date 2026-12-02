@@ -299,6 +299,8 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::torrent_stream_ipc::torrent_software_search,
             crate::qbit_ipc::qbit_login,
             crate::qbit_ipc::qbit_snapshot,
+            crate::qbit_ipc::qbit_control,
+            crate::backup_manual_ipc::library_backup_now,
             crate::qbit_ipc::qbit_disconnect,
             crate::torrent_stream_ipc::torrent_latest,
             crate::torrent_stream_ipc::torrent_feed_lookup,
