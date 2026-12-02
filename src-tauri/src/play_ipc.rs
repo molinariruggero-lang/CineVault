@@ -111,6 +111,31 @@ pub async fn play_item(
     .await
 }
 
+/// Provides only the exact, registered video files of a playable item.
+#[tauri::command]
+#[specta::specta]
+pub async fn embedded_media(app:tauri::AppHandle,library:State<'_,LibraryState>,id:String)->Result<Vec<String>,String>{
+    use tauri::Manager;
+    use cv_app::playback::player::PlayInput;
+    let id=parse_id(&id).map_err(|e|e.message)?;
+    let db=library.database().map_err(|_|"Videoteca non disponibile.")?;
+    tokio::task::spawn_blocking(move||{
+        let item=db.read(|conn|get_item(conn,id)).map_err(|_|"Film non leggibile.")?.ok_or("Titolo non trovato.")?;
+        let input=cv_app::playback::play_input(&item,&|p|p.exists()).map_err(|e|e.to_string())?;
+        let PlayInput::Files(paths)=input else{return Err("Dischi e immagini ISO richiedono il player esterno.".into());};
+        let mut allowed=Vec::new();
+        for path in paths{
+            let path=path.canonicalize().map_err(|_|"File non disponibile.")?;
+            let ext=path.extension().and_then(|e|e.to_str()).unwrap_or_default().to_ascii_lowercase();
+            if !path.is_file()||!matches!(ext.as_str(),"mp4"|"m4v"|"webm"|"mov"|"mkv"){return Err("Formato non supportato dal player integrato.".into());}
+            allowed.push(path);
+        }
+        let scope=app.asset_protocol_scope();
+        for path in &allowed{scope.allow_file(path).map_err(|_|"Accesso al video non riuscito.")?;}
+        Ok(allowed.into_iter().map(|p|p.to_string_lossy().into_owned()).collect())
+    }).await.map_err(|_|"Apertura video interrotta.".to_owned())?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

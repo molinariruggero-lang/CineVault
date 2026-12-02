@@ -20,6 +20,7 @@ import {
 } from "../scan/useSourceHealth";
 import { useAppearance, useSettingsLoader } from "../settings/appearance";
 import type { MotionPreference } from "../settings/appearance";
+import {EmbeddedPlayer} from "../playback/EmbeddedPlayer";
 import { MoveToHost } from "../move-to/MoveToMenu";
 import { useLocaleSettings } from "../settings/localeSettings";
 import { useSetting } from "../settings/settingsStore";
@@ -138,6 +139,7 @@ export function AppShell({ platform = defaultPlatform, windowApi }: AppShellProp
             </div>
           </main>
         </div>
+        <EmbeddedPlayer />
         <MoveToHost />
         <DeleteConfirmDialog />
         <PermanentDeleteDialog />

@@ -1,6 +1,6 @@
 import type {DetailVideo} from "../detail/detailBackend";
 export type AudioStatus="italian"|"missing"|"unknown";
-export function audioStatus(videos:readonly Pick<DetailVideo,"analysed"|"streams">[]):AudioStatus{
+export function audioStatus(videos:readonly {analysed:boolean;streams:readonly Pick<DetailVideo["streams"][number],"kind"|"language"|"flags">[]}[]):AudioStatus{
  let unknown=!videos.length,found=false;
  for(const v of videos){
   if(!v.analysed){unknown=true;continue;}

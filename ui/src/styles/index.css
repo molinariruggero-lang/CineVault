@@ -20,3 +20,9 @@
     overflow: hidden;
   }
 }
+
+.dl-cinema-hero{position:relative;overflow:hidden;border-radius:20px;padding:24px;background:linear-gradient(120deg,rgba(132,29,46,.24),transparent 64%),var(--surface-card);border:1px solid var(--line-section);}
+.dl-cinema-poster{display:block;border-radius:12px;transition:filter .18s ease,transform .18s ease;}
+.dl-cinema-poster:hover{filter:brightness(1.09);transform:translateY(-2px);}
+.dl-cinema-poster:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
+@media(prefers-reduced-motion:reduce){.dl-cinema-poster{transition:none;transform:none!important;}}

@@ -288,6 +288,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::artwork_ipc::download_missing_artwork,
             crate::artwork_ipc::fill_season_artwork,
             crate::play_ipc::play_item,
+            crate::play_ipc::embedded_media,
             crate::activity_ipc::set_job_paused,
             crate::torrent_stream_ipc::torrent_title_search,
             crate::torrent_stream_ipc::torrent_title_details,
