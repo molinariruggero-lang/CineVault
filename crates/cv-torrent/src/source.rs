@@ -143,6 +143,13 @@ pub trait TorrentSource: Send + Sync {
         context: &SearchContext,
     ) -> Result<Vec<RawRelease>, SourceError>;
 
+    /// Text search in the PC games category, independently of film metadata.
+    fn supports_games(&self) -> bool { false }
+
+    async fn search_games(&self, _query: &str) -> Result<Vec<RawRelease>, SourceError> {
+        Ok(Vec::new())
+    }
+
     /// Whether the source can list its newest releases of this kind for the "Latest releases"
     /// feed. A source that searches one title at a time cannot (the default).
     fn latest_support(&self, kind: FeedKind) -> FeedSupport {

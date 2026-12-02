@@ -336,6 +336,12 @@ impl TorrentSource for TorznabSource {
         combine(by_id, by_title)
     }
 
+    fn supports_games(&self) -> bool { true }
+
+    async fn search_games(&self, query: &str) -> Result<Vec<RawRelease>, SourceError> {
+        self.fetch(&[("t", "search".to_owned()), ("cat", "4050".to_owned()), ("q", query.to_owned()), ("limit", "100".to_owned())]).await
+    }
+
     fn latest_support(&self, _kind: FeedKind) -> FeedSupport {
         FeedSupport::Yes
     }

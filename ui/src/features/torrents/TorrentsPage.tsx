@@ -50,6 +50,8 @@ import { useOnline } from "./useOnline";
 import { useReleaseSearch } from "./useReleaseSearch";
 import { useTitleMatch } from "./useTitleMatch";
 import { useTorrentNotice } from "./useTorrentNotice";
+import {GameTorrentSearch} from "./GameTorrentSearch";
+import {SeriesPackPanel} from "./SeriesPackPanel";
 import { TorrentsViewSwitch } from "./TorrentsViewSwitch";
 import { onWishlist } from "./wishlistModel";
 import { useWishlist } from "./wishlistQueries";
@@ -521,6 +523,7 @@ function TorrentsContent() {
         />
         <div className="flex min-w-0 items-center gap-3 @max-[640px]/pane:flex-col @max-[640px]/pane:items-stretch">
           <TorrentsViewSwitch value="search" />
+          <Button size="sm" onClick={()=>void navigate({to:"/torrents",search:{mode:"games"}})}>Cerca giochi PC</Button>
           <Button size="sm" variant="ghost" onClick={()=>void navigate({to:"/torrents/public-sources"})}>Fonti ufficiali</Button>
           <div ref={setAnchor} className="min-w-0 flex-1">
             <Field
@@ -631,6 +634,7 @@ function TorrentsContent() {
             ? {}
             : { extra: <WishlistButton target={ref} search={search} routed={routed} /> })}
         />
+        {ref?.kind==="show"&&<SeriesPackPanel key={param} tmdbId={ref.tmdbId} releases={matching} searching={releases.searching}/>}
         {card}
         {ref !== null && <details className="rounded border border-line-section p-2 text-(length:--fs-12)">
           <summary className="cursor-pointer">Diagnostica: {releases.sources.filter(s => s.skipped === null).length} fonti interrogabili · {releases.providers.filter(p => p.state === "done").length} risposte · {matching.length} risultati corrispondenti</summary>
@@ -762,8 +766,9 @@ function TorrentsContent() {
  */
 export function TorrentsPage() {
   const accepted = useTorrentNotice();
+  const search=useSearch({strict:false}) as TorrentsSearch;
   if (accepted === null) {
     return <section aria-label={t("torrentsPage.region")} data-testid="torrents-page" />;
   }
-  return accepted ? <TorrentsContent /> : <Notice />;
+  return accepted ? (search.mode==="games"?<GameTorrentSearch/>:<TorrentsContent />) : <Notice />;
 }

@@ -1222,3 +1222,56 @@ pub async fn torrent_release_search(
         .map_err(|error| TorrentCommandError::new("unavailable", error.message))?;
     Ok(TorrentSearchStartDto { sources: listed })
 }
+
+ 
+/// Search configured game-capable sources, without requiring TMDB metadata.
+pub async fn torrent_game_search(state: &TorrentState, query: String) -> CommandResult<String> {
+    let query = query.trim();
+    if query.chars().count() < 2 || query.chars().count() > 200 || query.chars().any(char::is_control) {
+        return Err(TorrentCommandError::new("invalid", "Inserisci un titolo da 2 a 200 caratteri."));
+    }
+    let service = state.get()?;
+    let sources: Vec<_> = service.enabled_sources()?.into_iter().filter(|s| s.supports_games()).collect();
+    let mut merge = cv_torrent::merge::MergeState::new();
+    let mut reports = Vec::new();
+    for batch in sources.chunks(8) {
+        let mut jobs = tokio::task::JoinSet::new();
+        for source in batch {
+            let source = Arc::clone(source);
+            let q = query.to_owned();
+            jobs.spawn(async move {
+                let answer = tokio::time::timeout(Duration::from_secs(80), source.search_games(&q)).await;
+                (source, answer)
+            });
+        }
+        while let Some(joined) = jobs.join_next().await {
+            if let Ok((source, answer)) = joined {
+                let id = source.id().0.clone();
+                let name = source.name().to_owned();
+                match answer {
+                    Ok(Ok(rows)) => {
+                        let count = rows.len();
+                        service.note_outcome(&id, &cv_torrent::model::SourceOutcome::Done { releases: count });
+                        merge.add_all(rows.into_iter().take(100));
+                        reports.push(serde_json::json!({"id":id,"name":name,"status":"ok","count":count}));
+                    }
+                    Ok(Err(err)) => {
+                        service.note_outcome(&id, &cv_torrent::model::SourceOutcome::Failed(err));
+                        reports.push(serde_json::json!({"id":id,"name":name,"status":"error","count":0}));
+                    }
+                    Err(_) => {
+                        service.note_outcome(&id, &cv_torrent::model::SourceOutcome::Failed(SourceError::Timeout));
+                        reports.push(serde_json::json!({"id":id,"name":name,"status":"timeout","count":0}));
+                    }
+                }
+            }
+        }
+    }
+    let mut rows = merge.rows();
+    rows.sort_by(|a,b| b.release.seeders.cmp(&a.release.seeders));
+    let results: Vec<_> = rows.into_iter().take(1000).map(|row| {
+        let r = row.release;
+        serde_json::json!({"id":r.id,"name":r.name,"size":r.size,"seeders":r.seeders,"sources":r.sources.into_iter().map(|s|s.0).collect::<Vec<_>>(),"magnet":r.magnet})
+    }).collect();
+    Ok(serde_json::json!({"results":results,"reports":reports}).to_string())
+}

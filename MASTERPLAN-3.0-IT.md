@@ -18,3 +18,6 @@ I 300 interventi proposti sono un obiettivo, non un conteggio di funzioni implem
 - Software: riconciliazione delle versioni da esportazione WinGet senza sovrascrivere preferenze.
 - Cinque nuovi test e workflow UI di anteprima senza build Windows o pubblicazione.
 Restano aperti streaming reale, riproduzione integrata/resume, sincronizzazione Jellyfin, inventario automatico Windows, monitoraggio dei trasferimenti, rollback database, benchmark e test sul dispositivo. Nessun incremento versione finché il pacchetto non è completo.
+
+## Ricerca giochi e serie
+Modalità giochi nel motore Torrent, ricerca testuale indipendente da TMDB su Torznab/Jackett abilitati, diagnostica e risultati deduplicati. Sezione serie con pacchetti dichiarati completi o stagioni, invio esplicito cumulativo. Non verifica la copertura degli episodi, né esegue download senza scelta. Test UI aggiunti; compilazione Rust e prova con motori reali ancora da eseguire.

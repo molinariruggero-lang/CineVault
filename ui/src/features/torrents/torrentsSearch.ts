@@ -10,6 +10,7 @@ export type TitleKind = "movie" | "show";
  * - `only`: the library chips that are on, `better`, `gaps` or `better,gaps`; needs a title.
  */
 export interface TorrentsSearch {
+  mode?: "games";
   q?: string;
   title?: string;
   season?: number;
@@ -67,6 +68,7 @@ function wholeNumber(value: unknown, min: number, max: number): number | undefin
  */
 export function validateTorrentsSearch(search: Record<string, unknown>): TorrentsSearch {
   const q = typeof search.q === "string" || typeof search.q === "number" ? String(search.q) : "";
+  if (search.mode === "games") return {mode:"games", ...(q.trim()?{q:q.trim().slice(0,200)}:{})};
   const ref = parseTitleRef(typeof search.title === "string" ? search.title : undefined);
   const season = ref?.kind === "show" ? wholeNumber(search.season, 0, 999) : undefined;
   const episode = season === undefined ? undefined : wholeNumber(search.episode, 1, 9999);
@@ -87,6 +89,7 @@ export function validateTorrentsSearch(search: Record<string, unknown>): Torrent
 export function torrentsLink(search: TorrentsSearch): string {
   const clean = validateTorrentsSearch({ ...search });
   const params = new URLSearchParams();
+  if (clean.mode === "games") params.set("mode", "games");
   if (clean.q !== undefined) params.set("q", clean.q);
   if (clean.title !== undefined) params.set("title", clean.title);
   if (clean.season !== undefined) params.set("season", String(clean.season));

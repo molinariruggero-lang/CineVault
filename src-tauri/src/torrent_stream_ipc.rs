@@ -125,5 +125,11 @@ pub async fn torrent_feed_lookup(
     cv_ipc::torrent_feed::torrent_feed_lookup(&state, request).await
 }
 
+#[tauri::command]
+#[specta::specta]
+pub async fn torrent_game_search(state: State<'_, TorrentState>, query: String) -> CommandResult<String> {
+    cv_ipc::torrent_stream::torrent_game_search(&state, query).await
+}
+
 #[cfg(test)]
 mod tests;

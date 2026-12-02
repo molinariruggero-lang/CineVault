@@ -82,6 +82,12 @@ impl TorrentSource for IndexerSource {
         self.inner.search(query, context).await
     }
 
+    fn supports_games(&self) -> bool { self.inner.supports_games() }
+
+    async fn search_games(&self, query: &str) -> Result<Vec<RawRelease>, SourceError> {
+        self.inner.search_games(query).await
+    }
+
     fn latest_support(&self, kind: FeedKind) -> FeedSupport {
         self.inner.latest_support(kind)
     }
