@@ -54,18 +54,24 @@ impl Boot {
                 None
             }
         };
+        // A staged restore is never applied without the exclusive data-folder owner.
+        let restored = if owner.is_some() {
+            crate::backup_manual_ipc::restore_before_boot(location.root())
+        } else { Ok(false) };
         let options = BootOptions::new(
             location.clone(),
             Arc::new(SecretStore::for_location(&location)),
         );
         match AppServices::boot(options) {
-            Ok(services) => Self {
+            Ok(services) => {
+                match restored { Ok(true)=>{services.notices().publish(AppNotice::new(NoticeLevel::Info,"Ripristino database completato"));}, Err(error)=>{services.notices().publish(AppNotice::new(NoticeLevel::Error,"Ripristino database non riuscito").detail(error));}, Ok(false)=>{} }
+                Self {
                 notices: Arc::clone(services.notices()),
                 services: Some(services),
                 _owner: owner,
                 already_running: false,
                 already_running_message: String::new(),
-            },
+            }},
             Err(error) => {
                 tracing::error!(%error, "the app services could not start");
                 Self::failed(error.to_string(), owner)

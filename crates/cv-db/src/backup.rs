@@ -224,3 +224,50 @@ pub(crate) fn verify(copy: &Path, version: u32) -> DbResult<()> {
     }
     Ok(())
 }
+
+/// Verifies a candidate backup against the current supported schema.
+pub fn verify_restore_candidate(path:&Path)->DbResult<()> {
+    verify(path, crate::SCHEMA_VERSION)
+}
+
+/// Restore only while the data folder owner is held and no app database connections are open.
+/// SQLite's backup API replaces the destination in a transaction; preserve a verified copy first.
+pub fn restore_offline(target:&Path,source:&Path,safety:&Path)->DbResult<()>{
+    verify_restore_candidate(source)?;
+    if !target.is_file() || safety.exists() || source==target {return Err(DbError::Backup("Invalid restore destination".into()));}
+    copy(target,safety)?;
+    cv_fs::sync_file(safety).map_err(|source|DbError::Io{path:safety.to_path_buf(),source})?;
+    verify_restore_candidate(safety)?;
+    let src=Connection::open_with_flags(source,OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let mut dst=Connection::open(target)?;
+    dst.busy_timeout(std::time::Duration::from_secs(5))?;
+    {let job=rusqlite::backup::Backup::new(&src,&mut dst)?;
+     job.run_to_completion(128,std::time::Duration::from_millis(20),None)?;}
+    drop(dst);verify_restore_candidate(target)
+}
+
+#[cfg(test)]
+mod restore_tests{
+    use super::*;
+    #[test]
+    fn backup_restore_keeps_previous_database(){
+        let dir=tempfile::tempdir().unwrap();
+        let a=dir.path().join("a.db");
+        let b=dir.path().join("b.db");
+        let safety=dir.path().join("before.db");
+        {let _db=Database::open(&a).unwrap();}
+        {let _db=Database::open(&b).unwrap();}
+        restore_offline(&a,&b,&safety).unwrap();
+        assert!(verify_restore_candidate(&safety).is_ok());
+        assert!(verify_restore_candidate(&a).is_ok());
+    }
+    #[test]
+    fn invalid_source_does_not_replace_database(){
+        let dir=tempfile::tempdir().unwrap();let target=dir.path().join("library.db");
+        {let _db=Database::open(&target).unwrap();}
+        let bad=dir.path().join("invalid.db");std::fs::write(&bad,b"not sqlite").unwrap();
+        let safety=dir.path().join("before.db");
+        assert!(restore_offline(&target,&bad,&safety).is_err());
+        assert!(!safety.exists());assert!(verify_restore_candidate(&target).is_ok());
+    }
+}
