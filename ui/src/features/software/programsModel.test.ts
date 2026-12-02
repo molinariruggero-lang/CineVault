@@ -10,3 +10,6 @@ describe("PC programs",()=>{
 
 import {jellyfinAddress,jellyfinUrls,readPublicInfo} from "./jellyfinModel";
 describe("Jellyfin connection",()=>{it("preserves reverse proxy base paths",()=>expect(jellyfinUrls("https://media.example/jellyfin/").publicInfo).toBe("https://media.example/jellyfin/System/Info/Public"));it("rejects embedded credentials and query secrets",()=>{expect(()=>jellyfinAddress("https://user:pass@media.example")).toThrow();expect(()=>jellyfinAddress("https://media.example?api_key=x")).toThrow();expect(()=>jellyfinAddress("file:///tmp/a")).toThrow();});it("requires a Jellyfin public response",()=>{expect(readPublicInfo({ProductName:"Jellyfin Server",ServerName:"Local",Version:"12.0.0",StartupWizardCompleted:true})).toEqual({name:"Local",version:"12.0.0",setup:true});expect(()=>readPublicInfo({ServerName:"Other",Version:"1"})).toThrow();});});
+
+import {jellyfinHttpError} from "./jellyfinModel";
+describe("Jellyfin diagnostics",()=>{it("distinguishes access, path and server errors",()=>{expect(jellyfinHttpError(403)).toContain("Accesso negato");expect(jellyfinHttpError(404)).toContain("percorso base");expect(jellyfinHttpError(503)).toContain("503");});});
