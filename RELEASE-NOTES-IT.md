@@ -1,11 +1,12 @@
-# Dr.Lode Videoteca 3.0.2 IT (cumulativa)
-Correzione urgente On Demand Premium: ogni titolo restituito dal discovery viene verificato sulla disponibilità italiana TMDB/JustWatch per gli identificativi della piattaforma e per il tipo di offerta. Abbonamento predefinito per i servizi in abbonamento; noleggio/acquisto distinguibili. Offerte verificate mostrate sulle schede. Candidati senza corrispondenza esclusi; verifiche fallite indicate. Blocchi di 20 o 60 candidati per tipo per contenere le richieste. Il catalogo non è una copia proprietaria in tempo reale e le verifiche possono essere lente.
-Sessione mantenuta in memoria durante la navigazione: piattaforma, genere, anno, tipo, testo, offerta, catalogo, pagine e posizione di scorrimento. Pulsante ritorno a On Demand. Nessuna credenziale salvata nella sessione. Chiusura dell'app azzera la sessione.
+# Dr.Lode Videoteca 4.0.0 IT
 
-Selezione multipla dei titoli On Demand (max 100), coda in memoria con ricerca precedente/successiva e invio multiplo dei risultati scelti nella tabella Torrent, previa conferma esplicita. Nessun download automatico.
+Candidata cumulativa Windows: interfaccia cinema rinnovata con palette scura rosso corallo, scaffali orizzontali, navigazione più spaziosa e dashboard aggiornata. Rimane il tema chiaro.
 
-Carrello in memoria per raccogliere i risultati esplicitamente scelti durante più ricerche, rimuoverli singolarmente e confermare un unico invio cumulativo. I risultati non inviati restano nel carrello; nessun salvataggio persistente dei link.
+- Cataloghi Premium: verifica della disponibilità italiana per piattaforma e tipo di offerta; non sono copie complete dei cataloghi proprietari.
+- Jellyfin locale: connessione, librerie, ripresa e scansione esplicita; sincronizzazione bidirezionale completa non inclusa.
+- Videoteca: audit delle tracce audio italiane (presente, assente, ignota); il risultato dipende dai metadati dei file.
+- Player HTML5 integrato con fallback esterno; compatibilità codec dipendente da WebView2.
+- qBittorrent locale: monitoraggio, pausa/ripresa, instradamento configurabile dei nuovi download; nessuno spostamento dei file esistenti.
+- Backup e ripristino SQLite verificato al riavvio; conservare comunque una copia indipendente prima dell'aggiornamento.
 
-Ricerca estesa dei programmi tramite WinGet in sola lettura (nessuna installazione e nessuna accettazione automatica di accordi); schede con ID e versione di catalogo; risultato vuoto e problemi WinGet separati. Nuova interfaccia della ricerca giochi con griglia di schede, filtri locali, fonte e ordinamento, mantenendo i motori già configurati. Test con App Installer e motori reali sul PC ancora necessari.
-
-Esclusione scanner di cartelle software convenzionali e pacchetti installer con payload, controllo contenuto dei file raw, rimozione multipla delle voci dalla videoteca senza eliminare file originali. Selezione multipla in On Demand apre schede separate, prime tre ricerche in parallelo e ulteriori su apertura. Cambio piattaforma avvia il caricamento e mostra esplicitamente il catalogo selezionato. Nessuna garanzia di cataloghi esclusivi o proprietari; il test sul PC resta necessario.
+Il collaudo con il server Jellyfin e la videoteca reali dell'utente non è eseguito dalla CI. Il candidato non sostituisce il canale stabile senza approvazione dopo il collaudo pratico. L'installer mantiene l'identità dell'app e la firma del manifest di aggiornamento esistente.

@@ -166,14 +166,14 @@ export function SidebarPanel({ platform, variant = "panel" }: SidebarPanelProps)
       className={cx(
         "flex h-full flex-col overflow-x-hidden overflow-y-auto px-2 pb-2 select-none",
         "rounded-(--r-14) border border-solid border-line-edge bg-surface-floating shadow-floating",
-        drawer ? "w-[272px] max-w-full" : collapsed ? (mac ? "w-[76px]" : "w-[50px]") : "w-[200px]",
+        drawer ? "w-[272px] max-w-full" : collapsed ? (mac ? "w-[76px]" : "w-[50px]") : "w-[224px]",
       )}
     >
       <div
         data-tauri-drag-region
         data-testid="sidebar-top-row"
         className={cx(
-          "flex h-[37px] shrink-0 items-center gap-2",
+          "flex h-[44px] shrink-0 items-center gap-2",
           collapsed ? "justify-center" : mac ? "pl-16" : "pl-2.5",
         )}
       >

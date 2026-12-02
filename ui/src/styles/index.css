@@ -26,3 +26,14 @@
 .dl-cinema-poster:hover{filter:brightness(1.09);transform:translateY(-2px);}
 .dl-cinema-poster:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
 @media(prefers-reduced-motion:reduce){.dl-cinema-poster{transition:none;transform:none!important;}}
+
+/* Dr.Lode 4.0: cinematic surfaces, without hiding native controls or changing light mode. */
+.dl-cinema-hero{padding:clamp(20px,3vw,40px);min-height:144px;isolation:isolate;background:radial-gradient(ellipse at 92% 10%,var(--gold-tint),transparent 65%),linear-gradient(135deg,var(--surface-raised),var(--surface-card));}
+.dl-cinema-shelf{border:1px solid var(--line-section);border-radius:16px;background:var(--surface-card);padding:clamp(12px,2vw,20px);}
+.dl-cinema-rail{scroll-snap-type:x proximity;scroll-padding-inline:4px;padding-inline:4px;scrollbar-width:thin;}
+.dl-cinema-rail>article{scroll-snap-align:start;}
+.dl-cinema-poster{min-width:0;}
+.dl-cinema-poster:focus-within{outline:2px solid var(--focus-ring);outline-offset:2px;}
+.dl-cinema-stat{border-radius:14px;background:linear-gradient(135deg,var(--surface-card),var(--surface-well));}
+[data-testid="sidebar-panel"] [aria-current="page"]{box-shadow:inset 3px 0 var(--gold);}
+@media (prefers-reduced-motion:reduce){.dl-cinema-rail{scroll-snap-type:none;}}
