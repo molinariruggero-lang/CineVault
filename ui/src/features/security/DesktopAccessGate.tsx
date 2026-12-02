@@ -7,7 +7,7 @@ import {Button} from "../../components/Button";
 const field="w-full rounded-lg border border-line-section bg-surface-card px-3 py-2 text-text";
 type Status="loading"|"error"|"setup"|"locked"|"unlocked";
 const messageOf=(e:unknown)=>typeof e==="string"?e:e instanceof Error?e.message:"Operazione non riuscita.";
-export async function lockDesktop(){await invoke("desktop_access_lock");window.dispatchEvent(new Event("cinevault:locked"));}
+export async function lockDesktop(){try{await invoke("desktop_access_lock");}finally{window.dispatchEvent(new Event("cinevault:locked"));}}
 export function DesktopAccessGate({children}:{children:ReactNode}){
  if(!isTauri())return <>{children}</>;
  return <NativeGate>{children}</NativeGate>;
