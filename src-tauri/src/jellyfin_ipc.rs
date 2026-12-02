@@ -37,13 +37,18 @@ async fn probe(c:&Client,base:&str)->Result<Value,String>{
  if v["ProductName"].as_str()!=Some("Jellyfin Server"){return Err("Server non identificato come Jellyfin.".into());}
  Ok(json!({"name":v["ServerName"],"version":v["Version"]}))
 }
+fn endpoint_with_query(base:&str,path:&str,pairs:&[(&str,&str)])->Result<Url,String>{
+ let mut url=Url::parse(&format!("{base}{path}")).map_err(|_|"Indirizzo Jellyfin non valido.".to_owned())?;
+ {let mut q=url.query_pairs_mut();for (k,v) in pairs{q.append_pair(k,v);}}
+ Ok(url)
+}
 async fn snapshot(c:&Client,base:&str,device:&str,t:&str)->Result<Value,String>{
  let h=header(device,Some(t))?;
  let user=answer(c.get(format!("{base}/Users/Me")).header("Authorization",&h)).await?;
  let id=user["Id"].as_str().filter(|s|valid_id(s)).ok_or("Utente non identificato.")?;
- let views=answer(c.get(format!("{base}/UserViews")).query(&[("userId",id)]).header("Authorization",&h)).await?;
+ let views=answer(c.get(endpoint_with_query(base,"/UserViews",&[("userId",id)])?).header("Authorization",&h)).await?;
  let libraries=views["Items"].as_array().ok_or("Librerie non valide.")?.iter().take(500).filter_map(|v|{let id=v["Id"].as_str()?;if !valid_id(id){return None;}Some(json!({"id":id,"name":v["Name"],"type":v["CollectionType"]}))}).collect::<Vec<_>>();
- let resume=answer(c.get(format!("{base}/UserItems/Resume")).query(&[("userId",id),("limit","30"),("includeItemTypes","Movie,Episode")]).header("Authorization",&h)).await;
+ let resume=answer(c.get(endpoint_with_query(base,"/UserItems/Resume",&[("userId",id),("limit","30"),("includeItemTypes","Movie,Episode")])?).header("Authorization",&h)).await;
  let (titles,warning)=match resume{Ok(v)=>(v["Items"].as_array().into_iter().flatten().take(30).filter_map(|v|{let id=v["Id"].as_str()?;if !valid_id(id){return None;}Some(json!({"id":id,"name":v["Name"],"series":v["SeriesName"],"positionTicks":v["UserData"]["PlaybackPositionTicks"],"runtimeTicks":v["RunTimeTicks"]}))}).collect::<Vec<_>>(),None),Err(e)=>(Vec::new(),Some(e))};
  Ok(json!({"user":user["Name"],"libraries":libraries,"resume":titles,"resumeWarning":warning}))
 }
@@ -81,5 +86,12 @@ pub fn jellyfin_local_forget(address:String,device:String)->Result<(),String>{le
 mod tests{
  use super::*;
  #[test]fn local_only(){assert_eq!(local_base("http://localhost:8096").unwrap(),"http://127.0.0.1:8096");for s in ["http://192.168.1.1:8096","http://localhost@evil.test","http://localhost:8096/web","http://localhost:8096/?token=x"]{assert!(local_base(s).is_err());}}
+ #[test]fn query_parameters_are_encoded(){
+ let url=endpoint_with_query("http://127.0.0.1:8096","/UserItems/Resume",&[("userId","0123456789abcdef0123456789abcdef"),("limit","30"),("includeItemTypes","Movie,Episode")]).unwrap();
+ assert_eq!(url.path(),"/UserItems/Resume");
+ let pairs=url.query_pairs().collect::<std::collections::BTreeMap<_,_>>();
+ assert_eq!(pairs.get("limit").map(|v|v.as_ref()),Some("30"));
+ assert_eq!(pairs.get("includeItemTypes").map(|v|v.as_ref()),Some("Movie,Episode"));
+ }
  #[test]fn safe_header(){let id="0123456789abcdef0123456789abcdef";assert!(header(id,Some("abc12345")).is_ok());assert!(header(id,Some("bad\"token")).is_err());assert!(header("bad",None).is_err());}
 }
