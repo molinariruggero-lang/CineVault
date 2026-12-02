@@ -32,3 +32,9 @@ Typecheck, test mirati, build UI e nativa Windows, installazione pulita, prova s
 ## Verifica nativa cumulativa
 - Aggiunta pipeline Windows in sola lettura (nessuna pubblicazione, nessun accesso alla chiave di firma, nessun installer pubblico), build UI, regressioni native, eseguibile senza bundle. Versione di sviluppo ancora 4.0.0 nei manifest; bump coordinato a 5.0.0 solo al gate di rilascio.
 - Android: struttura attuale solo desktop, nessun progetto Android generato; dipendenze tray, single-instance, filesystem, credential store e MediaInfo richiedono separazione delle funzioni desktop. APK non ancora implementato. Non è stato eseguito alcun test sui dispositivi dell'utente.
+
+## Pacchetto 6 – ripristino e player
+- CI desktop precedente superata (46981069468); CI nativa precedente in corso al momento della modifica.
+- Sottotitoli locali SRT/WebVTT selezionati dall'utente, conversione limitata e normalizzata, errori espliciti, rimozione e cambio parte; nessuna selezione automatica delle tracce audio incorporate.
+- Backup raccolte: unione esplicita per sezione, anteprima, preserva dati esistenti, rifiuta raccolte ambigue e limiti superati. Non è un rollback binario dell'app.
+- Aggiornamenti: impedisce avvii di installazione in stati non appropriati e durante verifica manuale. Test nuovi e suite update in CI. Rilascio stabile invariato.

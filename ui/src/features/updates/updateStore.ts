@@ -118,13 +118,13 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   lastCheckedAt: null,
   checkInBackground: async () => {
     const backend = currentUpdatesBackend();
-    if (!backend.available || get().phase !== "idle") return;
+    if (!backend.available || get().checking || get().phase !== "idle") return;
     try {
       const status = await backend.status();
       if (!status.channel_set || !status.enabled) return;
       const found = status.offer ?? (await backend.check(false)).offer;
       set({ lastCheckedAt: Date.now() });
-      if (found !== null && get().phase === "idle") {
+      if (found !== null && !get().checking && get().phase === "idle") {
         set({ phase: "available", offer: found });
         showToast({
           message: t("updates.title", { version: found.version }),
@@ -183,7 +183,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   },
   install: async (stopJobs = false) => {
     const { offer, phase } = get();
-    if (offer === null || phase === "downloading" || phase === "installing") return;
+    if (offer === null || get().checking || !["available", "reviewing", "jobs", "waiting"].includes(phase)) return;
     clearJobsTimer();
     set({
       phase: "downloading",
