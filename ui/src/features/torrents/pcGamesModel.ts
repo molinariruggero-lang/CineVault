@@ -6,7 +6,12 @@ export const OFFICIAL_GAMES:readonly OfficialGame[]=[
  {id:"xonotic",title:"Xonotic",genre:"Sparatutto",description:"Sparatutto arena open source.",source:"Xonotic",url:"https://xonotic.org/download/",distribution:"torrent"},
  {id:"unvanquished",title:"Unvanquished",genre:"Sparatutto",description:"Sparatutto strategico con umani e alieni.",source:"Unvanquished",url:"https://unvanquished.net/download/",distribution:"launcher"},
  {id:"wesnoth",title:"The Battle for Wesnoth",genre:"Strategia",description:"Strategia fantasy a turni.",source:"Wesnoth",url:"https://wiki.wesnoth.org/Download",distribution:"direct"},
- {id:"openra",title:"OpenRA",genre:"Strategia",description:"Motore open source per giochi di strategia in tempo reale.",source:"OpenRA",url:"https://www.openra.net/download/",distribution:"direct"}
+ {id:"openra",title:"OpenRA",genre:"Strategia",description:"Motore open source per giochi di strategia in tempo reale.",source:"OpenRA",url:"https://www.openra.net/download/",distribution:"direct"},
+ {id:"supertuxkart",title:"SuperTuxKart",genre:"Corse",description:"Corse arcade con kart e modalità multiplayer.",source:"SuperTuxKart",url:"https://supertuxkart.net/it/Download",distribution:"direct"},
+ {id:"supertux",title:"SuperTux",genre:"Platform",description:"Platform bidimensionale con livelli e avventure.",source:"SuperTux",url:"https://www.supertux.org/download",distribution:"direct"},
+ {id:"openttd",title:"OpenTTD",genre:"Simulazione",description:"Gestione di reti di trasporto e infrastrutture.",source:"OpenTTD",url:"https://www.openttd.org/downloads/openttd-releases/latest",distribution:"direct"},
+ {id:"freecol",title:"FreeCol",genre:"Strategia",description:"Strategia a turni e gestione delle colonie.",source:"FreeCol",url:"https://github.com/FreeCol/freecol",distribution:"direct"},
+ {id:"endlesssky",title:"Endless Sky",genre:"Avventura",description:"Esplorazione spaziale, commercio e combattimento.",source:"Endless Sky",url:"https://github.com/endless-sky/endless-sky",distribution:"direct"}
 ];
 export const GAME_GENRES=["Azione","Avventura","Strategia","Sparatutto","GDR","Simulazione","Corse","Sport","Puzzle","Horror","Platform","Altro"] as const;
 export type GameStatus="posseduto"|"installato"|"completato";
@@ -16,7 +21,7 @@ export const clean=(v:unknown,max=200)=>typeof v==="string"?v.trim().slice(0,max
 export const normalized=(v:string)=>v.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 export function matchesGame(title:string,query:string){const q=normalized(query);return !q||q.split(" ").every(word=>normalized(title).includes(word));}
 export function findOfficialGames(query:string,genre:string,distribution:string):OfficialGame[]{
- return OFFICIAL_GAMES.filter(g=>matchesGame(g.title+" "+g.description,query)&&(!genre||g.genre===genre)&&(!distribution||g.distribution===distribution));
+ return OFFICIAL_GAMES.filter(g=>matchesGame(g.title+" "+g.description+" "+g.genre+" "+g.source,query)&&(!genre||g.genre===genre)&&(!distribution||g.distribution===distribution));
 }
 export function validateLocalGames(raw:unknown):LocalGame[]{
  if(!Array.isArray(raw))throw Error("Catalogo giochi non valido.");

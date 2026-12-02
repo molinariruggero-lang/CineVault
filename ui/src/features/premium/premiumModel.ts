@@ -55,3 +55,10 @@ export function matchingOffers(raw:unknown,ids:readonly number[],mode:Monetizati
 }
 export const SUBSCRIPTIONS="cinevault.it.premium.subscriptions.v1";
 export function readSubscriptions(raw:unknown):ServiceKey[]{return Array.isArray(raw)?SERVICES.filter(s=>raw.includes(s.key)).map(s=>s.key):[];}
+
+/** Bounded batches: title searches also verify individual provider offers, so keep them smaller. */
+export function premiumBatchEnd(start:number,size:number,searching:boolean):number {
+ const first=Math.max(1,Math.min(500,Math.trunc(start)||1));
+ const count=Math.max(1,Math.min(searching?1:10,Math.trunc(size)||1));
+ return Math.min(500,first+count-1);
+}

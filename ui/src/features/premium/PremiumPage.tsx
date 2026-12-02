@@ -12,7 +12,7 @@ import type {WatchTitle} from "./premiumWatchlist";
 import {defaultGenres,discoveryUrl,fetchMetadata} from "../torrents/tmdbCatalogueModel";
 import type {MediaType,BrowseSort,ReleaseWindow,BrowseFilters} from "../torrents/tmdbCatalogueModel";
 import {providersUrl} from "../torrents/catalogueDetailsModel";
-import {SERVICES,SUBSCRIPTIONS,readSubscriptions,decodeProviders,serviceProviders,premiumDiscover,providerListUrl,decodePremiumPage,mergePremium,premiumKey,matchingOffers} from "./premiumModel";
+import {SERVICES,SUBSCRIPTIONS,readSubscriptions,decodeProviders,serviceProviders,premiumDiscover,providerListUrl,decodePremiumPage,mergePremium,premiumKey,matchingOffers,premiumBatchEnd} from "./premiumModel";
 import type {ServiceKey,Provider,PremiumItem,Monetization} from "./premiumModel";
 const field="rounded border border-line-section bg-surface-card px-2 py-1 text-text";
 const types:readonly MediaType[]=["movie","tv"];
@@ -33,6 +33,7 @@ export function PremiumPage(){
  const [windowFilter,setWindowFilter]=useState<ReleaseWindow>("");const [monetization,setMonetization]=useState<Monetization>("");
  const [providers,setProviders]=useState<Partial<Record<MediaType,Provider[]>>>({});
  const [items,setItems]=useState<PremiumItem[]>([]);const [detail,setDetail]=useState<string|null>(null);
+ const [batchSize,setBatchSize]=useState(5);
  const [pages,setPages]=useState(1);const [page,setPage]=useState(0);const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");const [status,setStatus]=useState("");const [checked,setChecked]=useState<number|null>(null);
  const active=useRef<AbortController|null>(null);const limits=useRef<Partial<Record<MediaType,number>>>({});
@@ -58,14 +59,15 @@ export function PremiumPage(){
    const lists=await Promise.all(kinds.map(async k=>[k,decodeProviders(await request(providerListUrl(k),controller.signal))] as const));
    if(active.current!==controller||controller.signal.aborted)return;
    setProviders(old=>({...old,...Object.fromEntries(lists)}));
-   const out:PremiumItem[]=[];const nextLimits=append?{...limits.current}:{} as Partial<Record<MediaType,number>>;let totalPages=1,errors=0,scanned=0;const covered:string[]=[];
+   const out:PremiumItem[]=[];const nextLimits=append?{...limits.current}:{} as Partial<Record<MediaType,number>>;let totalPages=1,errors=0,scanned=0,lastPage=target;const batchEnd=premiumBatchEnd(target,batchSize,!!query.trim());const covered:string[]=[];
    for(const [k,list] of lists){
     const picked=serviceProviders(list,keys),ids=picked.map(p=>p.id);if(!ids.length)continue;
     covered.push(k==="movie"?"film":"serie");const previousLimit=nextLimits[k];if(append&&previousLimit!==undefined&&target>previousLimit){totalPages=Math.max(totalPages,previousLimit);continue;}
-    const f:BrowseFilters={kind:k,page:target,year:windowFilter&&!query.trim()?"":year,genre:anime?"16":genre,sort,minScore:score,releaseWindow:windowFilter,...(anime?{originalLanguage:"ja"}:{})};
+    for(let current=target;current<=batchEnd&&(nextLimits[k]===undefined||current<=nextLimits[k]!);current++){
+    const f:BrowseFilters={kind:k,page:current,year:windowFilter&&!query.trim()?"":year,genre:anime?"16":genre,sort,minScore:score,releaseWindow:windowFilter,...(anime?{originalLanguage:"ja"}:{})};
     const url=query.trim()?discoveryUrl({...f,query}):premiumDiscover(f,ids,monetization);
     const decoded=decodePremiumPage(await request(url,controller.signal),k);
-    nextLimits[k]=decoded.pages;totalPages=Math.max(totalPages,decoded.pages);scanned+=decoded.items.length;
+    nextLimits[k]=decoded.pages;totalPages=Math.max(totalPages,decoded.pages);lastPage=Math.max(lastPage,current);scanned+=decoded.items.length;
     if(!query.trim()){out.push(...decoded.items);continue;}
     const candidates=decoded.items.filter(p=>(!genre||p.item.genres.includes(Number(genre)))&&(!anime||(p.item.genres.includes(16)&&p.item.originalLanguage==="ja"))&&(!score||(p.item.score??0)>=score)&&(!year||p.item.year===year));
     for(let i=0;i<candidates.length;i+=4){
@@ -73,10 +75,11 @@ export function PremiumPage(){
      const batch=await Promise.all(candidates.slice(i,i+4).map(async p=>{try{const names=matchingOffers(await request(providersUrl(k,p.item.id),controller.signal),ids,monetization,p.item.id);return names.length?{...p,providers:names}:null;}catch{errors++;return null;}}));
      out.push(...batch.flatMap(p=>p?[p]:[]));
     }
+    }
    }
    if(active.current!==controller||controller.signal.aborted)return;
-   limits.current=nextLimits;setItems(old=>append?mergePremium(old,out):mergePremium([],out));setPage(target);setPages(totalPages);setChecked(Date.now());
-   setStatus(covered.length?("Copertura: "+covered.join(", ")+". Pagina "+target+" di "+totalPages+". "+(query.trim()?scanned+" candidati esaminati. ":"")+(errors?errors+" verifiche non riuscite: risultati parziali.":"")):"Nessuna delle piattaforme selezionate risulta nell'elenco della fonte per questo tipo.");
+   limits.current=nextLimits;setItems(old=>append?mergePremium(old,out):mergePremium([],out));setPage(lastPage);setPages(totalPages);setChecked(Date.now());
+   setStatus(covered.length?("Copertura: "+covered.join(", ")+". Pagine "+target+"–"+lastPage+" di "+totalPages+". "+(query.trim()?scanned+" candidati esaminati. ":"")+(errors?errors+" verifiche non riuscite: risultati parziali.":"")):"Nessuna delle piattaforme selezionate risulta nell'elenco della fonte per questo tipo.");
   }catch(e){if(active.current===controller)setError(controller.signal.aborted?"Tempo di attesa esaurito.":typeof e==="string"?e:e instanceof Error?e.message:"Errore TMDB.");}
   finally{window.clearTimeout(timeout);if(active.current===controller){if(controller.signal.aborted)setError("Tempo di attesa esaurito.");setBusy(false);active.current=null;}}
  }
@@ -101,11 +104,12 @@ export function PremiumPage(){
   <label>Offerta <select className={field} value={monetization} onChange={e=>{reset();setMonetization(e.target.value as Monetization);}}><option value="">Tutte</option><option value="flatrate">Abbonamento</option><option value="rent">Noleggio</option><option value="buy">Acquisto</option><option value="free">Gratis</option><option value="ads">Con pubblicità</option></select></label>
   <label>Ordina <select className={field} disabled={!!query.trim()} value={sort} onChange={e=>{reset();setSort(e.target.value as BrowseSort);}}><option value="popular">Popolarità TMDB</option><option value="recent">Uscita più recente</option><option value="rated">Miglior voto TMDB</option></select></label>
   <label>Uscite <select className={field} disabled={!!query.trim()} value={windowFilter} onChange={e=>{reset();setWindowFilter(e.target.value as ReleaseWindow);}}><option value="">Tutte</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="upcoming">Prossimi 90 giorni</option></select></label>
+  <label>Titoli per blocco <select className={field} disabled={busy||!!query.trim()} value={batchSize} onChange={e=>setBatchSize(Number(e.target.value))}><option value={1}>20</option><option value={3}>60</option><option value={5}>100</option><option value={10}>200</option></select></label>
   <Button variant="primary" disabled={busy} onClick={()=>void load()}>{busy?"Caricamento…":query.trim()?"Cerca":"Esplora catalogo"}</Button>{busy&&<Button onClick={reset}>Annulla</Button>}
   </div></div>
-  {error&&<p role="alert">{error}</p>}{status&&<p role="status">{status}</p>}{checked!==null&&<p className="text-text-muted">{items.length} titoli caricati · ultimo controllo {new Date(checked).toLocaleString("it-IT")}</p>}
+  {page>0&&page<pages&&<div className="flex items-center gap-2"><Button size="sm" disabled={busy} onClick={()=>void load(page+1,true)}>Carica altri titoli</Button><span>Pagina {page} di {pages} · {items.length} titoli unici</span></div>}{error&&<p role="alert">{error}</p>}{status&&<p role="status">{status}</p>}{checked!==null&&<p className="text-text-muted">{items.length} titoli caricati · ultimo controllo {new Date(checked).toLocaleString("it-IT")}</p>}
   <div className="flex-1 min-h-0 overflow-auto"><div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(155px,1fr))]">{items.map((p,i)=><article key={premiumKey(p)} className="flex flex-col gap-2 rounded-lg border border-line-section p-2"><CataloguePoster url={p.item.poster} title={p.item.title}/>{!query.trim()&&sort==="popular"&&kind!=="all"&&i<10&&<span className="text-text-muted">#{i+1} · popolarità TMDB</span>}<strong>{p.item.title}</strong><span>{p.item.year||"Anno non disponibile"} · {p.kind==="movie"?"Film":"Serie TV"}{p.item.score===null?"":" · "+p.item.score.toFixed(1)+"/10"}</span><GenreBadges genres={p.item.genres.flatMap(id=>defaultGenres(p.kind).find(g=>g.id===id)?.name??[])}/>{p.providers&&<span>{p.providers.join(", ")}</span>}{p.item.overview&&<details><summary>Trama</summary><p>{p.item.overview}</p></details>}<Button size="sm" onClick={()=>setDetail(premiumKey(p))}>Scheda e disponibilità</Button><Button size="sm" disabled={watch.some(x=>watchKey(x)===premiumKey(p))} onClick={()=>addWatch(p)}>{watch.some(x=>watchKey(x)===premiumKey(p))?"Salvato":"Aggiungi alla lista"}</Button><PremiumLocalMatch item={{kind:p.kind,id:p.item.id,title:p.item.title,originalTitle:p.item.originalTitle,year:p.item.year}}/><Button size="sm" onClick={()=>void navigate({to:"/torrents/public-sources",search:publicFilmSearch(p.item)})}>Cerca torrent ufficiali</Button></article>)}</div>{selection&&<CatalogueTitleDetail key={premiumKey(selection)} item={selection.item} kind={selection.kind} request={request} onClose={()=>setDetail(null)}/>}
-  {page>0&&page<pages&&<Button disabled={busy} onClick={()=>void load(page+1,true)}>Carica pagina successiva</Button>}{page>0&&!items.length&&!busy&&<p>Nessun titolo confermato in questa pagina. Prova la successiva o modifica i filtri.</p>}
+  {page>0&&page<pages&&<Button disabled={busy} onClick={()=>void load(page+1,true)}>Carica altro blocco</Button>}{page>0&&!items.length&&!busy&&<p>Nessun titolo confermato in questa pagina. Prova la successiva o modifica i filtri.</p>}
   {!page&&!busy&&!error&&<p>Seleziona una piattaforma e avvia l'esplorazione.</p>}</div>
   </>}
   <p className="text-[11px] text-text-muted">Dati TMDB / JustWatch. Disponibilità e prezzi da verificare sul servizio. Nessun accesso agli account o riproduzione integrata. Non tutti i cataloghi sono coperti integralmente.</p>

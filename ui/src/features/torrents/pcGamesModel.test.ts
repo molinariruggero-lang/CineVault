@@ -3,7 +3,7 @@ import {OFFICIAL_GAMES,findOfficialGames,validateLocalGames,filterLocalGames,rea
 describe("PC games catalogue",()=>{
  it("returns only two publisher torrent pages by default",()=>expect(findOfficialGames("","","torrent").map(g=>g.id)).toEqual(["0ad","xonotic"]));
  it("searches title and genre without accents",()=>expect(findOfficialGames("strategia","Strategia","").length).toBeGreaterThan(0));
- it("separates launcher and direct distribution",()=>{expect(findOfficialGames("","","launcher").map(g=>g.id)).toEqual(["unvanquished"]);expect(findOfficialGames("","","direct").length).toBe(2);});
+ it("separates launcher and direct distribution",()=>{expect(findOfficialGames("","","launcher").map(g=>g.id)).toEqual(["unvanquished"]);expect(findOfficialGames("","","direct").length).toBe(7);});
  it("uses only HTTPS project links",()=>expect(OFFICIAL_GAMES.every(g=>new URL(g.url).protocol==="https:")).toBe(true));
  it("normalizes title punctuation",()=>expect(matchesGame("L’avventura","avventura")).toBe(true));
  it("validates local fields and discards malformed records",()=>{expect(validateLocalGames([null,{id:"a",title:"Test",year:2,rating:9,status:"bad"}])).toEqual([{id:"a",title:"Test",genre:"Altro",year:null,rating:null,status:"posseduto",notes:""}]);});
@@ -14,3 +14,5 @@ describe("PC games catalogue",()=>{
 
 import {exportGames,readGamesBackup} from "./pcGamesModel";
 describe("Game backups",()=>{it("roundtrips collection",()=>{const rows=validateLocalGames([{id:"1",title:"Test",rating:4}]);expect(readGamesBackup(JSON.parse(exportGames(rows)))).toEqual(rows);});it("rejects unrelated backup formats",()=>expect(()=>readGamesBackup({schema:"other",version:1,items:[]})).toThrow());});
+
+it("finds all ten games and supports the new racing and simulation genres",()=>{expect(findOfficialGames("","","")).toHaveLength(10);expect(findOfficialGames("","Corse","").map(g=>g.id)).toEqual(["supertuxkart"]);expect(findOfficialGames("Simulazione","","").map(g=>g.id)).toContain("openttd");});
