@@ -240,6 +240,8 @@ export const commands = {
 	acceptConfidentTitles: (itemIds: string[]) => typedError<AcceptConfidentDto, MatchCommandError>(__TAURI_INVOKE("accept_confident_titles", { itemIds })),
 	/**  Lists every tool with its state and version. */
 	listTools: () => typedError<ToolStatusDto[], ToolCommandError>(__TAURI_INVOKE("list_tools")),
+	/**  Read-only search of the Windows Package Manager catalogue; no shell or installation. */
+	searchPcPrograms: (query: string) => typedError<string, string>(__TAURI_INVOKE("search_pc_programs", { query })),
 	/**
 	 *  Sets the path to use for a tool (a file, or the folder that holds it), or clears it with
 	 *  `None` so the downloaded copy is used again. Returns the updated list.

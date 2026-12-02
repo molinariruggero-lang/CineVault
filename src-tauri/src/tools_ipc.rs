@@ -60,3 +60,37 @@ pub fn expect_tools(state: State<'_, ToolsState>, tools: Vec<String>) {
 pub fn cancel_tool_install(state: State<'_, ToolsState>) -> bool {
     cv_ipc::tools::cancel_tool_install(&state)
 }
+
+/// Read-only search of the Windows Package Manager catalogue; no shell or installation.
+#[tauri::command]
+#[specta::specta]
+pub async fn search_pc_programs(query: String) -> Result<String, String> {
+    let query = query.trim();
+    if query.chars().count() < 2 || query.chars().count() > 160 || query.starts_with('-') || query.chars().any(char::is_control) {
+        return Err("Inserisci da 2 a 160 caratteri di ricerca.".to_owned());
+    }
+    #[cfg(not(target_os = "windows"))]
+    { let _ = query; Err("WinGet è disponibile su Windows.".to_owned()) }
+    #[cfg(target_os = "windows")]
+    {
+        let local = std::env::var_os("LOCALAPPDATA").ok_or("Cartella locale Windows non disponibile.")?;
+        let exe = std::path::PathBuf::from(local).join("Microsoft").join("WindowsApps").join("winget.exe");
+        let mut command = tokio::process::Command::new(exe);
+        command.args(["search", "--query", query, "--source", "winget", "--count", "80", "--disable-interactivity"])
+            .kill_on_drop(true).creation_flags(0x08000000);
+        let output = tokio::time::timeout(std::time::Duration::from_secs(45), command.output()).await
+            .map_err(|_| "Tempo di attesa WinGet esaurito.".to_owned())?
+            .map_err(|_| "WinGet non disponibile. Installa o aggiorna App Installer dal Microsoft Store.".to_owned())?;
+        if output.stdout.len() > 512 * 1024 || output.stderr.len() > 512 * 1024 {
+            return Err("Risposta WinGet troppo grande.".to_owned());
+        }
+        // APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND: distinguish zero results from other errors.
+        if output.status.code().map(|n| n as u32) == Some(0x8A150014) {
+            return Ok(String::new());
+        }
+        if !output.status.success() {
+            return Err("Ricerca WinGet non riuscita. Controlla connessione, App Installer e condizioni della fonte nel terminale Windows.".to_owned());
+        }
+        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    }
+}

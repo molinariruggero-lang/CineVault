@@ -20,7 +20,7 @@ export const SOFTWARE_STORE="cinevault.it.programs.v1";
 const str=(v:unknown,n=200)=>typeof v==="string"?v.trim().slice(0,n):"";
 export const norm=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();
 export function matches(text:string,query:string){return norm(query).split(/\s+/).every(w=>norm(text).includes(w));}
-export function searchPrograms(query:string,category:string){return PROGRAMS.filter(p=>(!category||p.category===category)&&matches(p.name+" "+p.publisher+" "+p.description,query));}
+export function searchPrograms(query:string,category:string){return PROGRAMS.filter(p=>(!category||p.category===category)&&matches(p.name+" "+p.publisher+" "+p.category+" "+p.description+" "+p.id,query));}
 export function parseSavedPrograms(raw:unknown):SavedProgram[]{
  if(!Array.isArray(raw)||raw.length>10000)throw Error("Raccolta non valida.");
  const found=new Map<string,SavedProgram>();

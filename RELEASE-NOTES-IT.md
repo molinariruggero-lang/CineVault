@@ -5,3 +5,5 @@ Sessione mantenuta in memoria durante la navigazione: piattaforma, genere, anno,
 Selezione multipla dei titoli On Demand (max 100), coda in memoria con ricerca precedente/successiva e invio multiplo dei risultati scelti nella tabella Torrent, previa conferma esplicita. Nessun download automatico.
 
 Carrello in memoria per raccogliere i risultati esplicitamente scelti durante più ricerche, rimuoverli singolarmente e confermare un unico invio cumulativo. I risultati non inviati restano nel carrello; nessun salvataggio persistente dei link.
+
+Ricerca estesa dei programmi tramite WinGet in sola lettura (nessuna installazione e nessuna accettazione automatica di accordi); schede con ID e versione di catalogo; risultato vuoto e problemi WinGet separati. Nuova interfaccia della ricerca giochi con griglia di schede, filtri locali, fonte e ordinamento, mantenendo i motori già configurati. Test con App Installer e motori reali sul PC ancora necessari.

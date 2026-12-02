@@ -185,6 +185,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::match_ipc::current_match_candidate,
             crate::match_ipc::accept_confident_titles,
             crate::tools_ipc::list_tools,
+            crate::tools_ipc::search_pc_programs,
             crate::tools_ipc::set_tool_path,
             crate::tools_ipc::install_tool,
             crate::tools_ipc::cancel_tool_install,
