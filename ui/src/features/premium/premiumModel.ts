@@ -1,12 +1,12 @@
 import {discoveryUrl,decodePage} from "../torrents/tmdbCatalogueModel";
 import type {BrowseFilters,MediaType,BrowseItem} from "../torrents/tmdbCatalogueModel";
 export const SERVICES=[
- {key:"netflix",name:"Netflix",aliases:["Netflix","Netflix Standard with Ads"],color:"#b20710"},
- {key:"prime",name:"Amazon Prime Video",aliases:["Amazon Prime Video","Amazon Prime Video with Ads","Prime Video"],color:"#00729d"},
+ {key:"netflix",name:"Netflix",aliases:["Netflix","Netflix Standard with Ads","Netflix basic with Ads"],color:"#b20710"},
+ {key:"prime",name:"Amazon Prime Video",aliases:["Amazon Prime Video","Amazon Prime Video with Ads","Prime Video","Amazon Prime Video Free with Ads"],color:"#00729d"},
  {key:"disney",name:"Disney+",aliases:["Disney Plus","Disney+"],color:"#18377d"},
  {key:"max",name:"HBO Max",aliases:["HBO Max","Max"],color:"#4934b8"},
  {key:"apple",name:"Apple TV",aliases:["Apple TV","Apple TV Plus","Apple TV+"],color:"#282828"},
- {key:"paramount",name:"Paramount+",aliases:["Paramount Plus","Paramount+","Paramount Plus Basic with Ads"],color:"#004dcb"},
+ {key:"paramount",name:"Paramount+",aliases:["Paramount Plus","Paramount+","Paramount Plus Basic with Ads","Paramount Plus Premium"],color:"#004dcb"},
  {key:"now",name:"NOW",aliases:["NOW","Now TV"],color:"#007654"},
  {key:"infinity",name:"Infinity+",aliases:["Infinity+","Infinity Plus","Infinity"],color:"#912381"},
  {key:"crunchyroll",name:"Crunchyroll",aliases:["Crunchyroll"],color:"#b94c00"},
@@ -38,20 +38,20 @@ export function premiumDiscover(f:BrowseFilters,ids:readonly number[],monetizati
  const valid=[...new Set(ids.filter(id=>Number.isSafeInteger(id)&&id>0))];
  if(!valid.length)throw Error("Nessuna piattaforma selezionata è coperta da TMDB.");
  const u=discoveryUrl(f);u.searchParams.set("watch_region","IT");u.searchParams.set("with_watch_providers",valid.join("|"));
- if(monetization)u.searchParams.set("with_watch_monetization_types",monetization);
+ u.searchParams.set("with_watch_monetization_types",monetization||"flatrate|rent|buy|free|ads");
  return u;
 }
 export function providerListUrl(kind:MediaType){return new URL("https://api.themoviedb.org/3/watch/providers/"+kind+"?language=it-IT&watch_region=IT");}
-export interface PremiumItem {kind:MediaType;item:BrowseItem;providers?:string[];}
+export interface PremiumItem {kind:MediaType;item:BrowseItem;providers?:string[];verifiedOffers?:VerifiedOffer[];}
 export function premiumKey(p:PremiumItem){return p.kind+"|"+p.item.id;}
 export function mergePremium(previous:readonly PremiumItem[],next:readonly PremiumItem[]){const map=new Map(previous.map(p=>[premiumKey(p),p]));for(const p of next){const key=premiumKey(p),old=map.get(key);map.set(key,{...p,...(old?.providers||p.providers?{providers:[...new Set([...(old?.providers??[]),...(p.providers??[])])]}:{})});}return [...map.values()];}
 export function decodePremiumPage(raw:unknown,kind:MediaType){const d=decodePage(raw,kind);return {...d,items:d.items.map(item=>({kind,item}))};}
-export function matchingOffers(raw:unknown,ids:readonly number[],mode:Monetization,expectedId:number):string[]{
+export function verifiedOffers(raw:unknown,ids:readonly number[],mode:Monetization,expectedId:number):VerifiedOffer[]{
  if(!raw||typeof raw!=="object")throw Error("Risposta disponibilità non valida.");
  const r=raw as Record<string,unknown>;if(r.id!==expectedId||!r.results||typeof r.results!=="object")throw Error("Disponibilità non verificabile.");
  const region=(r.results as Record<string,unknown>).IT;if(!region||typeof region!=="object")return [];
- const names=new Set<string>();for(const k of mode?[mode]:["flatrate","rent","buy","free","ads"]){const list=(region as Record<string,unknown>)[k];if(!Array.isArray(list))continue;for(const p of list){if(p&&typeof p==="object"&&ids.includes(p.provider_id)&&typeof p.provider_name==="string")names.add(p.provider_name);}}
- return [...names];
+ const found=new Map<string,VerifiedOffer>();for(const k of mode?[mode]:OFFER_TYPES){const list=(region as Record<string,unknown>)[k];if(!Array.isArray(list))continue;for(const p of list){if(p&&typeof p==="object"&&ids.includes(p.provider_id)&&typeof p.provider_name==="string"&&p.provider_name.trim()){found.set(p.provider_id+"|"+k,{id:p.provider_id,name:p.provider_name,type:k});}}}
+ return [...found.values()];
 }
 export const SUBSCRIPTIONS="cinevault.it.premium.subscriptions.v1";
 export function readSubscriptions(raw:unknown):ServiceKey[]{return Array.isArray(raw)?SERVICES.filter(s=>raw.includes(s.key)).map(s=>s.key):[];}
@@ -68,4 +68,14 @@ export function filterPremiumCards(items:readonly PremiumItem[],query:string,pos
  const fold=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();
  const words=fold(query).split(/\s+/).filter(Boolean);
  return items.filter(p=>(!posterOnly||!!p.item.poster)&&words.every(w=>fold([p.item.title,p.item.originalTitle,p.item.year,...(p.providers??[])].join(" ")).includes(w)));
+}
+
+export const OFFER_TYPES=["flatrate","rent","buy","free","ads"] as const;
+export type VerifiedOffer={id:number;name:string;type:typeof OFFER_TYPES[number]};
+export const OFFER_LABELS:Record<VerifiedOffer["type"],string>={flatrate:"Abbonamento",rent:"Noleggio",buy:"Acquisto",free:"Gratis",ads:"Con pubblicità"};
+export function matchingOffers(raw:unknown,ids:readonly number[],mode:Monetization,expectedId:number):string[]{return [...new Set(verifiedOffers(raw,ids,mode,expectedId).map(p=>p.name))];}
+export function defaultOfferForService(key:ServiceKey|null):Monetization{return key==="rakuten"||key==="chili"||key===null?"":"flatrate";}
+export function verifyPremiumItem(p:PremiumItem,raw:unknown,ids:readonly number[],mode:Monetization):PremiumItem|null{
+ const offers=verifiedOffers(raw,ids,mode,p.item.id);
+ return offers.length?{...p,verifiedOffers:offers,providers:[...new Set(offers.map(o=>o.name))]}:null;
 }
