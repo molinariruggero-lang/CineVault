@@ -18,3 +18,7 @@ Typecheck, test mirati, build UI e nativa Windows, installazione pulita, prova s
 ## Pacchetto 3 – Premium
 - CI precedente superata su Windows e Linux (run 46979235562).
 - Generi completi film e serie, richieste solo per combinazioni compatibili; anno effettivo coerente tra interrogazione e filtro locale; aggiornamento anche ricliccando la stessa piattaforma; annullamento conserva risultati precedenti. Test mirati. Disponibilità dipendente da TMDB/JustWatch, non cataloghi proprietari completi.
+
+## Pacchetto 4 – Jellyfin
+- Aggiornamento periodico opzionale dello stato in pagina (30/60/120 s), non sovrapposto e sospeso su errore o finestra nascosta; mantiene l'ultima lettura, con timestamp e indicatore di dati precedenti.
+- Validazione e deduplicazione delle risposte native, conteggi librerie/titoli, filtro ripresa, barra percentuale validata, link al client ufficiale. Nessuna scansione automatica, nessuna sincronizzazione bidirezionale dei file o scrittura dello stato di visione. Test del modello e prova con server reale ancora necessaria.
