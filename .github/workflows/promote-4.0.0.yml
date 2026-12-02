@@ -1,0 +1,40 @@
+name: Promote verified Dr.Lode 4.0.0 candidate
+on:
+  push:
+    branches: [drlode-4-preview]
+    paths: [.github/workflows/promote-4.0.0.yml]
+permissions:
+  contents: read
+concurrency:
+  group: drlode-4-promotion
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.repository == 'molinariruggero-lang/CineVault' && github.ref == 'refs/heads/drlode-4-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: it-v4.0.0
+      TARGET: 617b9bd9ddd15f3a460cfff78b7551fb70cbf4de
+    steps:
+      - name: Validate existing signed candidate and promote without rebuilding
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)
+          test "$actual" = "$TARGET"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > release.json
+          jq -e --arg tag "$TAG" '.isDraft and (.isPrerelease | not) and .tagName == $tag and ([.assets[].name] | sort) == (["CineVault-IT-Setup.exe","manifest.json","SHA256SUMS.txt","public-key.txt"] | sort)' release.json
+          mkdir candidate
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir candidate
+          for f in CineVault-IT-Setup.exe manifest.json SHA256SUMS.txt public-key.txt; do test -s "candidate/$f"; done
+          (cd candidate && sha256sum --check SHA256SUMS.txt)
+          previous=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          test "$previous" != "$TAG"
+          gh release download "$previous" --repo "$GITHUB_REPOSITORY" --pattern public-key.txt --output previous-key.txt
+          cmp previous-key.txt candidate/public-key.txt
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
+          gh release view --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease --jq 'select(.tagName == "it-v4.0.0" and (.isDraft | not) and (.isPrerelease | not)) | .tagName' | grep -Fx "$TAG"
