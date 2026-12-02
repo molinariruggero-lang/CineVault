@@ -138,7 +138,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   },
   checkNow: async () => {
     const backend = currentUpdatesBackend();
-    if (!backend.available || get().checking) return;
+    if (!backend.available || get().checking || !["idle", "available", "reviewing"].includes(get().phase)) return;
     set({ checking: true, checkResult: null });
     try {
       const result = await backend.check(true);
@@ -155,7 +155,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
           },
         });
       } else {
-        set({ checkResult: { tone: "success", message: t("updates.upToDate") } });
+        set({ phase: "idle", offer: null, progress: null, error: null, checkResult: { tone: "success", message: t("updates.upToDate") } });
       }
     } catch (error) {
       set({

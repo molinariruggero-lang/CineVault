@@ -1,6 +1,8 @@
-import { act, render, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { HomeUpdateButton } from "../library/HomeUpdateButton";
+import { t } from "../../i18n/catalog";
 import { useNotificationStore } from "../notifications/notificationStore";
 import { settingDef } from "../settings/schema";
 import { useSettingsStore } from "../settings/settingsStore";
@@ -300,4 +302,54 @@ describe("check now", () => {
     expect(useUpdateStore.getState().phase).toBe("reviewing");
     expect(useUpdateStore.getState().offer?.version).toBe("1.2.0");
   });
+});
+
+describe("home update button", () => {
+  it("checks then installs the offered signed version from the home screen", async () => {
+    const backend = rig({});
+    setUpdatesBackend(backend);
+    render(<HomeUpdateButton />);
+    fireEvent.click(screen.getByRole("button", { name: t("library.home.checkUpdates") }));
+    const install = await screen.findByRole("button", {
+      name: t("library.home.reviewUpdate", { version: OFFER.version }),
+    });
+    expect(backend.installs).toEqual([]);
+    fireEvent.click(install);
+    await waitFor(() => expect(backend.installs).toEqual([OFFER.version]));
+    await waitFor(() => expect(useUpdateStore.getState().phase).toBe("installing"));
+  });
+
+  it("reports verification failure and leaves the update available to retry", async () => {
+    setUpdatesBackend(rig({ install: () => Promise.reject(new UpdateRequestError("checksum", "Checksum mismatch.")) }));
+    render(<HomeUpdateButton />);
+    fireEvent.click(screen.getByRole("button", { name: t("library.home.checkUpdates") }));
+    fireEvent.click(await screen.findByRole("button", { name: t("library.home.reviewUpdate", { version: OFFER.version }) }));
+    expect(await screen.findByText("Checksum mismatch.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: t("library.home.reviewUpdate", { version: OFFER.version }) })).toBeTruthy();
+  });
+
+  it("does not stop running jobs without an explicit choice", async () => {
+    const backend = rig({ install: (_version, stopJobs) => stopJobs
+      ? Promise.resolve(RESTARTING)
+      : Promise.reject(new UpdateRequestError("jobs_running", "A job is running.")) });
+    setUpdatesBackend(backend);
+    render(<HomeUpdateButton />);
+    fireEvent.click(screen.getByRole("button", { name: t("library.home.checkUpdates") }));
+    fireEvent.click(await screen.findByRole("button", { name: t("library.home.reviewUpdate", { version: OFFER.version }) }));
+    const stop = await screen.findByRole("button", { name: t("updates.jobs.stop") });
+    expect(backend.installs).toEqual([OFFER.version]);
+    fireEvent.click(stop);
+    await waitFor(() => expect(backend.installs).toEqual([OFFER.version, OFFER.version + " stop"]));
+  });
+});
+
+it("clears a stale offer when a later check finds no update", async () => {
+ let calls = 0;
+ setUpdatesBackend(rig({check: () => Promise.resolve(++calls === 1
+   ? {outcome:"available",offer:OFFER}
+   : {outcome:"up_to_date",offer:null})}));
+ await useUpdateStore.getState().checkNow();
+ await useUpdateStore.getState().checkNow();
+ expect(useUpdateStore.getState().offer).toBeNull();
+ expect(useUpdateStore.getState().phase).toBe("idle");
 });
