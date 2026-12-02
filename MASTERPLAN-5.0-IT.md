@@ -1,0 +1,12 @@
+# Dr.Lode Videoteca 5.0 – Ultimate Media Center
+Base stabile: it-v4.0.0, commit 617b9bd9ddd15f3a460cfff78b7551fb70cbf4de. Branch di sviluppo separato; nessun rilascio automatico della major.
+## Obiettivi e budget interventi (non equivalgono a interventi completati)
+- 25 UI cinematografica; 20 cataloghi streaming per disponibilità verificabile; 20 videoteca intelligente; 15 Jellyfin; 15 player; 15 download autorizzati; 10 giochi/software da fonti autorizzate; 10 Android; 15 sicurezza/prestazioni; 5 aggiornamenti.
+## Pacchetto 1 – codice presente, CI da verificare
+- Analisi locale: conteggio e filtri 4K, HDR, qualità ignota e copie multiple già identificate.
+- Ricerca per titolo o anno, accenti ignorati; risultati paginati senza taglio a 500.
+- Deduplicazione per ID durante la scansione, conteggi in un passaggio, elaborazione limitata a sei richieste concorrenti.
+- Mantiene la distinzione tra audio mancante e ignoto, nessuna modifica o cancellazione dei file.
+- Test del modello e pipeline UI separata per il ramo 5.0.
+## Gate per il rilascio
+Typecheck, test mirati, build UI e nativa Windows, installazione pulita, prova su videoteca reale/Jellyfin/qBittorrent, verifica migrazione e manifest firmato con chiave stabile. Android richiede build e collaudo separati. Restanti obiettivi aperti.

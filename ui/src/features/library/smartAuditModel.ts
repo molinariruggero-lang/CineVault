@@ -1,0 +1,21 @@
+import type {AudioStatus} from "./audioAuditModel";
+export type AuditRow={id:string;title:string;year:number;status:AudioStatus;resolution:string|null;hdr:string|null;copies:number};
+export type AuditFilter="all"|AudioStatus|"duplicates"|"quality-unknown"|"hdr"|"4k";
+export function is4k(resolution:string|null):boolean{return /^(2160p|4k|uhd)$/i.test(resolution?.trim()??"");}
+export function normalizeSearch(value:string){return value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it-IT").trim();}
+export function matchesAudit(row:AuditRow,filter:AuditFilter,search:string):boolean{
+ const term=normalizeSearch(search);
+ if(term&&!normalizeSearch(row.title+" "+(row.year||"")).includes(term))return false;
+ switch(filter){case "all":return true;case "duplicates":return row.copies>1;case "quality-unknown":return !row.resolution;case "hdr":return !!row.hdr;case "4k":return is4k(row.resolution);default:return row.status===filter;}
+}
+export function auditCounts(rows:readonly AuditRow[]):Record<AuditFilter,number>{
+ const counts:Record<AuditFilter,number>={all:0,italian:0,missing:0,unknown:0,duplicates:0,"quality-unknown":0,hdr:0,"4k":0};
+ for(const row of rows){counts.all++;counts[row.status]++;if(row.copies>1)counts.duplicates++;if(!row.resolution)counts["quality-unknown"]++;if(row.hdr)counts.hdr++;if(is4k(row.resolution))counts["4k"]++;}
+ return counts;
+}
+export function auditPage<T>(rows:readonly T[],page:number,size=100){
+ const safeSize=Number.isFinite(size)?Math.max(1,Math.floor(size)):100;
+ const pages=Math.max(1,Math.ceil(rows.length/safeSize));
+ const index=Math.max(0,Math.min(pages-1,Number.isFinite(page)?Math.floor(page):0));
+ return {index,pages,items:rows.slice(index*safeSize,(index+1)*safeSize)};
+}
