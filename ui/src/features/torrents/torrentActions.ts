@@ -1,3 +1,5 @@
+import {routeDownload,routingEnabled} from "../control/downloadRouting";
+import type {DownloadCategory} from "../control/downloadRouting";
 import {recordActivity} from "../control/activityHistory";
 import { t } from "../../i18n/catalog";
 import { copyText } from "../disclosure/copy";
@@ -26,9 +28,13 @@ function messageOf(error: unknown): string {
  * magnet links the toast says so and offers to copy the link instead.
  */
 /** What handing a release over needs: its magnet link, else its `.torrent` file and name. */
-export type Handoff = Pick<TorrentRelease, "magnet" | "torrentUrl" | "name">;
+export type Handoff = Pick<TorrentRelease, "magnet" | "torrentUrl" | "name"> & {category?:DownloadCategory};
 
 export async function openRelease(release: Handoff): Promise<boolean> {
+  if(release.category&&routingEnabled()){
+    try{if(await routeDownload(release.category,release.magnet)){recordActivity("transfer",release.name,"sent");showToast({message:"Inviato alla cartella "+release.category});return true;}}
+    catch(e){recordActivity("transfer",release.name,"failed");notify({severity:"error",title:"Invio nella categoria non riuscito",detail:messageOf(e)});return false;}
+  }
   if (release.magnet === null) return downloadTorrent(release);
   const magnet = release.magnet;
   try {

@@ -2,6 +2,7 @@ import { Copy, Info, Scale, Send } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
+import type {DownloadCategory} from "../control/downloadRouting";
 import {addBasket} from "../premium/premiumBasketModel";
 import {PremiumTransferBasket} from "../premium/PremiumTransferBasket";
 import { Dialog } from "../../components/Dialog";
@@ -31,6 +32,7 @@ import { ageText, seedHealth } from "./torrentModel";
 import "./torrentsPage.css";
 
 interface ReleaseTableProps {
+  downloadCategory?:DownloadCategory;
   releases: readonly TorrentRelease[];
   /** Every source of the search, to name the sources of a release. */
   sources: readonly Pick<SourceInfo, "id" | "name">[];
@@ -147,6 +149,7 @@ export function ReleaseTable({
   hiddenColumns,
   "aria-label": ariaLabel = t("torrentsPage.table"),
   storageKey = "torrent-releases",
+  downloadCategory,
 }: ReleaseTableProps) {
   const format = useFormat();
   // The release whose "Compare with yours" is open.
@@ -163,10 +166,10 @@ export function ReleaseTable({
     (id: string) => {
       const release = byId.get(id);
       if (release === undefined) return;
-      if (onDetails === undefined) void openRelease(release);
+      if (onDetails === undefined) void openRelease({...release,...(downloadCategory?{category:downloadCategory}:{})});
       else onDetails(release);
     },
-    [byId, onDetails],
+    [byId, onDetails, downloadCategory],
   );
   const listSelection = useListSelection({ keys, onOpen: open });
   // In the feed one plain click opens the details panel (again, too, after it was closed);
@@ -200,7 +203,7 @@ export function ReleaseTable({
     if(batchBusy||batchRows.length===0||batchRows.length>100)return;
     const chosenRows=[...batchRows];setBatchBusy(true);setBatchMessage("");
     const sent:string[]=[];
-    try{for(const row of chosenRows){try{if(await openRelease(row))sent.push(row.id);}catch{/* keep failed items selected */}}}
+    try{for(const row of chosenRows){try{if(await openRelease({...row,...(downloadCategory?{category:downloadCategory}:{})}))sent.push(row.id);}catch{/* keep failed items selected */}}}
     finally{selection.select(chosenRows.filter(r=>!sent.includes(r.id)).map(r=>r.id));setBatchMessage(sent.length+" di "+chosenRows.length+" inviati al client. Gli invii non riusciti restano selezionati.");setBatchBusy(false);setBatchOpen(false);}
   }
   const columns = useMemo<TableColumn<TorrentRelease>[]>(
@@ -336,7 +339,7 @@ export function ReleaseTable({
               className="tr-send"
               onClick={(event) => {
                 event.stopPropagation();
-                void openRelease(release);
+                void openRelease({...release,...(downloadCategory?{category:downloadCategory}:{})});
               }}
               onDoubleClick={(event) => event.stopPropagation()}
             >
@@ -346,7 +349,7 @@ export function ReleaseTable({
         ),
       },
     ],
-    [owned, sources, format, onDetails, qualitySortable, nameExtra, phone, comparing],
+    [owned, sources, format, onDetails, qualitySortable, nameExtra, phone, comparing, downloadCategory],
   );
   const shownColumns = useMemo(() => {
     const kept = columns.filter(
@@ -388,7 +391,7 @@ export function ReleaseTable({
         icon={Send}
         {...(onDetails === undefined ? { shortcut: "Enter" } : {})}
         {...(only === undefined ? { disabledReason: t("torrentsPage.needOne") } : {})}
-        onSelect={() => only !== undefined && void openRelease(only)}
+        onSelect={() => only !== undefined && void openRelease({...only,...(downloadCategory?{category:downloadCategory}:{})})}
       >
         {t("torrentsPage.send")}
       </MenuItem>
@@ -430,7 +433,7 @@ export function ReleaseTable({
   return (
     // The frame only tells the pane width; it takes no room of its own.
     <div ref={frame} className="contents">
-      <div className="flex flex-wrap items-center gap-2 px-3 py-1"><span>{selection.count} selezionati</span><Button size="sm" disabled={selection.count===0||batchBusy} onClick={selection.clear}>Deseleziona</Button><Button size="sm" disabled={batchBusy||batchRows.length===0||batchRows.length>100} onClick={()=>{setBatchMessage("");setBatchOpen(true);}}>Invia selezionati ({batchRows.length})</Button><Button size="sm" disabled={batchBusy||!batchRows.length||batchRows.length>100} onClick={()=>addBasket(batchRows)}>Aggiungi al carrello</Button><PremiumTransferBasket/><span className="text-text-muted">Ctrl/Shift per selezione multipla · max 100</span>{batchMessage&&<span role="status">{batchMessage}</span>}</div>
+      <div className="flex flex-wrap items-center gap-2 px-3 py-1"><span>{selection.count} selezionati</span><Button size="sm" disabled={selection.count===0||batchBusy} onClick={selection.clear}>Deseleziona</Button><Button size="sm" disabled={batchBusy||batchRows.length===0||batchRows.length>100} onClick={()=>{setBatchMessage("");setBatchOpen(true);}}>Invia selezionati ({batchRows.length})</Button><Button size="sm" disabled={batchBusy||!batchRows.length||batchRows.length>100} onClick={()=>addBasket(batchRows,downloadCategory)}>Aggiungi al carrello</Button><PremiumTransferBasket/><span className="text-text-muted">Ctrl/Shift per selezione multipla · max 100</span>{batchMessage&&<span role="status">{batchMessage}</span>}</div>
       <Dialog open={batchOpen} onOpenChange={v=>{if(!batchBusy)setBatchOpen(v);}} title="Conferma invio multiplo" description="Controlla i contenuti e i diritti di distribuzione prima di inviarli al client." footer={<><Button disabled={batchBusy} onClick={()=>setBatchOpen(false)}>Annulla</Button><Button variant="primary" disabled={batchBusy||!batchRows.length||batchRows.length>100} onClick={()=>void sendBatch()}>{batchBusy?"Invio…":"Conferma "+batchRows.length+" elementi"}</Button></>}><div className="max-h-[45vh] overflow-auto">{batchRows.map(row=><p key={row.id} className="break-all">{row.name}</p>)}</div></Dialog>
       <Table
         aria-label={ariaLabel}

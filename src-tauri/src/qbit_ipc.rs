@@ -48,7 +48,7 @@ pub async fn qbit_snapshot(address:String)->Result<String,String>{
 }
 #[tauri::command]
 #[specta::specta]
-pub fn qbit_disconnect()->Result<(),String>{*SESSION.lock().map_err(|_|"Sessione non disponibile.")?=None;Ok(())}
+pub fn qbit_disconnect()->Result<(),String>{*SESSION.lock().map_err(|_|"Sessione non disponibile.")?=None;*ROUTES.lock().map_err(|_|"Regole non disponibili.")?=None;Ok(())}
 
 /// Pause or resume explicitly selected transfers, without deleting or moving files.
 #[tauri::command]
@@ -64,6 +64,58 @@ pub async fn qbit_control(address:String,hashes:Vec<String>,action:String)->Resu
  let mut res=post(endpoint).send().await.map_err(|_|"WebUI non raggiungibile.")?;
  if res.status().as_u16()==404{res=post(legacy).send().await.map_err(|_|"WebUI non raggiungibile.")?;}
  body(res).await?;Ok(())
+}
+
+const CATEGORIES:[(&str,&str);4]=[("Film","Film"),("Serie TV","Serie TV"),("Giochi","Giochi"),("Programmi","Programmi")];
+static ROUTES:Mutex<Option<(String,std::collections::BTreeMap<String,String>)>>=Mutex::new(None);
+fn session_cookie(base:&str)->Result<String,String>{
+ let g=SESSION.lock().map_err(|_|"Sessione non disponibile.")?;
+ g.as_ref().filter(|(b,_)|b==base).map(|(_,c)|c.clone()).ok_or_else(||"Accedi a qBittorrent.".to_owned())
+}
+async fn post_form(c:&Client,base:&str,cookie:&str,path:&str,pairs:&[(&str,&str)])->Result<Vec<u8>,String>{
+ let mut form=Url::parse("http://localhost/").map_err(|_|"Errore interno.")?;
+ {let mut q=form.query_pairs_mut();for (k,v) in pairs{q.append_pair(k,v);}}
+ body(c.post(format!("{base}{path}")).header("Cookie",cookie).header("Referer",base).header("Content-Type","application/x-www-form-urlencoded").body(form.query().unwrap_or_default().to_owned()).send().await.map_err(|_|"WebUI non raggiungibile.")?).await
+}
+/// Creates four dedicated folders and named qBittorrent categories. Existing categories are never edited.
+#[tauri::command]
+#[specta::specta]
+pub async fn qbit_configure_routes(address:String,root:String)->Result<String,String>{
+ let base=base(&address)?;let cookie=session_cookie(&base)?;let c=client()?;
+ let requested=std::path::Path::new(root.trim());
+ if !requested.is_absolute()||!requested.is_dir(){return Err("Scegli una cartella principale esistente.".into());}
+ let root=requested.canonicalize().map_err(|_|"Cartella non accessibile.")?;
+ if root.parent().is_none(){return Err("Scegli una sottocartella dedicata ai download, non la radice del disco.".into());}
+ let mut routes=std::collections::BTreeMap::new();
+ for (category,dir) in CATEGORIES{
+  let child=root.join(dir);
+  if child.exists()&&!child.is_dir(){return Err(format!("Destinazione {dir} non valida."));}
+  std::fs::create_dir_all(&child).map_err(|_|"Creazione cartella non riuscita.")?;
+  let actual=child.canonicalize().map_err(|_|"Destinazione non accessibile.")?;
+  if actual.parent()!=Some(root.as_path()){return Err("Le destinazioni devono essere cartelle separate sotto la radice scelta.".into());}
+  routes.insert(category.to_owned(),actual.to_string_lossy().into_owned());
+ }
+ let raw=read(&c,&base,&cookie,"/api/v2/torrents/categories").await?;
+ let existing:Value=serde_json::from_slice(&raw).map_err(|_|"Categorie qBittorrent non leggibili.")?;
+ let existing=existing.as_object().ok_or("Categorie non valide.")?;
+ // Validate all conflicts before modifying the client.
+ for (category,path) in &routes{if let Some(row)=existing.get(category){let configured=row["savePath"].as_str().ok_or("Percorso categoria non valido.")?;if std::path::Path::new(configured).canonicalize().ok()!=std::path::Path::new(path).canonicalize().ok(){return Err(format!("La categoria {category} esiste con un altro percorso. Non è stata modificata."));}}}
+ for (category,path) in &routes{if !existing.contains_key(category){post_form(&c,&base,&cookie,"/api/v2/torrents/createCategory",&[("category",category),("savePath",path)]).await?;}}
+ *ROUTES.lock().map_err(|_|"Regole non disponibili.")?=Some((base,routes.clone()));
+ Ok(serde_json::to_string(&routes).map_err(|_|"Regole non leggibili.")?)
+}
+/// Adds a user-selected, authorized magnet to a configured category. Never moves existing files.
+#[tauri::command]
+#[specta::specta]
+pub async fn qbit_add_routed(address:String,category:String,magnet:String)->Result<(),String>{
+ let base=base(&address)?;let cookie=session_cookie(&base)?;
+ if magnet.len()>16384||magnet.chars().any(char::is_control){return Err("Collegamento non valido.".into());}
+ let link=Url::parse(&magnet).map_err(|_|"Collegamento non valido.")?;
+ if link.scheme()!="magnet"||!link.query_pairs().any(|(k,v)|k=="xt"&&v.starts_with("urn:btih:")){return Err("Collegamento magnet BitTorrent non valido.".into());}
+ let path={let g=ROUTES.lock().map_err(|_|"Regole non disponibili.")?;g.as_ref().filter(|(b,_)|b==&base).and_then(|(_,m)|m.get(&category)).cloned().ok_or("Configura prima le quattro destinazioni.")?};
+ let c=client()?;
+ let raw=post_form(&c,&base,&cookie,"/api/v2/torrents/add",&[("urls",&magnet),("category",&category),("savepath",&path),("autoTMM","false")]).await?;
+ if String::from_utf8_lossy(&raw).trim()!="Ok."{return Err("Il client non ha accettato il trasferimento.".into());}Ok(())
 }
 #[cfg(test)]
 mod tests{use super::*;#[test]fn local_only(){assert_eq!(base("http://localhost:8080").unwrap(),"http://127.0.0.1:8080");assert!(base("http://example.org:8080").is_err());assert!(base("http://localhost:8080/foo").is_err());}#[test]fn cookies(){assert_eq!(cookie_pair("SID=abc123; HttpOnly").as_deref(),Some("SID=abc123"));assert_eq!(cookie_pair("QBT_SID_8080=xyz; Path=/").as_deref(),Some("QBT_SID_8080=xyz"));assert!(cookie_pair("bad=abc").is_none());}}

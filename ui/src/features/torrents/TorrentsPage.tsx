@@ -503,6 +503,7 @@ function TorrentsContent() {
   } else {
     body = (
       <ReleaseTable
+        downloadCategory={ref?.kind==="show"?"Serie TV":"Film"}
         releases={shown}
         sources={releases.sources}
         owned={owned}

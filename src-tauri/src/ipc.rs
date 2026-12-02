@@ -301,6 +301,8 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::qbit_ipc::qbit_login,
             crate::qbit_ipc::qbit_snapshot,
             crate::qbit_ipc::qbit_control,
+            crate::qbit_ipc::qbit_configure_routes,
+            crate::qbit_ipc::qbit_add_routed,
             crate::backup_manual_ipc::library_backup_now,
             crate::backup_manual_ipc::library_backup_list,
             crate::backup_manual_ipc::library_restore_stage,

@@ -26,7 +26,7 @@ export function GameTorrentSearch(){
   }catch{if(run===generation.current)setMessage("Ricerca PC non riuscita. Controlla configurazione e connessione.");}finally{active.current=false;if(run===generation.current)setBusy(false);}
  }
  useEffect(()=>{const q=route.q??"";setQuery(q);if(q.trim().length>=2)void search(q);},[route.q]);
- async function send(row:Result){if(!row.magnet||sending)return;setSending(true);try{const ok=await openRelease({name:row.name,magnet:row.magnet,torrentUrl:null});setMessage(ok?"Collegamento inviato al client torrent.":"Invio non riuscito: controlla il client torrent.");}catch{setMessage("Invio non riuscito: controlla il client torrent.");}finally{setSending(false);}}
+ async function send(row:Result){if(!row.magnet||sending)return;setSending(true);try{const ok=await openRelease({name:row.name,magnet:row.magnet,torrentUrl:null,category:software?"Programmi":"Giochi"});setMessage(ok?"Collegamento inviato al client torrent.":"Invio non riuscito: controlla il client torrent.");}catch{setMessage("Invio non riuscito: controlla il client torrent.");}finally{setSending(false);}}
  const sources=useMemo(()=>[...new Set(rows.flatMap(r=>r.sources))].sort(),[rows]);
  const shown=useMemo(()=>rows.filter(r=>(!sourceFilter||r.sources.includes(sourceFilter))&&filter.toLowerCase().trim().split(/\s+/).every(w=>r.name.toLowerCase().includes(w))).sort((a,b)=>sort==="az"?a.name.localeCompare(b.name,"it"):sort==="size"?(b.size??-1)-(a.size??-1):(b.seeders??-1)-(a.seeders??-1)),[rows,sourceFilter,filter,sort]);
  const official=!software&&submitted?findOfficialGames(submitted,"",""):[];
