@@ -33,3 +33,8 @@ export function mergeWatchlists(current:readonly WatchTitle[],incoming:readonly 
  if(map.size>5000)throw Error("Limite di 5.000 titoli: nessuna modifica eseguita.");
  return [...map.values()];
 }
+
+export function filterWatchTitles(rows:readonly WatchTitle[],query:string,kind:"all"|"movie"|"tv",year:string,sort:"added"|"title"|"year"){
+ const fold=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();const words=fold(query).split(/\s+/).filter(Boolean);
+ return rows.filter(p=>(kind==="all"||p.kind===kind)&&(!year||p.year===year)&&words.every(w=>fold(p.title+" "+p.originalTitle+" "+p.providers.join(" ")).includes(w))).sort((a,b)=>sort==="title"?a.title.localeCompare(b.title,"it"):sort==="year"?b.year.localeCompare(a.year)||a.title.localeCompare(b.title,"it"):b.addedAt.localeCompare(a.addedAt));
+}

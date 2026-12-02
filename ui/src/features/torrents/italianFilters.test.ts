@@ -28,3 +28,6 @@ describe("Premium portability",()=>{
  it("rejects oversized merged lists without truncating",()=>{const many=parseWatchlist(Array.from({length:5000},(_,i)=>({kind:"movie",id:i+1,title:"Film"})));expect(()=>mergeWatchlists(many,parseWatchlist([{kind:"tv",id:1,title:"Series"}]))).toThrow();});
  it("merges offers for duplicate results",()=>{const item={id:1,title:"A",year:"",overview:"",poster:"",genres:[],score:null,originalTitle:"A",originalLanguage:"it"};expect(mergePremium([{kind:"movie",item,providers:["Netflix"]}],[{kind:"movie",item,providers:["NOW","Netflix"]}])[0]?.providers).toEqual(["Netflix","NOW"]);});
 });
+
+import {filterWatchTitles} from "../premium/premiumWatchlist";
+it("filters Premium watchlist by type, year, platform and accent-insensitive title",()=>{const rows=parseWatchlist([{kind:"movie",id:1,title:"L'été",year:"2020",providers:["Netflix"]},{kind:"tv",id:1,title:"L'été",year:"2021"}]);expect(filterWatchTitles(rows,"ete netflix","movie","2020","title").map(p=>p.kind)).toEqual(["movie"]);expect(filterWatchTitles(rows,"ete","tv","2021","year").map(p=>p.kind)).toEqual(["tv"]);});

@@ -24,8 +24,28 @@ export function searchPrograms(query:string,category:string){return PROGRAMS.fil
 export function parseSavedPrograms(raw:unknown):SavedProgram[]{
  if(!Array.isArray(raw)||raw.length>10000)throw Error("Raccolta non valida.");
  const found=new Map<string,SavedProgram>();
- for(const v of raw){if(!v||typeof v!=="object")continue;const r=v as Record<string,unknown>,id=str(r.id,100),name=str(r.name);if(!id||!name)continue;const rating=typeof r.rating==="number"&&Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5?r.rating:null;found.set(id,{id,name,category:str(r.category,80)||"Altro",installedVersion:str(r.installedVersion,80),rating,notes:str(r.notes,2000)});}
+ for(const v of raw){if(!v||typeof v!=="object")continue;const r=v as Record<string,unknown>,id=str(r.id,200),name=str(r.name);if(!id||!name)continue;const rating=typeof r.rating==="number"&&Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5?r.rating:null;found.set(id,{id,name,category:str(r.category,80)||"Altro",installedVersion:str(r.installedVersion,80),rating,notes:str(r.notes,2000)});}
  return [...found.values()];
 }
 export function programBackup(rows:readonly SavedProgram[]):string{return JSON.stringify({schema:"cinevault-programs",version:1,items:rows},null,2);}
 export function readProgramBackup(raw:unknown):SavedProgram[]{if(!raw||typeof raw!=="object"||!("schema" in raw)||raw.schema!=="cinevault-programs"||!("version" in raw)||raw.version!==1||!("items" in raw))throw Error("Backup non compatibile.");return parseSavedPrograms(raw.items);}
+
+// Import an explicit user-created WinGet JSON export. Never execute commands or install packages.
+export function readWingetExport(raw:unknown):SavedProgram[]{
+ if(!raw||typeof raw!=="object")throw Error("Esportazione WinGet non valida.");
+ const sources=(raw as Record<string,unknown>).Sources;if(!Array.isArray(sources)||sources.length>100)throw Error("Formato WinGet non riconosciuto.");
+ const map=new Map<string,SavedProgram>();
+ for(const source of sources){if(!source||typeof source!=="object"||!Array.isArray(source.Packages))throw Error("Origine WinGet non valida.");
+ if(source.Packages.length>10000)throw Error("Esportazione WinGet troppo grande.");
+ for(const pkg of source.Packages){if(!pkg||typeof pkg!=="object")throw Error("Pacchetto WinGet non valido.");const id=str(pkg.PackageIdentifier,160);if(!/^[A-Za-z0-9][A-Za-z0-9._+-]{0,159}$/.test(id))throw Error("Identificativo pacchetto non valido.");
+ const key="winget:"+id.toLowerCase();const label=str(pkg.PackageName)||id;map.set(key,{id:key,name:label,category:"Altro",installedVersion:str(pkg.Version,80),rating:null,notes:"Importato da esportazione WinGet: "+id});if(map.size>10000)throw Error("Massimo 10.000 programmi.");}}
+ return [...map.values()];
+}
+export function mergeProgramRows(current:readonly SavedProgram[],incoming:readonly SavedProgram[]):SavedProgram[]{
+ const map=new Map(current.map(p=>[p.id,p]));for(const p of incoming)if(!map.has(p.id))map.set(p.id,p);
+ if(map.size>10000)throw Error("Massimo 10.000 programmi: raccolta invariata.");
+ return [...map.values()];
+}
+export function filterSavedPrograms(rows:readonly SavedProgram[],query:string,category:string,rating:string,sort:string){
+ return rows.filter(p=>(!category||p.category===category)&&matches(p.name+" "+p.notes+" "+p.installedVersion,query)&&(!rating||(rating==="none"?p.rating===null:String(p.rating)===rating))).sort((a,b)=>sort==="rating"?(b.rating??0)-(a.rating??0)||a.name.localeCompare(b.name,"it"):a.name.localeCompare(b.name,"it"));
+}

@@ -13,3 +13,11 @@ describe("Jellyfin connection",()=>{it("preserves reverse proxy base paths",()=>
 
 import {jellyfinHttpError} from "./jellyfinModel";
 describe("Jellyfin diagnostics",()=>{it("distinguishes access, path and server errors",()=>{expect(jellyfinHttpError(403)).toContain("Accesso negato");expect(jellyfinHttpError(404)).toContain("percorso base");expect(jellyfinHttpError(503)).toContain("503");});});
+
+import {readWingetExport,mergeProgramRows,filterSavedPrograms} from "./programsModel";
+describe("WinGet inventory import",()=>{
+ const sample={Sources:[{Packages:[{PackageIdentifier:"VideoLAN.VLC",Version:"3.0.21"},{PackageIdentifier:"videolan.vlc",Version:"3.0.21"}]}]};
+ it("deduplicates case-insensitive package IDs and preserves version",()=>{const rows=readWingetExport(sample);expect(rows).toHaveLength(1);expect(rows[0]).toMatchObject({id:"winget:videolan.vlc",installedVersion:"3.0.21"});});
+ it("rejects malformed or command-like identifiers",()=>{expect(()=>readWingetExport({Sources:[{Packages:[{PackageIdentifier:"a;cmd"}]}]})).toThrow();expect(()=>readWingetExport({})).toThrow();});
+ it("keeps personal ratings during import and filters them",()=>{const rows=readWingetExport(sample).map(p=>({...p,rating:5}));expect(mergeProgramRows(rows,readWingetExport(sample))).toEqual(rows);expect(filterSavedPrograms(rows,"vlc","","5","rating")).toEqual(rows);expect(filterSavedPrograms(rows,"","","none","az")).toEqual([]);});
+});

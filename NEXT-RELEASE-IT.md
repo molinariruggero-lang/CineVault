@@ -5,3 +5,7 @@ Verificare il collaudo della release consolidata e conservazione dati. Priorità
 ## 1.9.2
 
 Pacchetto incrementale: portabilità della lista Premium, paginazione e diagnostica Jellyfin. Non chiude il Masterplan 2.0; attendere verifica della pipeline e installazione reale prima di considerare i punti collaudati.
+
+## 1.9.3
+
+Filtri qualità video, importazione esplicita WinGet, raccolte Premium e software più scalabili. Non equivale al rilevamento automatico delle installazioni. Collaudo CI e Windows richiesti.
