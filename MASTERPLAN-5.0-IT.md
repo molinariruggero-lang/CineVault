@@ -22,3 +22,9 @@ Typecheck, test mirati, build UI e nativa Windows, installazione pulita, prova s
 ## Pacchetto 4 – Jellyfin
 - Aggiornamento periodico opzionale dello stato in pagina (30/60/120 s), non sovrapposto e sospeso su errore o finestra nascosta; mantiene l'ultima lettura, con timestamp e indicatore di dati precedenti.
 - Validazione e deduplicazione delle risposte native, conteggi librerie/titoli, filtro ripresa, barra percentuale validata, link al client ufficiale. Nessuna scansione automatica, nessuna sincronizzazione bidirezionale dei file o scrittura dello stato di visione. Test del modello e prova con server reale ancora necessaria.
+
+## Pacchetto 5 – cumulativo desktop
+- CI del pacchetto 4 superata (46980308480).
+- Download Center: raggruppamento stati, ordinamento, selezione e pausa/ripresa collettive esplicite fino a 100, pagine, aggiornamento regolabile, snapshot precedente su errore e blocco dei comandi obsoleti. Nessuna cancellazione automatica; cap nativo 2000 titoli dichiarato.
+- Home: navigazione orizzontale delle locandine, indicazione HDR e versione dinamica; indicatore avanzamento update e suite esistente aggiunta alla CI; import programmi non lascia una conferma precedente dopo errore, filtri coerenti.
+- Restano aperti APK Android, codec nativi e tracce avanzate, sincronizzazione Jellyfin bidirezionale, automazione backup/rollback, restyling completo e collaudo installazione/migrazione reale. Nessuna release stabile automatica.

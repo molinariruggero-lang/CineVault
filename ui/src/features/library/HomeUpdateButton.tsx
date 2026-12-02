@@ -13,8 +13,8 @@ export function HomeUpdateButton() {
   if (!currentUpdatesBackend().available) return null;
   const available = offer !== null && (phase === "available" || phase === "reviewing");
   const offeredVersion = offer?.version ?? "";
-  const percent = progress && progress.total > 0
-    ? Math.min(100, Math.floor((progress.downloaded / progress.total) * 100))
+  const percent = progress && Number.isFinite(progress.total) && Number.isFinite(progress.downloaded) && progress.total > 0
+    ? Math.max(0, Math.min(100, Math.floor((progress.downloaded / progress.total) * 100)))
     : 0;
   let status = error ?? checkResult?.message ?? "";
   if (phase === "downloading") status = t("settingsPage.updates.downloading", { version: offeredVersion, percent });
@@ -31,6 +31,7 @@ export function HomeUpdateButton() {
       {available && <Button size="sm" variant="primary" icon={Download} disabled={checking} onClick={() => void useUpdateStore.getState().install()}>
         {t("library.home.reviewUpdate", { version: offer.version })}
       </Button>}
+      {phase === "downloading" && progress && <progress aria-label="Avanzamento aggiornamento" max={100} value={percent} />}
       {phase === "downloading" && <Button size="sm" onClick={() => void useUpdateStore.getState().cancelDownload()}>{t("updates.cancel")}</Button>}
       {phase === "jobs" && <>
         <Button size="sm" variant="primary" onClick={() => useUpdateStore.getState().waitForJobs()}>{t("updates.jobs.wait")}</Button>
