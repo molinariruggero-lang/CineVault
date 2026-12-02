@@ -9,7 +9,7 @@ export function PremiumTorrentChooser({item}:{item:{title:string;originalTitle:s
  const [open,setOpen]=useState(false);
  const search=publicFilmSearch(item);
  return <Dialog open={open} onOpenChange={setOpen}
-  trigger={<Button size="sm">Motori torrent</Button>}
+  trigger={<Button size="sm">Cerca torrent</Button>}
   title="Motori torrent" description={item.title+(item.year?" ("+item.year+")":"")}
   footer={<Button onClick={()=>setOpen(false)}>Chiudi</Button>}>
   <p className="text-text-muted">Scegli dove andare. Nessun download viene avviato automaticamente.</p>
