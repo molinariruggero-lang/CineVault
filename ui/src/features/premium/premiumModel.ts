@@ -62,3 +62,10 @@ export function premiumBatchEnd(start:number,size:number,searching:boolean):numb
  const count=Math.max(1,Math.min(searching?1:10,Math.trunc(size)||1));
  return Math.min(500,first+count-1);
 }
+
+/** Filter only already fetched metadata, not the entire streaming provider catalogue. */
+export function filterPremiumCards(items:readonly PremiumItem[],query:string,posterOnly:boolean):PremiumItem[]{
+ const fold=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();
+ const words=fold(query).split(/\s+/).filter(Boolean);
+ return items.filter(p=>(!posterOnly||!!p.item.poster)&&words.every(w=>fold([p.item.title,p.item.originalTitle,p.item.year,...(p.providers??[])].join(" ")).includes(w)));
+}

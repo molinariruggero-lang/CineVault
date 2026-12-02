@@ -14,3 +14,21 @@ export function jellyfinHttpError(status:number):string {
  if(status>=500)return "Errore del server Jellyfin (HTTP "+status+").";
  return "Risposta HTTP "+status+".";
 }
+
+export interface JellyfinLibrary {id:string;name:string;type:string;}
+export function jellyfinAuth(raw:string,token:string){
+ const base=jellyfinAddress(raw);const url=new URL(base);
+ if(url.protocol!=="https:"&&!["localhost","127.0.0.1","[::1]"].includes(url.hostname))throw Error("Per inviare credenziali usa HTTPS o un server sullo stesso PC.");
+ const key=token.trim();if(!/^[A-Za-z0-9._~-]{8,512}$/.test(key))throw Error("Token non valido.");
+ return {base,headers:{Authorization:'MediaBrowser Token="'+key+'"',Accept:"application/json"}};
+}
+export function readJellyfinUser(raw:unknown):string{
+ if(!raw||typeof raw!=="object"||!("Id" in raw)||typeof raw.Id!=="string"||!/^[a-f0-9-]{32,36}$/i.test(raw.Id))throw Error("Token utente non valido o utente non identificato.");
+ return raw.Id;
+}
+export function readJellyfinLibraries(raw:unknown):JellyfinLibrary[]{
+ if(!raw||typeof raw!=="object"||!("Items" in raw)||!Array.isArray(raw.Items)||raw.Items.length>2000)throw Error("Elenco librerie Jellyfin non valido.");
+ const map=new Map<string,JellyfinLibrary>();
+ for(const v of raw.Items){if(!v||typeof v!=="object"||typeof v.Id!=="string"||!/^[a-f0-9-]{32,36}$/i.test(v.Id)||typeof v.Name!=="string"||!v.Name.trim())continue;map.set(v.Id,{id:v.Id,name:v.Name.trim().slice(0,200),type:typeof v.CollectionType==="string"?v.CollectionType.slice(0,80):""});}
+ return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"it"));
+}
