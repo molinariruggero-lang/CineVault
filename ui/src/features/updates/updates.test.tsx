@@ -134,7 +134,7 @@ describe("background update check", () => {
     expect(state.offer?.version).toBe("1.2.0");
     expect(state.lastCheckedAt).not.toBeNull();
     expect(useToastStore.getState().toasts.map((toast) => toast.message)).toEqual([
-      "CineVault 1.2.0 is available",
+      t("updates.title", { version: OFFER.version }),
     ]);
     expect(backend.installs).toEqual([]);
   });
@@ -279,7 +279,7 @@ describe("check now", () => {
     );
     await useUpdateStore.getState().checkNow();
     const state = useUpdateStore.getState();
-    expect(state.checkResult).toEqual({ tone: "success", message: "CineVault is up to date" });
+    expect(state.checkResult).toEqual({ tone: "success", message: t("updates.upToDate") });
     expect(state.lastCheckedAt).not.toBeNull();
     expect(state.phase).toBe("idle");
   });
@@ -291,7 +291,7 @@ describe("check now", () => {
     await useUpdateStore.getState().checkNow();
     expect(useUpdateStore.getState().checkResult).toEqual({
       tone: "danger",
-      message: "Could not check for updates. No update channel is set for this build.",
+      message: t("updates.checkFailedWith", { reason: t("updates.check.noChannelHere") }),
     });
     expect(useNotificationStore.getState().items).toHaveLength(1);
   });

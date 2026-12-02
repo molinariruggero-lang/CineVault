@@ -56,7 +56,7 @@ jobs:
         working-directory: ui
         run: |
           bun run typecheck
-          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts src/features/library/libraryOverview.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts
+          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts src/features/library/libraryOverview.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts src/features/updates/updates.test.tsx src/features/torrents/publicTorrentSources.test.ts src/features/torrents/gameSourceBookmarks.test.ts src/features/premium/premiumPagination.test.ts src/features/premium/premiumSynopsis.test.ts
       - name: Native catalogue tests
         run: cargo test -p cv-providers catalogue_browse::tests
       - name: Native desktop access tests
