@@ -16,3 +16,20 @@ export function addWatchTitle(rows:readonly WatchTitle[],item:PremiumItem,now=ne
  return parseWatchlist([...rows,{kind:item.kind,id:item.item.id,title:item.item.title,originalTitle:item.item.originalTitle,year:item.item.year,poster:item.item.poster,addedAt:now,providers:item.providers??[]}]);
 }
 export function readWatchlist():{rows:WatchTitle[];error:string}{try{return {rows:parseWatchlist(JSON.parse(localStorage.getItem(WATCHLIST_STORE)??"[]")),error:""};}catch{return {rows:[],error:"Lista Premium non leggibile. Nessuna sovrascrittura eseguita."};}}
+
+export function watchlistBackup(rows:readonly WatchTitle[]):string {
+ return JSON.stringify({schema:"cinevault-premium-watchlist",version:1,items:parseWatchlist(rows)},null,2);
+}
+export function readWatchlistBackup(raw:unknown):WatchTitle[]{
+ if(!raw||typeof raw!=="object")throw Error("Backup Premium non valido.");
+ const r=raw as Record<string,unknown>;
+ if(r.schema!=="cinevault-premium-watchlist"||r.version!==1||!Array.isArray(r.items)||r.items.length>5000)throw Error("Formato backup Premium non supportato.");
+ if(r.items.some(v=>parseWatchlist([v]).length!==1))throw Error("Backup contenente titoli non validi.");
+ return parseWatchlist(r.items);
+}
+export function mergeWatchlists(current:readonly WatchTitle[],incoming:readonly WatchTitle[]):WatchTitle[]{
+ const map=new Map(current.map(p=>[watchKey(p),p]));
+ for(const p of incoming)if(!map.has(watchKey(p)))map.set(watchKey(p),p);
+ if(map.size>5000)throw Error("Limite di 5.000 titoli: nessuna modifica eseguita.");
+ return [...map.values()];
+}

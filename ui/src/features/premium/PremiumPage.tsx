@@ -6,7 +6,7 @@ import {CataloguePoster} from "../torrents/CataloguePoster";
 import {CatalogueTitleDetail} from "../torrents/CatalogueTitleDetail";
 import {GenreBadges} from "../library/GenreBadges";
 import {PremiumLocalMatch} from "./PremiumLocalMatch";
-import {addWatchTitle,readWatchlist,watchKey,WATCHLIST_STORE} from "./premiumWatchlist";
+import {addWatchTitle,readWatchlist,watchKey,WATCHLIST_STORE,watchlistBackup,readWatchlistBackup,mergeWatchlists} from "./premiumWatchlist";
 import type {WatchTitle} from "./premiumWatchlist";
 import {defaultGenres,discoveryUrl,fetchMetadata} from "../torrents/tmdbCatalogueModel";
 import type {MediaType,BrowseSort,ReleaseWindow,BrowseFilters} from "../torrents/tmdbCatalogueModel";
@@ -18,9 +18,12 @@ const types:readonly MediaType[]=["movie","tv"];
 function readSaved(){try{return readSubscriptions(JSON.parse(localStorage.getItem(SUBSCRIPTIONS)??"[]"));}catch{return [];}}
 export function PremiumPage(){
  const native=isTauri(),navigate=useNavigate();
- const [watchInitial]=useState(readWatchlist);const [watch,setWatch]=useState(watchInitial.rows);const [watchMode,setWatchMode]=useState(false);const [watchMessage,setWatchMessage]=useState(watchInitial.error);const [watchQuery,setWatchQuery]=useState("");
+ const [watchInitial]=useState(readWatchlist);const [watch,setWatch]=useState(watchInitial.rows);const [watchMode,setWatchMode]=useState(false);const [watchMessage,setWatchMessage]=useState(watchInitial.error);const [watchQuery,setWatchQuery]=useState("");const [watchSort,setWatchSort]=useState<"added"|"title"|"year">("added");
  function persistWatch(next:WatchTitle[]){if(watchInitial.error){setWatchMessage(watchInitial.error);return;}try{localStorage.setItem(WATCHLIST_STORE,JSON.stringify(next));setWatch(next);setWatchMessage("Lista personale salvata.");}catch{setWatchMessage("Salvataggio non riuscito; lista precedente conservata.");}}
  function addWatch(p:PremiumItem){try{persistWatch(addWatchTitle(watch,p));}catch(e){setWatchMessage(String(e));}}
+ function exportWatch(){if(watchInitial.error)return;const url=URL.createObjectURL(new Blob([watchlistBackup(watch)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="cinevault-premium.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ async function importWatch(file:File){try{if(watchInitial.error)throw Error(watchInitial.error);if(file.size>5*1024*1024)throw Error("Backup troppo grande (massimo 5 MB).");const incoming=readWatchlistBackup(JSON.parse(await file.text()));const current=readWatchlist();if(current.error)throw Error(current.error);const next=mergeWatchlists(current.rows,incoming);localStorage.setItem(WATCHLIST_STORE,JSON.stringify(next));setWatch(next);setWatchMessage((next.length-current.rows.length)+" nuovi titoli importati. Nessun titolo precedente rimosso.");}catch(e){setWatchMessage(e instanceof Error?e.message:"Importazione non riuscita.");}}
+ const visibleWatch=watch.filter(p=>(p.title+" "+p.originalTitle).toLocaleLowerCase("it").includes(watchQuery.trim().toLocaleLowerCase("it"))).sort((a,b)=>watchSort==="title"?a.title.localeCompare(b.title,"it"):watchSort==="year"?b.year.localeCompare(a.year)||a.title.localeCompare(b.title,"it"):b.addedAt.localeCompare(a.addedAt));
  const [token,setToken]=useState("");const [subscriptions,setSubscriptions]=useState(readSaved);
  const [onlyMine,setOnlyMine]=useState(false);const [selected,setSelected]=useState<ServiceKey|null>(null);
  const [kind,setKind]=useState<"movie"|"tv"|"all">("movie");
@@ -31,12 +34,12 @@ export function PremiumPage(){
  const [items,setItems]=useState<PremiumItem[]>([]);const [detail,setDetail]=useState<string|null>(null);
  const [pages,setPages]=useState(1);const [page,setPage]=useState(0);const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");const [status,setStatus]=useState("");const [checked,setChecked]=useState<number|null>(null);
- const active=useRef<AbortController|null>(null);
+ const active=useRef<AbortController|null>(null);const limits=useRef<Partial<Record<MediaType,number>>>({});
  useEffect(()=>()=>{active.current?.abort();active.current=null;},[]);
  const keys=useMemo(()=>SERVICES.filter(s=>(!selected||s.key===selected)&&(!onlyMine||subscriptions.includes(s.key))).map(s=>s.key),[selected,onlyMine,subscriptions]);
  const kinds:readonly MediaType[]=kind==="all"?types:[kind];
  const genres=kind==="all"?defaultGenres("movie").filter(g=>defaultGenres("tv").some(t=>t.id===g.id)):defaultGenres(kind);
- function reset(){active.current?.abort();active.current=null;setBusy(false);setItems([]);setPage(0);setPages(1);setDetail(null);setError("");setStatus("");setChecked(null);setProviders({});}
+ function reset(){limits.current={};active.current?.abort();active.current=null;setBusy(false);setItems([]);setPage(0);setPages(1);setDetail(null);setError("");setStatus("");setChecked(null);setProviders({});}
  function changeSubscriptions(key:ServiceKey){const next=subscriptions.includes(key)?subscriptions.filter(x=>x!==key):[...subscriptions,key];try{localStorage.setItem(SUBSCRIPTIONS,JSON.stringify(next));setSubscriptions(next);if(onlyMine)reset();}catch{setError("Impossibile salvare gli abbonamenti.");}}
  async function request(url:URL,signal:AbortSignal):Promise<unknown>{
   if(url.origin!=="https://api.themoviedb.org"||signal.aborted)throw Error("Richiesta non consentita o annullata.");
@@ -54,14 +57,14 @@ export function PremiumPage(){
    const lists=await Promise.all(kinds.map(async k=>[k,decodeProviders(await request(providerListUrl(k),controller.signal))] as const));
    if(active.current!==controller||controller.signal.aborted)return;
    setProviders(old=>({...old,...Object.fromEntries(lists)}));
-   const out:PremiumItem[]=[];let totalPages=1,errors=0,scanned=0;const covered:string[]=[];
+   const out:PremiumItem[]=[];const nextLimits=append?{...limits.current}:{} as Partial<Record<MediaType,number>>;let totalPages=1,errors=0,scanned=0;const covered:string[]=[];
    for(const [k,list] of lists){
     const picked=serviceProviders(list,keys),ids=picked.map(p=>p.id);if(!ids.length)continue;
-    covered.push(k==="movie"?"film":"serie");
+    covered.push(k==="movie"?"film":"serie");const previousLimit=nextLimits[k];if(append&&previousLimit!==undefined&&target>previousLimit){totalPages=Math.max(totalPages,previousLimit);continue;}
     const f:BrowseFilters={kind:k,page:target,year:windowFilter&&!query.trim()?"":year,genre:anime?"16":genre,sort,minScore:score,releaseWindow:windowFilter,...(anime?{originalLanguage:"ja"}:{})};
     const url=query.trim()?discoveryUrl({...f,query}):premiumDiscover(f,ids,monetization);
     const decoded=decodePremiumPage(await request(url,controller.signal),k);
-    totalPages=Math.max(totalPages,decoded.pages);scanned+=decoded.items.length;
+    nextLimits[k]=decoded.pages;totalPages=Math.max(totalPages,decoded.pages);scanned+=decoded.items.length;
     if(!query.trim()){out.push(...decoded.items);continue;}
     const candidates=decoded.items.filter(p=>(!genre||p.item.genres.includes(Number(genre)))&&(!anime||(p.item.genres.includes(16)&&p.item.originalLanguage==="ja"))&&(!score||(p.item.score??0)>=score)&&(!year||p.item.year===year));
     for(let i=0;i<candidates.length;i+=4){
@@ -71,7 +74,7 @@ export function PremiumPage(){
     }
    }
    if(active.current!==controller||controller.signal.aborted)return;
-   setItems(old=>append?mergePremium(old,out):mergePremium([],out));setPage(target);setPages(totalPages);setChecked(Date.now());
+   limits.current=nextLimits;setItems(old=>append?mergePremium(old,out):mergePremium([],out));setPage(target);setPages(totalPages);setChecked(Date.now());
    setStatus(covered.length?("Copertura: "+covered.join(", ")+". Pagina "+target+" di "+totalPages+". "+(query.trim()?scanned+" candidati esaminati. ":"")+(errors?errors+" verifiche non riuscite: risultati parziali.":"")):"Nessuna delle piattaforme selezionate risulta nell'elenco della fonte per questo tipo.");
   }catch(e){if(active.current===controller)setError(controller.signal.aborted?"Tempo di attesa esaurito.":typeof e==="string"?e:e instanceof Error?e.message:"Errore TMDB.");}
   finally{window.clearTimeout(timeout);if(active.current===controller){if(controller.signal.aborted)setError("Tempo di attesa esaurito.");setBusy(false);active.current=null;}}
@@ -81,7 +84,7 @@ export function PremiumPage(){
  return <section className="flex h-full min-h-0 flex-col gap-3 p-4" aria-label="On Demand Premium">
   <h1 className="text-[22px] font-semibold">On Demand Premium · Italia</h1>
   <div className="flex gap-2"><Button size="sm" variant={!watchMode?"primary":"default"} onClick={()=>setWatchMode(false)}>Cataloghi streaming</Button><Button size="sm" variant={watchMode?"primary":"default"} onClick={()=>setWatchMode(true)}>Lista personale ({watch.length})</Button></div>{watchMessage&&<p role="status">{watchMessage}</p>}
-  {watchMode?<div className="min-h-0 flex-1 overflow-auto"><p className="text-text-muted">Titoli salvati per una futura visione. La piattaforma salvata non conferma disponibilità attuale.</p><label>Cerca nella lista <input className={field} value={watchQuery} onChange={e=>setWatchQuery(e.target.value)}/></label><div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">{watch.filter(p=>(p.title+" "+p.originalTitle).toLocaleLowerCase("it").includes(watchQuery.trim().toLocaleLowerCase("it"))).map(p=><article key={watchKey(p)} className="rounded-lg border border-line-section p-2 flex flex-col gap-2"><CataloguePoster url={p.poster} title={p.title}/><strong>{p.title}</strong><span>{p.year} · {p.kind==="movie"?"Film":"Serie TV"}</span><a className="underline" href={"https://www.themoviedb.org/"+p.kind+"/"+p.id+"?language=it-IT"} target="_blank" rel="noopener noreferrer">Scheda TMDB</a><PremiumLocalMatch item={p}/><Button size="sm" onClick={()=>persistWatch(watch.filter(x=>watchKey(x)!==watchKey(p)))}>Rimuovi dalla lista</Button></article>)}</div>{!watch.length&&<p>Nessun titolo salvato.</p>}</div>:<>
+  {watchMode?<div className="min-h-0 flex-1 overflow-auto"><p className="text-text-muted">Titoli salvati per una futura visione. La piattaforma salvata non conferma disponibilità attuale.</p><label>Cerca nella lista <input className={field} value={watchQuery} onChange={e=>setWatchQuery(e.target.value)}/></label><div className="flex flex-wrap gap-2 my-2"><label>Ordina <select className={field} value={watchSort} onChange={e=>setWatchSort(e.target.value as typeof watchSort)}><option value="added">Ultimi aggiunti</option><option value="title">Titolo A–Z</option><option value="year">Anno decrescente</option></select></label><Button size="sm" disabled={!!watchInitial.error} onClick={exportWatch}>Esporta lista JSON</Button><label>Importa e unisci <input type="file" accept=".json,application/json" disabled={!!watchInitial.error} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";if(f)void importWatch(f);}}/></label><span>{visibleWatch.length} / {watch.length} titoli</span></div><div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">{visibleWatch.map(p=><article key={watchKey(p)} className="rounded-lg border border-line-section p-2 flex flex-col gap-2"><CataloguePoster url={p.poster} title={p.title}/><strong>{p.title}</strong><span>{p.year} · {p.kind==="movie"?"Film":"Serie TV"}</span><a className="underline" href={"https://www.themoviedb.org/"+p.kind+"/"+p.id+"?language=it-IT"} target="_blank" rel="noopener noreferrer">Scheda TMDB</a><PremiumLocalMatch item={p}/><Button size="sm" onClick={()=>persistWatch(watch.filter(x=>watchKey(x)!==watchKey(p)))}>Rimuovi dalla lista</Button></article>)}</div>{!watch.length&&<p>Nessun titolo salvato.</p>}</div>:<>
   <div className="shrink-0 flex flex-col gap-2 max-h-[58%] overflow-y-auto"><p className="text-text-muted">Cataloghi indicizzati da TMDB / JustWatch. Le classifiche mostrano popolarità TMDB, non visualizzazioni ufficiali. Le novità indicano date di uscita, non ingresso sulla piattaforma.</p>
   {!native&&<label>Chiave TMDB <input type="password" autoComplete="off" className={field} value={token} onChange={e=>{reset();setToken(e.target.value);}}/></label>}
   {native&&<div><Button size="sm" onClick={()=>void navigate({to:"/settings",search:{section:"providers"}})}>Impostazioni TMDB</Button></div>}

@@ -44,7 +44,7 @@ export function premiumDiscover(f:BrowseFilters,ids:readonly number[],monetizati
 export function providerListUrl(kind:MediaType){return new URL("https://api.themoviedb.org/3/watch/providers/"+kind+"?language=it-IT&watch_region=IT");}
 export interface PremiumItem {kind:MediaType;item:BrowseItem;providers?:string[];}
 export function premiumKey(p:PremiumItem){return p.kind+"|"+p.item.id;}
-export function mergePremium(previous:readonly PremiumItem[],next:readonly PremiumItem[]){return [...new Map([...previous,...next].map(p=>[premiumKey(p),p])).values()];}
+export function mergePremium(previous:readonly PremiumItem[],next:readonly PremiumItem[]){const map=new Map(previous.map(p=>[premiumKey(p),p]));for(const p of next){const key=premiumKey(p),old=map.get(key);map.set(key,{...p,...(old?.providers||p.providers?{providers:[...new Set([...(old?.providers??[]),...(p.providers??[])])]}:{})});}return [...map.values()];}
 export function decodePremiumPage(raw:unknown,kind:MediaType){const d=decodePage(raw,kind);return {...d,items:d.items.map(item=>({kind,item}))};}
 export function matchingOffers(raw:unknown,ids:readonly number[],mode:Monetization,expectedId:number):string[]{
  if(!raw||typeof raw!=="object")throw Error("Risposta disponibilità non valida.");
