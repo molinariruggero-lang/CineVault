@@ -42,7 +42,7 @@ export function premiumDiscover(f:BrowseFilters,ids:readonly number[],monetizati
  return u;
 }
 export function providerListUrl(kind:MediaType){return new URL("https://api.themoviedb.org/3/watch/providers/"+kind+"?language=it-IT&watch_region=IT");}
-export interface PremiumItem {kind:MediaType;item:BrowseItem;providers?:string[];verifiedOffers?:VerifiedOffer[];}
+export interface PremiumItem {kind:MediaType;item:BrowseItem;providers?:string[];verifiedOffers?:VerifiedOffer[];allVerifiedOffers?:VerifiedOffer[];}
 export function premiumKey(p:PremiumItem){return p.kind+"|"+p.item.id;}
 export function mergePremium(previous:readonly PremiumItem[],next:readonly PremiumItem[]){const map=new Map(previous.map(p=>[premiumKey(p),p]));for(const p of next){const key=premiumKey(p),old=map.get(key);map.set(key,{...p,...(old?.providers||p.providers?{providers:[...new Set([...(old?.providers??[]),...(p.providers??[])])]}:{})});}return [...map.values()];}
 export function decodePremiumPage(raw:unknown,kind:MediaType){const d=decodePage(raw,kind);return {...d,items:d.items.map(item=>({kind,item}))};}
@@ -84,4 +84,22 @@ export function verifyPremiumItem(p:PremiumItem,raw:unknown,ids:readonly number[
 export function confirmedCatalogue(items:readonly PremiumItem[],providers:Partial<Record<MediaType,Provider[]>>,keys:readonly ServiceKey[],mode:Monetization):PremiumItem[]{
  const movie=new Set(serviceProviders(providers.movie??[],keys).map(p=>p.id)),tv=new Set(serviceProviders(providers.tv??[],keys).map(p=>p.id));
  return items.flatMap(p=>{const ids=p.kind==="movie"?movie:tv;const offers=(p.verifiedOffers??[]).filter(o=>ids.has(o.id)&&(!mode||o.type===mode));return offers.length?[{...p,verifiedOffers:offers,providers:[...new Set(offers.map(o=>o.name))]}]:[];});
+}
+
+/** Verify both provider ID and exact service identity. Keep full Italian offer evidence for overlap diagnostics. */
+export function verifyCatalogueService(p:PremiumItem,raw:unknown,providers:readonly Provider[],keys:readonly ServiceKey[],mode:Monetization):PremiumItem|null{
+ const recognized=serviceProviders(providers,SERVICES.map(s=>s.key));
+ const names=new Map(recognized.map(r=>[r.id,norm(r.name)]));
+ const all=verifiedOffers(raw,recognized.map(r=>r.id),"",p.item.id).filter(o=>names.get(o.id)===norm(o.name));
+ const selected=new Set(serviceProviders(recognized,keys).map(r=>r.id));
+ const offers=all.filter(o=>selected.has(o.id)&&(!mode||o.type===mode));
+ return offers.length?{...p,verifiedOffers:offers,allVerifiedOffers:all,providers:[...new Set(offers.map(o=>o.name))]}:null;
+}
+export function otherCatalogueServices(p:PremiumItem,providers:readonly Provider[],selected:ServiceKey,mode:Monetization):ServiceKey[]{
+ const all=p.allVerifiedOffers??[];
+ return SERVICES.filter(s=>s.key!==selected&&serviceProviders(providers,[s.key]).some(r=>all.some(o=>o.id===r.id&&norm(o.name)===norm(r.name)&&(!mode||o.type===mode)))).map(s=>s.key);
+}
+export function catalogueOverlap(items:readonly PremiumItem[],providers:Partial<Record<MediaType,Provider[]>>,selected:ServiceKey|null,mode:Monetization,exclusive:boolean){
+ if(!selected)return items.slice();
+ return items.filter(p=>!exclusive||(p.allVerifiedOffers!==undefined&&otherCatalogueServices(p,providers[p.kind]??[],selected,mode).length===0));
 }

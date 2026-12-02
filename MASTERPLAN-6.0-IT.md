@@ -29,3 +29,6 @@ Budget indicativo: 180 interventi da dettagliare in issue/criteri verificabili, 
 - Nessuna pubblicazione automatica della 6.0 prima dei gate e approvazione esplicita del proprietario. Non ruotare chiavi o inserire segreti.
 - Non dichiarare test su PC/TV/telefono reali se non eseguiti. Android resta separato finché non esiste APK verificato.
 - Stato iniziale: roadmap aperta, 5.0.0 pubblicata; problemi residui documentati nelle release notes 5.0.
+
+## P0 urgente – segnalazione utente Netflix/Prime e grafica
+- Primo intervento: verifica ID e nome servizio, evidenza di offerte italiane condivise, filtro solo titoli non rilevati altrove, test di regressione; nuova testata Premium con colori piattaforma e contatori. Non costituisce prova del bug sul PC reale né esclusività commerciale. CI da verificare. Restyling dell'intera app e funzionalità avanzate rimangono prioritari.
