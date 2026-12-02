@@ -32,3 +32,11 @@ Budget indicativo: 180 interventi da dettagliare in issue/criteri verificabili, 
 
 ## P0 urgente – segnalazione utente Netflix/Prime e grafica
 - Primo intervento: verifica ID e nome servizio, evidenza di offerte italiane condivise, filtro solo titoli non rilevati altrove, test di regressione; nuova testata Premium con colori piattaforma e contatori. Non costituisce prova del bug sul PC reale né esclusività commerciale. CI da verificare. Restyling dell'intera app e funzionalità avanzate rimangono prioritari.
+
+## P0 – Download rapido dal catalogo Premium
+Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un servizio e avviare i trasferimenti con un unico pulsante, senza aprire manualmente ogni ricerca.
+- Sviluppare pulsante per scheda e selezione multipla "Scarica contenuti autorizzati", limitato a sorgenti e file torrent/magnet con diritto di distribuzione verificabile; la presenza in un abbonamento streaming non conferisce diritto al download via torrent.
+- Collegare titoli tramite identità e anno a risorse autorizzate, separare film e serie, mostrare anteprima delle corrispondenze e consentire una singola conferma per l'intero lotto. Modalità un file per titolo predefinita e tutte le risorse autorizzate uniche opzionale; evitare copie duplicate per infohash, riconoscere file già presenti.
+- Inviare in sequenza controllata al qBittorrent locale autenticato, categorie e cartelle configurate Film/Serie TV, limiti coda, annullamento, errori per titolo e riepilogo degli invii; nessuna eliminazione/spostamento automatico e nessun fallback silenzioso. Se non esistono risorse autorizzate, mostrare indisponibilità e link ufficiale alla visione.
+- Test: titoli omonimi, serie, duplicati, mancata autorizzazione, client offline, errori parziali, annullamento, destinazioni e stato reale. Nessun download effettivo durante i test.
+- Stato: requisito inserito, implementazione ancora aperta. Questa priorità rientra nei 15 interventi download/PC e non modifica il canale stabile.
