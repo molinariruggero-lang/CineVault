@@ -10,3 +10,7 @@ Base stabile: it-v4.0.0, commit 617b9bd9ddd15f3a460cfff78b7551fb70cbf4de. Branch
 - Test del modello e pipeline UI separata per il ramo 5.0.
 ## Gate per il rilascio
 Typecheck, test mirati, build UI e nativa Windows, installazione pulita, prova su videoteca reale/Jellyfin/qBittorrent, verifica migrazione e manifest firmato con chiave stabile. Android richiede build e collaudo separati. Restanti obiettivi aperti.
+
+## Pacchetto 2 – player e correzione CI
+- Corretto errore TypeScript TS2345 nei test audit (accesso indicizzato). Nuova validazione necessaria.
+- Player HTML5: volume/mute/velocità persistenti, ripresa dell'ultima parte, comandi ±10 secondi, ricomincia, fullscreen e tastiera; protezione dei salvataggi a fine riproduzione. Test puri per preferenze e ripresa. Codec e tracce avanzati restano da sviluppare; prova reale non effettuata.
