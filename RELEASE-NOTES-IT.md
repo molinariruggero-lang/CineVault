@@ -1,12 +1,5 @@
-# Dr.Lode Videoteca 4.0.0 IT
+# Dr.Lode Videoteca 5.0.0 IT – cumulativo Windows
 
-Candidata cumulativa Windows: interfaccia cinema rinnovata con palette scura rosso corallo, scaffali orizzontali, navigazione più spaziosa e dashboard aggiornata. Rimane il tema chiaro.
+Include la 4.0 e tutti i pacchetti 5.0 implementati: audit audio italiano, 4K/HDR, copie riconosciute, ricerca e paginazione; player HTML5 con preferenze, ripresa multipart, scorciatoie e sottotitoli SRT/WebVTT; cataloghi Premium e filtri; stato periodico e ripresa Jellyfin; Download Center con filtri e pausa/ripresa collettive; scaffali navigabili, avanzamento update, import programmi e ripristino non distruttivo raccolte.
 
-- Cataloghi Premium: verifica della disponibilità italiana per piattaforma e tipo di offerta; non sono copie complete dei cataloghi proprietari.
-- Jellyfin locale: connessione, librerie, ripresa e scansione esplicita; sincronizzazione bidirezionale completa non inclusa.
-- Videoteca: audit delle tracce audio italiane (presente, assente, ignota); il risultato dipende dai metadati dei file.
-- Player HTML5 integrato con fallback esterno; compatibilità codec dipendente da WebView2.
-- qBittorrent locale: monitoraggio, pausa/ripresa, instradamento configurabile dei nuovi download; nessuno spostamento dei file esistenti.
-- Backup e ripristino SQLite verificato al riavvio; conservare comunque una copia indipendente prima dell'aggiornamento.
-
-Il collaudo con il server Jellyfin e la videoteca reali dell'utente non è eseguito dalla CI. Il candidato non sostituisce il canale stabile senza approvazione dopo il collaudo pratico. L'installer mantiene l'identità dell'app e la firma del manifest di aggiornamento esistente.
+Limiti: APK Android non incluso, sincronizzazione bidirezionale Jellyfin, codec e tracce avanzati, rollback binario e restyling completo ancora aperti. Cataloghi dipendono da TMDB/JustWatch. I test automatici non equivalgono a prove sui dispositivi reali. Eseguire un backup indipendente prima di installare. Identificativo app e chiave del canale aggiornamenti invariati.

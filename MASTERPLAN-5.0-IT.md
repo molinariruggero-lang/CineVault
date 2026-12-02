@@ -38,3 +38,6 @@ Typecheck, test mirati, build UI e nativa Windows, installazione pulita, prova s
 - Sottotitoli locali SRT/WebVTT selezionati dall'utente, conversione limitata e normalizzata, errori espliciti, rimozione e cambio parte; nessuna selezione automatica delle tracce audio incorporate.
 - Backup raccolte: unione esplicita per sezione, anteprima, preserva dati esistenti, rifiuta raccolte ambigue e limiti superati. Non è un rollback binario dell'app.
 - Aggiornamenti: impedisce avvii di installazione in stati non appropriati e durante verifica manuale. Test nuovi e suite update in CI. Rilascio stabile invariato.
+
+## Cumulativo Windows 5.0.0
+CI UI precedente superata (46983130385). Versione coordinata nei manifest e lock Cargo. Pipeline release con test UI/nativi, installazione pulita, manifest firmato, confronto chiave precedente e pubblicazione stabile soltanto dopo esito positivo. Pubblicazione autorizzata del cumulativo implementato; non tutti i 150 interventi completati. Limiti nelle note di rilascio.
