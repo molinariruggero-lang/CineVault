@@ -13,6 +13,7 @@ import { t } from "../../i18n/catalog";
 import { useFormat } from "../../i18n/useFormat";
 import { useKeyAttention } from "../providers/useKeyAttention";
 import { useSetting } from "../settings/settingsStore";
+import {removeTitlesFromLibrary} from "../title/removeTitles";
 import { CandidatePane } from "./CandidatePane";
 import { useFoundCandidates, useNewTitleSearch } from "./newTitleSearch";
 import { QUEUE_ROW_GAP, QUEUE_ROW_HEIGHT, QueueRow } from "./QueueRow";
@@ -148,6 +149,17 @@ function ScrapeView({ queue, tab, onTab }: ScrapeViewProps) {
     if (next !== undefined) selection.select([next]);
   }, [keys, selection, shownKey]);
 
+  const [removing,setRemoving]=useState(false);
+  const loadedEntries=slots.flatMap(slot=>slot.entry?[slot.entry]:[]);
+  const selectedEntries=loadedEntries.filter(entry=>selection.selected.has(entry.key));
+  const removable=selectedEntries.length?selectedEntries:shown?[shown]:[];
+  const nonMedia=loadedEntries.filter(entry=>/\.(bin|dat|img|nrg|exe|msi|msix|appx|cab|pak|arc|7z)$/i.test(entry.file));
+  async function removeEntries(entries:readonly QueueEntry[]){
+    if(removing||!entries.length||!window.confirm("Rimuovere "+entries.length+" voci dalla videoteca e dalle segnalazioni? I file sul disco restano invariati."))return;
+    setRemoving(true);
+    try{const ids=[...new Set(entries.map(e=>e.itemId))];const ok=await removeTitlesFromLibrary(ids,false,ids.length+" titoli");if(ok){queue.hide(ids);selection.clear();}}
+    finally{queue.refetch();setRemoving(false);}
+  }
   const confidentCount = queue.confident.length;
   const accepting = useRef(false);
   const accept = useCallback(() => {
@@ -219,6 +231,8 @@ function ScrapeView({ queue, tab, onTab }: ScrapeViewProps) {
           ]}
         />
         <span className="grow" />
+        <Button size="sm" disabled={removing||!nonMedia.length} onClick={()=>void removeEntries(nonMedia)}>Rimuovi non video ({nonMedia.length})</Button>
+        <Button size="sm" disabled={removing||!removable.length} onClick={()=>void removeEntries(removable)}>Rimuovi selezionati ({removable.length})</Button>
         <Button
           icon={Check}
           title={t("scrapePage.accept.tip")}
@@ -279,7 +293,7 @@ function ScrapeView({ queue, tab, onTab }: ScrapeViewProps) {
                           hits={entry === null ? [] : queue.hitsOf(entry)}
                           searching={entry === null ? undefined : found[entry.itemId]?.state}
                           current={slot.key === shownKey}
-                          onClick={() => selection.click(slot.key)}
+                          onClick={(event) => selection.click(slot.key,{toggle:event.ctrlKey||event.metaKey,range:event.shiftKey})}
                         />
                       </div>
                     );

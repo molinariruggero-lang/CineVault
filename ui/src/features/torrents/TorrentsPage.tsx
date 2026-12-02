@@ -21,6 +21,9 @@ import { LatestFeed } from "./LatestFeed";
 import { holdsTitle, showHoldings, showMarkOf, verdictOf } from "./ownedCopy";
 import type { ShowMark } from "./ownedCopy";
 import { isEmptyFilter, matchesFilter, parseReleaseFilter } from "./releaseFilter";
+import {PremiumSearchTabs} from "../premium/PremiumSearchTabs";
+import {getPremiumQueue} from "../premium/premiumSelectionQueue";
+import {premiumTorrentSearch} from "../premium/premiumTorrentSearch";
 import {PremiumQueueBar} from "../premium/PremiumQueueBar";
 import { ReleaseTable } from "./ReleaseTable";
 import {
@@ -773,5 +776,6 @@ export function TorrentsPage() {
   if (accepted === null) {
     return <section aria-label={t("torrentsPage.region")} data-testid="torrents-page" />;
   }
-  return accepted ? (search.mode==="games"?<GameTorrentSearch/>:<TorrentsContent />) : <Notice />;
+  const queue=getPremiumQueue();
+  return accepted ? (search.mode==="games"?<GameTorrentSearch/>:queue.length>1&&queue.some(q=>premiumTorrentSearch(q).title===search.title)?<PremiumSearchTabs title={search.title}/>:<TorrentsContent />) : <Notice />;
 }

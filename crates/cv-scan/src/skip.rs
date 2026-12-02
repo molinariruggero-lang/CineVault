@@ -162,7 +162,7 @@ impl SkipRules {
     /// The built-in rules only: the hard list and hidden dot-folders.
     pub fn is_builtin_skipped(&self, name: &str) -> bool {
         let upper = name.to_uppercase();
-        self.hard_list().contains(&upper.as_str()) || is_hidden_folder(self.kind, name)
+        self.hard_list().contains(&upper.as_str()) || is_hidden_folder(self.kind, name) || is_software_folder(name)
     }
 
     fn is_user_skipped(&self, name: &str, path: &str) -> bool {
@@ -273,4 +273,25 @@ fn canonical_path(path: &str) -> String {
         .replace('\\', "/")
         .trim_end_matches('/')
         .to_lowercase()
+}
+
+/// Conventional dedicated software/library folders, not arbitrary title substrings.
+pub fn is_software_folder(name: &str) -> bool {
+    matches!(name.trim().to_ascii_lowercase().as_str(),
+        "games" | "giochi" | "giochi pc" | "pc games" | "programmi" | "programmi pc" |
+        "pc software" | "software" | "program files" | "program files (x86)" |
+        "steamapps" | "node_modules" | "windowsapps")
+}
+
+/// A folder with a native installer or an installer manifest and raw payloads is not a film.
+pub fn software_payload_folder<'a>(names: impl IntoIterator<Item = &'a str>) -> bool {
+    let mut installer = false;
+    let mut payload = false;
+    for name in names {
+        let n = name.to_ascii_lowercase();
+        installer |= matches!(n.as_str(), "setup.exe" | "install.exe" | "installer.exe" | "autorun.exe")
+            || n.ends_with(".msi") || n.ends_with(".msix") || n.ends_with(".appx");
+        payload |= [".bin", ".dat", ".cab", ".iso", ".img", ".nrg", ".pak", ".arc", ".7z"].iter().any(|e| n.ends_with(e));
+    }
+    installer && payload
 }

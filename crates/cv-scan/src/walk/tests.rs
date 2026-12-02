@@ -671,3 +671,14 @@ fn a_source_on_a_drive_that_is_not_mounted_is_unreadable_even_with_files_in_it()
     let report = scan_movie_source(dir.path(), None, &WalkOptions::default());
     assert_eq!(titles(&report), ["Heat"]);
 }
+
+#[test]
+fn software_payloads_do_not_enter_movies_or_tv() {
+    let dir = source(&["Game Installer/setup.exe", "Game Installer/data.bin", "Game Installer/trailer.mp4",
+        "Giochi/Another/Game.mp4", "Programmi/Tool/setup.msi", "Raw/payload.bin", "Heat (1995)/Heat.mkv"]);
+    let report = scan_movie_source(dir.path(), None, &WalkOptions::default());
+    assert_eq!(titles(&report), ["Heat"]);
+    assert!(!crate::classify::is_video_content(&dir.path().join("Raw/payload.bin")));
+    assert!(crate::skip::software_payload_folder(["setup.exe", "data.bin"]));
+    assert!(!crate::skip::software_payload_folder(["Movie.mkv", "Movie.srt"]));
+}

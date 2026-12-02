@@ -317,6 +317,10 @@ impl Reader<'_> {
             return (None, problems);
         }
 
+        if !is_root && crate::skip::software_payload_folder(listing.iter().filter(|(_, _, is_dir, ..)| !is_dir).map(|(n, ..)| n.as_str())) {
+            return (None, problems);
+        }
+
         let mut dir = Dir {
             path: path.to_path_buf(),
             name,

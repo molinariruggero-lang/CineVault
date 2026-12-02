@@ -420,6 +420,14 @@ pub fn is_video_content(path: &Path) -> bool {
         .file_name()
         .map(|n| n.to_string_lossy().to_lowercase())
         .unwrap_or_default();
+    // Generic raw payloads are not video unless their header identifies MPEG video.
+    if [".bin", ".dat", ".img", ".nrg"].iter().any(|ext| name.ends_with(ext)) {
+        let mut head = [0u8; 200];
+        let Ok(read) = File::open(path).and_then(|mut file| read_up_to(&mut file, &mut head)) else { return false; };
+        return read >= 4 && (head.starts_with(&[0, 0, 1, 0xba]) ||
+            head.starts_with(&[0, 0, 1, 0xb3]) ||
+            (read >= 189 && looks_like_transport_stream(&head[..read])));
+    }
     if !name.ends_with(".ts") {
         return true;
     }
