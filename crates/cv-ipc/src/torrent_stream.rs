@@ -1226,12 +1226,20 @@ pub async fn torrent_release_search(
  
 /// Search configured game-capable sources, without requiring TMDB metadata.
 pub async fn torrent_game_search(state: &TorrentState, query: String) -> CommandResult<String> {
+    pc_category_search(state, query, false).await
+}
+
+pub async fn torrent_software_search(state: &TorrentState, query: String) -> CommandResult<String> {
+    pc_category_search(state, query, true).await
+}
+
+async fn pc_category_search(state: &TorrentState, query: String, software: bool) -> CommandResult<String> {
     let query = query.trim();
     if query.chars().count() < 2 || query.chars().count() > 200 || query.chars().any(char::is_control) {
         return Err(TorrentCommandError::new("invalid", "Inserisci un titolo da 2 a 200 caratteri."));
     }
     let service = state.get()?;
-    let sources: Vec<_> = service.enabled_sources()?.into_iter().filter(|s| s.supports_games()).collect();
+    let sources: Vec<_> = service.enabled_sources()?.into_iter().filter(|s| if software { s.supports_software() } else { s.supports_games() }).collect();
     let mut merge = cv_torrent::merge::MergeState::new();
     let mut reports = Vec::new();
     for batch in sources.chunks(8) {
@@ -1240,7 +1248,7 @@ pub async fn torrent_game_search(state: &TorrentState, query: String) -> Command
             let source = Arc::clone(source);
             let q = query.to_owned();
             jobs.spawn(async move {
-                let answer = tokio::time::timeout(Duration::from_secs(80), source.search_games(&q)).await;
+                let answer = tokio::time::timeout(Duration::from_secs(80), async { if software { source.search_software(&q).await } else { source.search_games(&q).await } }).await;
                 (source, answer)
             });
         }

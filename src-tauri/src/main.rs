@@ -28,6 +28,7 @@ mod curation_ipc;
 mod detail_ipc;
 mod desktop_access;
 mod jellyfin_ipc;
+mod qbit_ipc;
 mod drives_ipc;
 mod edit_ipc;
 mod episode_order_ipc;

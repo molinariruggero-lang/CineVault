@@ -342,6 +342,12 @@ impl TorrentSource for TorznabSource {
         self.fetch(&[("t", "search".to_owned()), ("cat", "4050".to_owned()), ("q", query.to_owned()), ("limit", "100".to_owned())]).await
     }
 
+    fn supports_software(&self) -> bool { true }
+
+    async fn search_software(&self, query: &str) -> Result<Vec<RawRelease>, SourceError> {
+        self.fetch(&[("t", "search".to_owned()), ("cat", "4010,4020,4030".to_owned()), ("q", query.to_owned()), ("limit", "100".to_owned())]).await
+    }
+
     fn latest_support(&self, _kind: FeedKind) -> FeedSupport {
         FeedSupport::Yes
     }

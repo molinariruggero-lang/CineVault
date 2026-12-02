@@ -150,6 +150,13 @@ pub trait TorrentSource: Send + Sync {
         Ok(Vec::new())
     }
 
+    /// Text search in PC software categories, independently of film metadata.
+    fn supports_software(&self) -> bool { false }
+
+    async fn search_software(&self, _query: &str) -> Result<Vec<RawRelease>, SourceError> {
+        Ok(Vec::new())
+    }
+
     /// Whether the source can list its newest releases of this kind for the "Latest releases"
     /// feed. A source that searches one title at a time cannot (the default).
     fn latest_support(&self, kind: FeedKind) -> FeedSupport {

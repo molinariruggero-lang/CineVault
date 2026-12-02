@@ -1,0 +1,30 @@
+name: Dr.Lode 4.0 - Native preview validation
+on:
+  push:
+    branches: [drlode-4-preview]
+    paths: ['src-tauri/**', 'crates/**', 'ui/**', '.github/workflows/major-native-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: drlode-4-native
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.ref == 'refs/heads/drlode-4-preview'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/setup-build
+        with:
+          cache-key: major-preview
+      - run: bun install --frozen-lockfile
+      - working-directory: ui
+        run: bun install --frozen-lockfile && bun run build
+      - run: cargo test -p cv-torrent
+      - run: cargo test -p cinevault-app --bin cinevault-app jellyfin_ipc::tests
+      - run: cargo test -p cinevault-app --bin cinevault-app qbit_ipc::tests

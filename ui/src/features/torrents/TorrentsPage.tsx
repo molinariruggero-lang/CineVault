@@ -777,5 +777,5 @@ export function TorrentsPage() {
     return <section aria-label={t("torrentsPage.region")} data-testid="torrents-page" />;
   }
   const queue=getPremiumQueue();
-  return accepted ? (search.mode==="games"?<GameTorrentSearch/>:queue.length>1&&queue.some(q=>premiumTorrentSearch(q).title===search.title)?<PremiumSearchTabs title={search.title}/>:<TorrentsContent />) : <Notice />;
+  return accepted ? ((search.mode==="games"||search.mode==="software")?<GameTorrentSearch key={search.mode}/>:queue.length>1&&queue.some(q=>premiumTorrentSearch(q).title===search.title)?<PremiumSearchTabs title={search.title}/>:<TorrentsContent />) : <Notice />;
 }
