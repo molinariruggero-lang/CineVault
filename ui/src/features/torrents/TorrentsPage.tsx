@@ -21,6 +21,7 @@ import { LatestFeed } from "./LatestFeed";
 import { holdsTitle, showHoldings, showMarkOf, verdictOf } from "./ownedCopy";
 import type { ShowMark } from "./ownedCopy";
 import { isEmptyFilter, matchesFilter, parseReleaseFilter } from "./releaseFilter";
+import {PremiumQueueBar} from "../premium/PremiumQueueBar";
 import { ReleaseTable } from "./ReleaseTable";
 import {
   TIERS,
@@ -624,6 +625,7 @@ function TorrentsContent() {
           <label className="flex items-center gap-2"><input type="checkbox" checked={italianOnly} onChange={(e) => setItalianOnly(e.target.checked)} /> Solo indicazione ITA</label>
           <span className="text-text-muted">La lingua nel nome non garantisce la traccia audio.</span>
         </div>
+        <PremiumQueueBar title={search.title}/>
         <TitleLine
           name={name}
           kind={ref?.kind ?? "movie"}

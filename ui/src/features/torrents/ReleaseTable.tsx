@@ -2,6 +2,7 @@ import { Copy, Info, Scale, Send } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
+import { Dialog } from "../../components/Dialog";
 import { Button } from "../../components/Button";
 import { IconButton } from "../../components/IconButton";
 import { FileSize } from "../../components/FileSize";
@@ -147,6 +148,9 @@ export function ReleaseTable({
 }: ReleaseTableProps) {
   const format = useFormat();
   // The release whose "Compare with yours" is open.
+  const [batchOpen,setBatchOpen]=useState(false);
+  const [batchBusy,setBatchBusy]=useState(false);
+  const [batchMessage,setBatchMessage]=useState("");
   const [comparing, setComparing] = useState<string | null>(null);
   const { ref: frame, width: pane } = usePaneWidth();
   const narrow = pane !== null && pane <= NARROW_PANE;
@@ -189,6 +193,14 @@ export function ReleaseTable({
     if (only !== undefined) onSelectOne?.(only);
   }, [only, onSelectOne]);
 
+  const batchRows=releases.filter(r=>selection.selected.has(r.id)&&(r.magnet!==null||r.torrentUrl!==null));
+  async function sendBatch(){
+    if(batchBusy||batchRows.length===0||batchRows.length>100)return;
+    const chosenRows=[...batchRows];setBatchBusy(true);setBatchMessage("");
+    const sent:string[]=[];
+    try{for(const row of chosenRows){try{if(await openRelease(row))sent.push(row.id);}catch{/* keep failed items selected */}}}
+    finally{selection.select(chosenRows.filter(r=>!sent.includes(r.id)).map(r=>r.id));setBatchMessage(sent.length+" di "+chosenRows.length+" inviati al client. Gli invii non riusciti restano selezionati.");setBatchBusy(false);setBatchOpen(false);}
+  }
   const columns = useMemo<TableColumn<TorrentRelease>[]>(
     () => [
       {
@@ -416,6 +428,8 @@ export function ReleaseTable({
   return (
     // The frame only tells the pane width; it takes no room of its own.
     <div ref={frame} className="contents">
+      <div className="flex flex-wrap items-center gap-2 px-3 py-1"><span>{selection.count} selezionati</span><Button size="sm" disabled={selection.count===0||batchBusy} onClick={selection.clear}>Deseleziona</Button><Button size="sm" disabled={batchBusy||batchRows.length===0||batchRows.length>100} onClick={()=>{setBatchMessage("");setBatchOpen(true);}}>Invia selezionati ({batchRows.length})</Button><span className="text-text-muted">Ctrl/Shift per selezione multipla · max 100</span>{batchMessage&&<span role="status">{batchMessage}</span>}</div>
+      <Dialog open={batchOpen} onOpenChange={v=>{if(!batchBusy)setBatchOpen(v);}} title="Conferma invio multiplo" description="Controlla i contenuti e i diritti di distribuzione prima di inviarli al client." footer={<><Button disabled={batchBusy} onClick={()=>setBatchOpen(false)}>Annulla</Button><Button variant="primary" disabled={batchBusy||!batchRows.length||batchRows.length>100} onClick={()=>void sendBatch()}>{batchBusy?"Invio…":"Conferma "+batchRows.length+" elementi"}</Button></>}><div className="max-h-[45vh] overflow-auto">{batchRows.map(row=><p key={row.id} className="break-all">{row.name}</p>)}</div></Dialog>
       <Table
         aria-label={ariaLabel}
         rows={releases}
