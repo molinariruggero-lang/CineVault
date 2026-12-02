@@ -24,3 +24,6 @@ Modalità giochi nel motore Torrent, ricerca testuale indipendente da TMDB su To
 
 ## Consolidamento 3.0.0
 Registro invii e riproduzioni (non progresso reale), consultazione titoli Jellyfin paginata in sola lettura, cinque test nuovi, pipeline Windows con controlli nativi torrent aggiunti. Release candidata 3.0.0: non equivale a completamento di tutti i 300 requisiti. Rimangono aperti monitoraggio client esterno, resume, sincronizzazione bidirezionale, backup integrale database e benchmark sul PC.
+
+## Correzione collaudo Windows
+Risolti i conflitti di basename ActivityHistory/activityHistory e CollectionsBackup/collectionsBackup rilevati nel job 143474225337. Aggiunto controllo preventivo dei nomi e matrice UI Windows/Linux. Versione 3.0.0 invariata; nuovo collaudo richiesto.

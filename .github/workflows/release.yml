@@ -39,6 +39,8 @@ jobs:
           fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Windows module compatibility
+        run: node scripts/check-windows-module-names.mjs
       - name: Signing tests and trusted key
         env:
           CINEVAULT_UPDATE_KEY: ${{ secrets.WE }}
