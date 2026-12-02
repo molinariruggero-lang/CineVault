@@ -1,0 +1,2 @@
+# Dr.Lode Videoteca 4.0 – anteprima
+Ramo separato dalla 3.0.2. Primo pacchetto: server Jellyfin loopback, login nativo, credenziale protetta opzionale, lettura librerie e stato di ripresa, richiesta esplicita scansione, isolamento finale dei cataloghi streaming per ID di provider e offerta. Nessuna credenziale o configurazione personale hardcoded; localhost:8096 già predefinito. Test Rust e prova reale ancora necessari. Non è una release 4.0 completa; player integrato, sincronizzazione bidirezionale, download center live, backup DB e resto roadmap ancora aperti.

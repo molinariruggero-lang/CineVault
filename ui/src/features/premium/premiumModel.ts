@@ -79,3 +79,9 @@ export function verifyPremiumItem(p:PremiumItem,raw:unknown,ids:readonly number[
  const offers=verifiedOffers(raw,ids,mode,p.item.id);
  return offers.length?{...p,verifiedOffers:offers,providers:[...new Set(offers.map(o=>o.name))]}:null;
 }
+
+/** A second display-time guard: a stale or unverified result never enters a selected service view. */
+export function confirmedCatalogue(items:readonly PremiumItem[],providers:Partial<Record<MediaType,Provider[]>>,keys:readonly ServiceKey[],mode:Monetization):PremiumItem[]{
+ const movie=new Set(serviceProviders(providers.movie??[],keys).map(p=>p.id)),tv=new Set(serviceProviders(providers.tv??[],keys).map(p=>p.id));
+ return items.flatMap(p=>{const ids=p.kind==="movie"?movie:tv;const offers=(p.verifiedOffers??[]).filter(o=>ids.has(o.id)&&(!mode||o.type===mode));return offers.length?[{...p,verifiedOffers:offers,providers:[...new Set(offers.map(o=>o.name))]}]:[];});
+}

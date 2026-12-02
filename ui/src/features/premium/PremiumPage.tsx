@@ -15,7 +15,7 @@ import type {WatchTitle} from "./premiumWatchlist";
 import {defaultGenres,discoveryUrl,fetchMetadata} from "../torrents/tmdbCatalogueModel";
 import type {MediaType,BrowseSort,ReleaseWindow,BrowseFilters} from "../torrents/tmdbCatalogueModel";
 import {providersUrl} from "../torrents/catalogueDetailsModel";
-import {SERVICES,SUBSCRIPTIONS,readSubscriptions,decodeProviders,serviceProviders,premiumDiscover,providerListUrl,decodePremiumPage,mergePremium,premiumKey,verifyPremiumItem,defaultOfferForService,OFFER_LABELS,premiumBatchEnd,filterPremiumCards} from "./premiumModel";
+import {SERVICES,SUBSCRIPTIONS,readSubscriptions,decodeProviders,serviceProviders,premiumDiscover,providerListUrl,decodePremiumPage,mergePremium,premiumKey,verifyPremiumItem,defaultOfferForService,OFFER_LABELS,premiumBatchEnd,filterPremiumCards,confirmedCatalogue} from "./premiumModel";
 import type {ServiceKey,Provider,PremiumItem,Monetization} from "./premiumModel";
 import {getPremiumSession,savePremiumSession,getPremiumScroll,savePremiumScroll} from "./premiumNavigationSession";
 import {getPremiumQueue,savePremiumQueue,togglePremiumSelection,addPremiumSelection,queueKey,MAX_PREMIUM_SELECTION} from "./premiumSelectionQueue";
@@ -73,7 +73,7 @@ export function PremiumPage(){
    const out:PremiumItem[]=[];const nextLimits=append?{...limits.current}:{} as Partial<Record<MediaType,number>>;let totalPages=1,errors=0,excluded=0,scanned=0,lastPage=target;const batchEnd=premiumBatchEnd(target,Math.min(batchSize,3),!!query.trim());const covered:string[]=[];
    for(const [k,list] of lists){
     const picked=serviceProviders(list,keys),ids=picked.map(p=>p.id);if(!ids.length)continue;
-    covered.push(k==="movie"?"film":"serie");const previousLimit=nextLimits[k];if(append&&previousLimit!==undefined&&target>previousLimit){totalPages=Math.max(totalPages,previousLimit);continue;}
+    covered.push((k==="movie"?"film":"serie")+" · "+picked.map(p=>p.name+" ["+p.id+"]").join(", "));const previousLimit=nextLimits[k];if(append&&previousLimit!==undefined&&target>previousLimit){totalPages=Math.max(totalPages,previousLimit);continue;}
     for(let current=target;current<=batchEnd&&(nextLimits[k]===undefined||current<=nextLimits[k]!);current++){
     const f:BrowseFilters={kind:k,page:current,year:windowFilter&&!query.trim()?"":year,genre:anime?"16":genre,sort,minScore:score,releaseWindow:windowFilter,...(anime?{originalLanguage:"ja"}:{})};
     const url=query.trim()?discoveryUrl({...f,query}):premiumDiscover(f,ids,monetization);
@@ -94,7 +94,8 @@ export function PremiumPage(){
   finally{window.clearTimeout(timeout);if(active.current===controller){if(controller.signal.aborted)setError("Tempo di attesa esaurito.");setBusy(false);active.current=null;}}
  }
  useEffect(()=>{if(autoLoad.current){autoLoad.current=false;void load();}},[selected,monetization]);
- const visibleItems=useMemo(()=>filterPremiumCards(items,quickFilter,posterOnly),[items,quickFilter,posterOnly]);
+ const confirmed=useMemo(()=>confirmedCatalogue(items,providers,keys,monetization),[items,providers,keys,monetization]);
+ const visibleItems=useMemo(()=>filterPremiumCards(confirmed,quickFilter,posterOnly),[confirmed,quickFilter,posterOnly]);
  const selectedKeys=new Set(queue.map(queueKey));
  const selection=items.find(p=>premiumKey(p)===detail);
  const coverage=Object.values(providers).flat();
