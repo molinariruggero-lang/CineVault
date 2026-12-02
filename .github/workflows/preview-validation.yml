@@ -1,7 +1,7 @@
 name: Dr.Lode - Preview UI validation
 on:
   push:
-    branches: [cinevault-it-preview, drlode-4-preview, drlode-5-preview]
+    branches: [cinevault-it-preview, drlode-4-preview, drlode-5-preview, drlode-6-preview]
     paths: ['ui/**', '.github/workflows/preview-validation.yml']
   workflow_dispatch:
 permissions:

@@ -1,0 +1,31 @@
+# Dr.Lode Videoteca 6.0 – Connected Cinema
+Base: stable it-v5.0.0 (b7783e831220b02332b3a5fa88f8b73b72f83063). Development branch: drlode-6-preview.
+Budget indicativo: 180 interventi da dettagliare in issue/criteri verificabili, NON completati.
+## P0 – Stabilità e dati (30)
+- Riprodurre segnalazioni della 5.0, controllare aggiornamento Home, installazione in-place, migrazione DB, ripresa multipart, import, blocco password.
+- Misurare avvio, memoria, CPU, scansioni grandi; migliorare caching, paginazione, annullamento, accessibilità.
+- Backup verificati, ripristino annullabile, compatibilità schema, rollback solo dopo verifica compatibilità e snapshot. Nessun downgrade automatico.
+## P1 – Android (25)
+- Client mobile separato e leggero, HTTPS o rete locale consapevole, credenziali protette, compatibilità Jellyfin.
+- Librerie, ricerca, generi, ripresa visione e player; test dispositivo, APK release verificabile. Nessuna esposizione automatica di porte.
+## P1 – Jellyfin (25)
+- Esplorazione librerie e metadati, stato di scansione, riconciliazione ID; test con server simulato e reale.
+- Sincronizzazione progressi opzionale con regole conflitti e anteprima, scrittura esplicita, nessuna cancellazione automatica, credenziali protette.
+## P1 – Player (25)
+- Selezione audio e sottotitoli incorporati ove supportati, sottotitoli locali e sincronizzazione, capitoli, ripresa, fallback VLC/MPV configurabile.
+- Test codec/container; non dichiarare riproduzione universale. Player integrato nativo solo con dipendenze e licenze verificate.
+## P2 – UI cinema (25)
+- Home con scaffali dinamici, locandine, anteprime autorizzate, generi, ricerca rapida, focus e tastiera, layout adattivo, temi e animazioni ridotte.
+## P2 – Cataloghi e videoteca (20)
+- Copertura distinta piattaforme italiane, timestamp e offerte verificate, cache e filtri, qualità/audio ignoti distinti, duplicati e statistiche.
+- Nessuna promessa di cataloghi proprietari completi; fonti e contenuti autorizzati.
+## P2 – Download e PC (15)
+- Dashboard trasferimenti legittimi, notifiche, errori, categorie, gestione selezione e risorse; cataloghi ufficiali giochi/software, inventario WinGet.
+## P2 – Release e QA (15)
+- Verificare update da Home, firma Ed25519 e checksum invariati, backup e migrazione, test installazione upgrade e pulita, release notes, report regressioni.
+## Regole esecuzione
+- Un commit cumulativo per ciclo, solo dopo ispezione e modifiche concrete. Aggiornare questo registro con commit, esiti e blocchi.
+- Non avviare build native duplicate o modificare la release stabile. CI UI Windows/Linux su ramo 6; max una build nativa al giorno se necessaria e non già in corso. Controllare budget runner.
+- Nessuna pubblicazione automatica della 6.0 prima dei gate e approvazione esplicita del proprietario. Non ruotare chiavi o inserire segreti.
+- Non dichiarare test su PC/TV/telefono reali se non eseguiti. Android resta separato finché non esiste APK verificato.
+- Stato iniziale: roadmap aperta, 5.0.0 pubblicata; problemi residui documentati nelle release notes 5.0.
