@@ -1,0 +1,26 @@
+name: Dr.Lode 3.0 - Preview UI validation
+on:
+  push:
+    branches: [cinevault-it-preview]
+    paths: ['ui/**', '.github/workflows/preview-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: drlode-preview-ui
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - working-directory: ui
+        run: bun install --frozen-lockfile
+      - working-directory: ui
+        run: bun run typecheck
+      - working-directory: ui
+        run: bun run test src/features/control/ultimatePackage.test.ts src/features/control/ultimateContinuation.test.ts src/features/premium/premiumPagination.test.ts src/features/premium/premiumSynopsis.test.ts src/features/premium/premiumTorrentSearch.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts
+      - working-directory: ui
+        run: bun run build

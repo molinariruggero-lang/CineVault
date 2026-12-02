@@ -49,3 +49,12 @@ export function mergeProgramRows(current:readonly SavedProgram[],incoming:readon
 export function filterSavedPrograms(rows:readonly SavedProgram[],query:string,category:string,rating:string,sort:string){
  return rows.filter(p=>(!category||p.category===category)&&matches(p.name+" "+p.notes+" "+p.installedVersion,query)&&(!rating||(rating==="none"?p.rating===null:String(p.rating)===rating))).sort((a,b)=>sort==="rating"?(b.rating??0)-(a.rating??0)||a.name.localeCompare(b.name,"it"):a.name.localeCompare(b.name,"it"));
 }
+
+/** Reconcile versions from a fresh inventory; never overwrite ratings, categories or notes. */
+export function reconcileWingetInventory(current:readonly SavedProgram[],incoming:readonly SavedProgram[]){
+ const map=new Map(current.map(p=>[p.id,p]));let updated=0,added=0;
+ for(const p of incoming){if(!p.id.startsWith("winget:"))throw Error("Inventario non valido.");const old=map.get(p.id);
+ if(!old){map.set(p.id,p);added++;}else if(p.installedVersion&&old.installedVersion!==p.installedVersion){map.set(p.id,{...old,installedVersion:p.installedVersion});updated++;}}
+ if(map.size>10000)throw Error("Massimo 10.000 programmi.");
+ return {rows:[...map.values()],updated,added};
+}
