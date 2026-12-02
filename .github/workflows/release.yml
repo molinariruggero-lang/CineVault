@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [cinevault-it-preview]
-    paths: [src-tauri/tauri.conf.json, .github/workflows/release.yml]
+    paths: [src-tauri/tauri.conf.json, .github/workflows/release.yml, Dockerfile]
 permissions:
   contents: read
 concurrency:
