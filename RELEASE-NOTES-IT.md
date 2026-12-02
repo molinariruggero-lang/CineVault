@@ -1,3 +1,4 @@
-# Dr.Lode Videoteca 1.9.5 IT
-
-Cerca torrent dalle schede On Demand Premium apre direttamente la ricerca integrata con il titolo e l'identificativo TMDB di film o serie, senza avviare alcun download. Password desktop con sessione assoluta di 48 ore; il riavvio conserva la sessione se l'archivio credenziali del sistema è disponibile. In caso contrario è richiesta nuovamente la password. Blocco manuale e protezione dai tentativi errati conservati. L'accesso browser resta separato. Tutte le funzionalità della 1.9.4 restano disponibili. Collaudo sul PC dell'utente necessario.
+# Dr.Lode Videoteca 3.0.0 IT
+Pacchetto cumulativo dalla 1.9.5: catalogo Premium con filtri, dimensioni schede e scorrimento opzionale, cache piattaforme, scaffali locali e consigli basati sui voti, ricerca PC Games sui motori compatibili configurati, selezione cumulativa di raccolte TV, importazione Steam, aggiornamento inventario WinGet da file, backup quattro raccolte, consultazione autenticata Jellyfin con pagine di film e serie, registro locale invii e aperture player.
+La password desktop resta a 48 ore. Conservati database e identità di firma.
+Limiti: i trasferimenti effettivi e il resume sono gestiti dal client/player esterno; nessuna sincronizzazione bidirezionale Jellyfin o monitoraggio transcodifica, nessuna scansione automatica completa giochi/software; backup delle raccolte non del database. Copertura cataloghi e pacchetti dichiarata dalle fonti, da verificare. Test sul PC e sul server reale ancora necessari.

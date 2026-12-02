@@ -1,3 +1,4 @@
+import {recordActivity} from "../control/activityHistory";
 import { t } from "../../i18n/catalog";
 import { notify } from "../notifications/notificationStore";
 import { showToast } from "../toasts/toastStore";
@@ -11,6 +12,7 @@ import { currentPlaybackBackend } from "./playbackBackend";
 export async function playTitle(id: string, title: string): Promise<void> {
   try {
     const outcome = await currentPlaybackBackend().play(id);
+    if(outcome.opened>0)recordActivity("playback",title,"opened");
     if (outcome.opened < outcome.parts) {
       showToast({
         message: t("detail.play.firstPartOnly", { title, parts: outcome.parts }),

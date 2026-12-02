@@ -21,3 +21,6 @@ Restano aperti streaming reale, riproduzione integrata/resume, sincronizzazione 
 
 ## Ricerca giochi e serie
 Modalità giochi nel motore Torrent, ricerca testuale indipendente da TMDB su Torznab/Jackett abilitati, diagnostica e risultati deduplicati. Sezione serie con pacchetti dichiarati completi o stagioni, invio esplicito cumulativo. Non verifica la copertura degli episodi, né esegue download senza scelta. Test UI aggiunti; compilazione Rust e prova con motori reali ancora da eseguire.
+
+## Consolidamento 3.0.0
+Registro invii e riproduzioni (non progresso reale), consultazione titoli Jellyfin paginata in sola lettura, cinque test nuovi, pipeline Windows con controlli nativi torrent aggiunti. Release candidata 3.0.0: non equivale a completamento di tutti i 300 requisiti. Rimangono aperti monitoraggio client esterno, resume, sincronizzazione bidirezionale, backup integrale database e benchmark sul PC.

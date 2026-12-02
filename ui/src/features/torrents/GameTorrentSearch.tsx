@@ -3,7 +3,7 @@ import {useNavigate,useSearch} from "@tanstack/react-router";
 import {invoke,isTauri} from "@tauri-apps/api/core";
 import {Button} from "../../components/Button";
 import {TorrentsViewSwitch} from "./TorrentsViewSwitch";
-import {currentTorrentBackend} from "./torrentBackend";
+import {openRelease} from "./torrentActions";
 import {findOfficialGames} from "./pcGamesModel";
 import {bytesLabel} from "../control/controlModel";
 import type {TorrentsSearch} from "./torrentsSearch";
@@ -24,7 +24,7 @@ export function GameTorrentSearch(){
   }catch{if(run===generation.current)setMessage("Ricerca giochi non riuscita. Controlla configurazione e connessione.");}finally{active.current=false;if(run===generation.current)setBusy(false);}
  }
  useEffect(()=>{const q=route.q??"";setQuery(q);if(q.trim().length>=2)void search(q);},[route.q]);
- async function send(row:Result){if(!row.magnet||sending)return;setSending(true);try{await currentTorrentBackend().openMagnet(row.magnet);setMessage("Collegamento inviato al client torrent.");}catch{setMessage("Invio non riuscito: controlla il client torrent.");}finally{setSending(false);}}
+ async function send(row:Result){if(!row.magnet||sending)return;setSending(true);try{const ok=await openRelease({name:row.name,magnet:row.magnet,torrentUrl:null});setMessage(ok?"Collegamento inviato al client torrent.":"Invio non riuscito: controlla il client torrent.");}catch{setMessage("Invio non riuscito: controlla il client torrent.");}finally{setSending(false);}}
  const official=submitted?findOfficialGames(submitted,"",""):[];
  return <section className="flex h-full min-h-0 flex-col gap-3 p-4" aria-label="Ricerca torrent giochi"><TorrentsViewSwitch value="search"/><div className="flex gap-2"><Button onClick={()=>void navigate({to:"/torrents",search:{}})}>Film e serie</Button><Button variant="primary">Giochi PC</Button><Button onClick={()=>void navigate({to:"/torrents/engines"})}>Motori</Button></div>
  <form className="flex gap-2" onSubmit={e=>{e.preventDefault();void search(query);}}><input className="min-w-0 flex-1 rounded border border-line-section bg-surface-card p-2" aria-label="Titolo gioco" placeholder="Cerca gioco per nome" value={query} maxLength={200} onChange={e=>setQuery(e.target.value)}/><Button type="submit" disabled={busy||query.trim().length<2}>{busy?"Ricerca…":"Cerca"}</Button></form>

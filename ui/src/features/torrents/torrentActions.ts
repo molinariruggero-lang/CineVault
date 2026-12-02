@@ -1,3 +1,4 @@
+import {recordActivity} from "../control/activityHistory";
 import { t } from "../../i18n/catalog";
 import { copyText } from "../disclosure/copy";
 import { notify } from "../notifications/notificationStore";
@@ -32,9 +33,11 @@ export async function openRelease(release: Handoff): Promise<boolean> {
   const magnet = release.magnet;
   try {
     await currentTorrentBackend().openMagnet(magnet);
+    recordActivity("transfer",release.name,"sent");
     showToast({ message: t("torrents.toast.sent") });
     return true;
   } catch (error) {
+    recordActivity("transfer",release.name,"failed");
     switch (code(error)) {
       case "no_handler":
         showToast({
@@ -68,9 +71,11 @@ async function downloadTorrent(release: Handoff): Promise<boolean> {
   if (release.torrentUrl === null) return false;
   try {
     await currentTorrentBackend().openTorrentFile(release.torrentUrl, release.name);
+    recordActivity("transfer",release.name,"sent");
     showToast({ message: t("torrents.toast.sent") });
     return true;
   } catch (error) {
+    recordActivity("transfer",release.name,"failed");
     if (code(error) === "no_handler") {
       showToast({ message: t("torrents.toast.noFileHandler"), tone: "error" });
     } else {

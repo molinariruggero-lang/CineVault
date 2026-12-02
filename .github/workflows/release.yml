@@ -56,9 +56,11 @@ jobs:
         working-directory: ui
         run: |
           bun run typecheck
-          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts src/features/library/libraryOverview.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts src/features/updates/updates.test.tsx src/features/torrents/publicTorrentSources.test.ts src/features/torrents/gameSourceBookmarks.test.ts src/features/premium/premiumPagination.test.ts src/features/premium/premiumSynopsis.test.ts src/features/premium/premiumTorrentSearch.test.ts
+          bun run test src/features/torrents/italianFilters.test.ts src/features/torrents/catalogueModel.test.ts src/features/library/libraryOverview.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts src/features/updates/updates.test.tsx src/features/torrents/publicTorrentSources.test.ts src/features/torrents/gameSourceBookmarks.test.ts src/features/premium/premiumPagination.test.ts src/features/premium/premiumSynopsis.test.ts src/features/premium/premiumTorrentSearch.test.ts src/features/control/ultimatePackage.test.ts src/features/control/ultimateContinuation.test.ts src/features/torrents/seriesPackModel.test.ts src/features/control/ultimateRelease.test.ts
       - name: Native catalogue tests
         run: cargo test -p cv-providers catalogue_browse::tests
+      - name: Native torrent engine tests
+        run: cargo test -p cv-torrent && cargo test -p cv-ipc torrent_stream
       - name: Native desktop access tests
         run: cargo test -p cinevault-app --bin cinevault-app desktop_access::tests
       - name: Build Windows NSIS installer

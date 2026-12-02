@@ -32,3 +32,16 @@ export function readJellyfinLibraries(raw:unknown):JellyfinLibrary[]{
  for(const v of raw.Items){if(!v||typeof v!=="object"||typeof v.Id!=="string"||!/^[a-f0-9-]{32,36}$/i.test(v.Id)||typeof v.Name!=="string"||!v.Name.trim())continue;map.set(v.Id,{id:v.Id,name:v.Name.trim().slice(0,200),type:typeof v.CollectionType==="string"?v.CollectionType.slice(0,80):""});}
  return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"it"));
 }
+
+export interface JellyfinTitle {id:string;name:string;year:number|null;type:string;}
+export function jellyfinItemsPath(user:string,parent:string,start=0){
+ if(!/^[a-f0-9-]{32,36}$/i.test(user)||!/^[a-f0-9-]{32,36}$/i.test(parent)||!Number.isSafeInteger(start)||start<0||start>100000)throw Error("Parametri libreria non validi.");
+ return "/Items?"+new URLSearchParams({userId:user,parentId:parent,recursive:"true",includeItemTypes:"Movie,Series",sortBy:"SortName",startIndex:String(start),limit:"100"}).toString();
+}
+export function readJellyfinTitles(raw:unknown){
+ if(!raw||typeof raw!=="object"||!("Items" in raw)||!Array.isArray(raw.Items)||raw.Items.length>100)throw Error("Risposta titoli non valida.");
+ const rows:JellyfinTitle[]=[];const seen=new Set<string>();
+ for(const v of raw.Items){if(!v||typeof v!=="object"||typeof v.Id!=="string"||!/^[a-f0-9-]{32,36}$/i.test(v.Id)||seen.has(v.Id)||typeof v.Name!=="string"||!["Movie","Series"].includes(v.Type))continue;seen.add(v.Id);rows.push({id:v.Id,name:v.Name.slice(0,200),year:Number.isInteger(v.ProductionYear)&&v.ProductionYear>=1870&&v.ProductionYear<=2100?v.ProductionYear:null,type:v.Type});}
+ const total="TotalRecordCount" in raw&&typeof raw.TotalRecordCount==="number"&&Number.isSafeInteger(raw.TotalRecordCount)&&raw.TotalRecordCount>=0?raw.TotalRecordCount:null;
+ return {rows,total};
+}

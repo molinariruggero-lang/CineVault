@@ -21,6 +21,6 @@ jobs:
       - working-directory: ui
         run: bun run typecheck
       - working-directory: ui
-        run: bun run test src/features/control/ultimatePackage.test.ts src/features/control/ultimateContinuation.test.ts src/features/premium/premiumPagination.test.ts src/features/premium/premiumSynopsis.test.ts src/features/premium/premiumTorrentSearch.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts src/features/torrents/seriesPackModel.test.ts
+        run: bun run test src/features/control/ultimatePackage.test.ts src/features/control/ultimateContinuation.test.ts src/features/premium/premiumPagination.test.ts src/features/premium/premiumSynopsis.test.ts src/features/premium/premiumTorrentSearch.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts src/features/torrents/seriesPackModel.test.ts src/features/control/ultimateRelease.test.ts
       - working-directory: ui
         run: bun run build

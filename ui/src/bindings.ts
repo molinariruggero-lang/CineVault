@@ -611,6 +611,7 @@ export const commands = {
 	 *  `retry_provider` asks one source again and `cancel_search` stops the search.
 	 */
 	torrentReleaseSearch: (request: TorrentSearchRequestDto, onEvent: Channel<ProviderEvent<TorrentReleaseDto>>) => typedError<TorrentSearchStartDto, TorrentCommandError>(__TAURI_INVOKE("torrent_release_search", { request, onEvent })),
+	torrentGameSearch: (query: string) => typedError<string, TorrentCommandError>(__TAURI_INVOKE("torrent_game_search", { query })),
 	/**
 	 *  The "Latest releases" feed: the first page of every source that can list its newest releases
 	 *  (or the rows read in the last few minutes), or with `more` the next page of every source that
