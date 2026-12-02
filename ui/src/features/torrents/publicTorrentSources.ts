@@ -35,3 +35,14 @@ export function readAcademicRss(raw:string):AcademicRecord[]{
  for(const node of Array.from(nodes)){const get=(key:string)=>node.querySelector(key)?.textContent??"";const item=academicRecord(get("title"),get("description"),get("link"));if(item)found.set(item.id,item);}
  return [...found.values()];
 }
+
+/** A title handoff carries metadata only; no tracker or download is selected. */
+export function validatePublicSourcesSearch(raw:Record<string,unknown>):{q?:string;original?:string;year?:string;category?:PublicCategory}{
+ const clean=(v:unknown)=>typeof v==="string"?v.trim().slice(0,300):"";
+ const q=clean(raw.q),original=clean(raw.original),year=clean(raw.year);
+ const category=PUBLIC_CATEGORIES.find(c=>c===raw.category);
+ return {...(q?{q}:{}),...(original&&original!==q?{original}:{}),...(/^\d{4}$/.test(year)?{year}:{}),...(category?{category}:{})};
+}
+export function publicFilmSearch(title:{title:string;originalTitle:string;year:string}){
+ return validatePublicSourcesSearch({q:title.title,original:title.originalTitle,year:title.year,category:"Film aperti"});
+}

@@ -1,17 +1,19 @@
-import {useMemo,useState} from "react";
-import {useNavigate} from "@tanstack/react-router";
+import {useEffect,useMemo,useState} from "react";
+import {useNavigate,useSearch} from "@tanstack/react-router";
 import {Button} from "../../components/Button";
 import {PUBLIC_SOURCES,PUBLIC_CATEGORIES,searchPublicSources,readAcademicRss,searchAcademic} from "./publicTorrentSources";
 import type {AcademicRecord} from "./publicTorrentSources";
 const field="rounded border border-line-section bg-surface-card px-2 py-1 text-text";
 export function PublicSourcesPage(){
- const navigate=useNavigate();const [query,setQuery]=useState("");const [category,setCategory]=useState("");const [torrentOnly,setTorrentOnly]=useState(false);
+ const navigate=useNavigate();const handoff=useSearch({from:"/torrents/public-sources"});const [query,setQuery]=useState(handoff.q??"");const [category,setCategory]=useState<string>(handoff.category??"");const [torrentOnly,setTorrentOnly]=useState(false);
  const [rows,setRows]=useState<AcademicRecord[]>([]);const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);const [limit,setLimit]=useState(60);
+ useEffect(()=>{setQuery(handoff.q??"");setCategory(handoff.category??"");setTorrentOnly(false);setLimit(60);},[handoff.q,handoff.original,handoff.year,handoff.category]);
  const sources=useMemo(()=>searchPublicSources(query,category,torrentOnly),[query,category,torrentOnly]);
  const data=useMemo(()=>!category||category==="Ricerca e dati"?searchAcademic(rows,query):[],[rows,query,category]);
  async function importFeed(file:File){setBusy(true);setMessage("");try{if(file.size>16*1024*1024)throw Error("Massimo 16 MB.");const next=readAcademicRss(await file.text());if(!next.length)throw Error("Nessuna scheda Academic Torrents valida trovata.");setRows(next);setLimit(60);setMessage("Importati "+next.length+" record nella sessione. Nessuna richiesta automatica ai tracker.");}catch(e){setMessage(e instanceof Error?e.message:"Importazione non riuscita.");}finally{setBusy(false);}}
  return <section className="flex h-full min-h-0 flex-col gap-3 p-4" aria-label="Fonti torrent ufficiali"><div className="flex flex-wrap gap-2 items-center"><Button size="sm" onClick={()=>void navigate({to:"/torrents"})}>Torna alla ricerca</Button><Button size="sm" onClick={()=>void navigate({to:"/torrents/engines"})}>Motori configurati</Button><h1 className="text-[22px] font-semibold">Fonti torrent ufficiali</h1></div>
  <p className="text-text-muted">Ricerca nel repertorio di progetti e nei metadati RSS importati. Non è un elenco completo di Internet e non mostra peer o seed in tempo reale. Per i dataset controlla i diritti del singolo elemento.</p>
+ {handoff.q&&<div className="flex flex-wrap gap-2 items-center"><span>Ricerca richiesta: {handoff.q}{handoff.year?" ("+handoff.year+")":""}</span>{handoff.original&&<Button size="sm" onClick={()=>{setQuery(handoff.original??"");setLimit(60);}}>Cerca titolo originale</Button>}<span className="text-text-muted">La corrispondenza nel repertorio non conferma un torrent disponibile.</span></div>}
  <div className="flex flex-wrap gap-3 items-center"><label>Cerca <input className={field} value={query} onChange={e=>{setQuery(e.target.value);setLimit(60);}}/></label><label>Categoria <select className={field} value={category} onChange={e=>{setCategory(e.target.value);setLimit(60);}}><option value="">Tutte</option>{PUBLIC_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label><input type="checkbox" checked={torrentOnly} onChange={e=>setTorrentOnly(e.target.checked)}/> Solo pagine torrent confermate</label><Button onClick={()=>{setQuery("");setCategory("");setTorrentOnly(false);setLimit(60);}}>Azzera filtri</Button></div>
  <div className="flex flex-wrap items-center gap-2"><a className="underline" href="https://academictorrents.com/rss.xml" target="_blank" rel="noopener noreferrer">RSS ufficiale Academic Torrents</a><label>Importa RSS XML <input type="file" accept=".xml,.rss,application/rss+xml,application/xml,text/xml" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void importFeed(f);e.target.value="";}}/></label>{rows.length>0&&<Button size="sm" onClick={()=>{setRows([]);setMessage("Indice di sessione svuotato.");}}>Svuota indice RSS</Button>}</div>
  {message&&<p role="status">{message}</p>}<p role="status">{sources.length} di {PUBLIC_SOURCES.length} fonti · {data.length} schede RSS corrispondenti</p>
