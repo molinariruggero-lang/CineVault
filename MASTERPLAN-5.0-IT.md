@@ -28,3 +28,7 @@ Typecheck, test mirati, build UI e nativa Windows, installazione pulita, prova s
 - Download Center: raggruppamento stati, ordinamento, selezione e pausa/ripresa collettive esplicite fino a 100, pagine, aggiornamento regolabile, snapshot precedente su errore e blocco dei comandi obsoleti. Nessuna cancellazione automatica; cap nativo 2000 titoli dichiarato.
 - Home: navigazione orizzontale delle locandine, indicazione HDR e versione dinamica; indicatore avanzamento update e suite esistente aggiunta alla CI; import programmi non lascia una conferma precedente dopo errore, filtri coerenti.
 - Restano aperti APK Android, codec nativi e tracce avanzate, sincronizzazione Jellyfin bidirezionale, automazione backup/rollback, restyling completo e collaudo installazione/migrazione reale. Nessuna release stabile automatica.
+
+## Verifica nativa cumulativa
+- Aggiunta pipeline Windows in sola lettura (nessuna pubblicazione, nessun accesso alla chiave di firma, nessun installer pubblico), build UI, regressioni native, eseguibile senza bundle. Versione di sviluppo ancora 4.0.0 nei manifest; bump coordinato a 5.0.0 solo al gate di rilascio.
+- Android: struttura attuale solo desktop, nessun progetto Android generato; dipendenze tray, single-instance, filesystem, credential store e MediaInfo richiedono separazione delle funzioni desktop. APK non ancora implementato. Non è stato eseguito alcun test sui dispositivi dell'utente.

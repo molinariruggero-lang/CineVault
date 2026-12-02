@@ -1,0 +1,45 @@
+name: Dr.Lode 5.0 - Windows native validation only
+on:
+  push:
+    branches: [drlode-5-preview]
+    paths: [.github/workflows/major5-native-validation.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: drlode-5-native
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.repository == 'molinariruggero-lang/CineVault' && github.ref == 'refs/heads/drlode-5-preview'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Version consistency and Windows module compatibility
+        run: |
+          node scripts/check-version.mjs
+          node scripts/check-windows-module-names.mjs
+      - uses: ./.github/actions/setup-build
+        with:
+          cache-key: major-preview
+      - name: Install dependencies
+        run: |
+          bun install --frozen-lockfile
+          cd ui && bun install --frozen-lockfile
+      - name: Build interface
+        working-directory: ui
+        run: bun run typecheck && bun run build
+      - name: Native database backup tests
+        run: cargo test -p cv-db backup
+      - name: Native integration regressions
+        run: |
+          cargo test -p cinevault-app --bin cinevault-app play_ipc::tests
+          cargo test -p cinevault-app --bin cinevault-app jellyfin_ipc::tests
+          cargo test -p cinevault-app --bin cinevault-app qbit_ipc::tests
+          cargo test -p cinevault-app --bin cinevault-app desktop_access::tests
+      - name: Build native Windows executable without creating an update
+        run: bun run tauri build --no-bundle
