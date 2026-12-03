@@ -18,6 +18,16 @@ describe("authorized batch, synthetic fixtures only",()=>{
   expect(plan.rows).toHaveLength(1);expect(plan.duplicates).toEqual([series]);
   expect(planAuthorized([series],[{...r,kind:"tv"}]).rows[0]?.category).toBe("Serie TV");
  });
+ it("does not retry an ambiguous failed transfer within the same batch",async()=>{
+  const rows=planAuthorized([film],[r]).rows;const send=vi.fn(async()=>{throw Error("Timeout");});
+  const result=await sendAuthorized([...rows,...rows],new Set(),send,()=>false);
+  expect(result.map(x=>x.state)).toEqual(["failed","duplicate"]);expect(send).toHaveBeenCalledTimes(1);
+ });
+ it("rejects a changed magnet after preview",async()=>{
+  const rows=planAuthorized([film],[r]).rows;const send=vi.fn(async()=>true);
+  const result=await sendAuthorized(rows.map(row=>({...row,resource:{...row.resource,magnet:"magnet:?xt=urn:btih:"+"b".repeat(40)}})),new Set(),send,()=>false);
+  expect(result[0]?.state).toBe("failed");expect(send).not.toHaveBeenCalled();
+ });
  it("skips existing, reports errors and cancels without network",async()=>{
   const rows=planAuthorized([film],[r]).rows,send=vi.fn(async()=>true);
   expect((await sendAuthorized(rows,new Set([hash]),send,()=>false))[0]?.state).toBe("duplicate");

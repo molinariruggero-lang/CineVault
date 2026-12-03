@@ -8,7 +8,7 @@ import type {PremiumTorrentItem} from "./premiumTorrentSearch";
 export function PremiumAuthorizedDownloads({titles,onClose}:{titles:readonly PremiumTorrentItem[];onClose:()=>void}){
  const [all,setAll]=useState(false),[busy,setBusy]=useState(false),[results,setResults]=useState<TransferResult[]|null>(null),[error,setError]=useState("");
  const lock=useRef(false),cancel=useRef(false);
- useEffect(()=>()=>{cancel.current=true;},[]);
+ useEffect(()=>{cancel.current=false;return()=>{cancel.current=true;};},[]);
  const plan=useMemo(()=>planAuthorized(titles,REVIEWED_RESOURCES,all),[titles,all]);
  async function confirm(){
   if(lock.current||results||!plan.rows.length)return;
@@ -25,6 +25,6 @@ export function PremiumAuthorizedDownloads({titles,onClose}:{titles:readonly Pre
  {plan.rows.map(r=><div key={r.hash} className="border-b border-line-section pb-2"><strong>{r.title.title}</strong><p>{r.resource.name} → {r.category} · {r.resource.rights}</p><a className="underline" href={r.resource.evidence} target="_blank" rel="noopener noreferrer">Prova dei diritti</a></div>)}
  {plan.missing.map(t=><div key={t.kind+"|"+t.id}><strong>{t.title}</strong><p>Nessuna risorsa autorizzata verificata. <a className="underline" href={"https://www.themoviedb.org/"+t.kind+"/"+t.id+"/watch?locale=IT"} target="_blank" rel="noopener noreferrer">Disponibilità ufficiale tramite TMDB</a></p></div>)}
  {error&&<p role="alert">{error}</p>}
- {results&&<div role="status"><strong>{results.filter(r=>r.state==="sent").length} accettati dal client, non necessariamente completati.</strong>{results.map(r=><p key={r.row.hash}>{r.row.title.title}: {r.state==="sent"?"Inviato":r.state==="duplicate"?"Già presente":r.state==="cancelled"?"Annullato":"Errore"} {r.error??""}</p>)}</div>}
+ {results&&<div role="status"><strong>{results.filter(r=>r.state==="sent").length} accettati dal client, non necessariamente completati. In caso di timeout verifica il client prima di riprovare.</strong>{results.map(r=><p key={r.row.hash}>{r.row.title.title}: {r.state==="sent"?"Inviato":r.state==="duplicate"?"Già presente o già tentato nel lotto":r.state==="cancelled"?"Annullato":"Errore"} {r.error??""}</p>)}</div>}
  </div></Dialog>;
 }

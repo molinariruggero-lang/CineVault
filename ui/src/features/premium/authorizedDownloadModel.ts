@@ -49,7 +49,7 @@ export async function sendAuthorized(rows:readonly PlannedResource[],existing:Re
  for(const row of rows.slice(0,MAX_AUTHORIZED_BATCH)){
   if(cancelled()){results.push({row,state:"cancelled"});continue;}
   if(seen.has(row.hash)){results.push({row,state:"duplicate"});continue;}
-  try{if(!await send(row.category,row.resource.magnet))throw Error("Destinazioni qBittorrent non configurate.");seen.add(row.hash);results.push({row,state:"sent"});}
+  try{if(resourceHash(row.resource.magnet)!==row.hash)throw Error("Identità risorsa non valida.");seen.add(row.hash);if(!await send(row.category,row.resource.magnet))throw Error("Destinazioni qBittorrent non configurate.");results.push({row,state:"sent"});}
   catch(e){results.push({row,state:"failed",error:e instanceof Error?e.message:String(e)});}
  }
  return results;

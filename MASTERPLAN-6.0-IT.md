@@ -56,3 +56,6 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 ## Registro correzione CI – 2026-12-03
 - CI 47063075063 fallito su Windows/Linux: il test di ripristino precedente non forniva il timestamp di verifica ora obbligatorio (Linux 137/138 test superati; typecheck riuscito).
 - Fixture aggiornata con timestamp deterministico e controllo esplicito di scadenza, mantenendo le asserzioni di ripristino fresco e scroll. Nessuna modifica alla protezione di freschezza, nessun test rimosso. Nuovo CI da verificare prima di ulteriori funzionalità.
+
+## Registro P0 – sicurezza invii, 2026-12-03
+- CI 47072024168 riuscito Windows/Linux. Controllo hash immediatamente prima dell’invio; nessun secondo tentativo dello stesso hash nel lotto dopo errore ambiguo, con messaggio esplicito. Test simulati per timeout e magnet modificato dopo anteprima. Registro autorizzato ancora vuoto; nessun trasferimento reale. Nuovo CI da verificare.
