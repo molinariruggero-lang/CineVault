@@ -102,3 +102,7 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 - Backup: unico lock UI per lettura stato, creazione, elenco, verifica, staging e annullamento; stato riletto dopo staging/cancellazione, etichette specifiche di operazione. Nessuna modifica al motore Rust.
 - Premium/archivio: ricerca candidati fino a tre pagine per nome, deduplicazione, cancellazione e segnalazione scansioni parziali. Resta il limite di 12 verifiche ID per titolo, non è un indice esaustivo.
 - Sei test UI aggiunti (fixture); nuovo CI da verificare. Nessuna seconda build nativa oggi, nessun download reale, nessuna pubblicazione stabile. Pacchetto 150 ancora parziale, Android e restyling completo aperti.
+
+## Registro P0 – identità provider e richieste duplicate, 2026-12-03
+- Base 2179b32: CI 47160112329 riuscito. Esclusione degli ID provider con nomi conflittuali sia in decodifica sia nella selezione; nessuna scelta arbitraria dell'ultimo nome. Deduplicazione delle richieste disponibilità per tipo media e ID prima delle verifiche, preservando la distinzione film/serie.
+- Tre test fixture: conflitti indipendenti dall'ordine, richieste duplicate, noleggio IT e abbonamento US non equivalenti ad abbonamento IT. Nuovo CI da verificare. Nessuna prova del catalogo reale, nessuna nuova build nativa o pubblicazione; registro download autorizzati ancora vuoto.

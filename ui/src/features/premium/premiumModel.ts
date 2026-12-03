@@ -23,14 +23,15 @@ export interface Provider {id:number;name:string;logo:string;}
 const norm=(s:string)=>s.toLowerCase().replace(/[\s+_-]/g,"");
 export function decodeProviders(raw:unknown):Provider[]{
  if(!raw||typeof raw!=="object"||!("results" in raw)||!Array.isArray(raw.results))throw Error("Elenco piattaforme TMDB non valido.");
- const map=new Map<number,Provider>();
+ const map=new Map<number,Provider>();const conflicts=new Set<number>();
  for(const v of raw.results){if(!v||typeof v!=="object")continue;const r=v as Record<string,unknown>;if(typeof r.provider_id!=="number"||!Number.isSafeInteger(r.provider_id)||r.provider_id<=0||typeof r.provider_name!=="string")continue;
- const logo=typeof r.logo_path==="string"&&/^\/[A-Za-z0-9_-]+\.(png|jpg|webp)$/i.test(r.logo_path)?"https://image.tmdb.org/t/p/w92"+r.logo_path:"";map.set(r.provider_id,{id:r.provider_id,name:r.provider_name,logo});}
- return [...map.values()];
+ const logo=typeof r.logo_path==="string"&&/^\/[A-Za-z0-9_-]+\.(png|jpg|webp)$/i.test(r.logo_path)?"https://image.tmdb.org/t/p/w92"+r.logo_path:"";const old=map.get(r.provider_id);if(old&&norm(old.name)!==norm(r.provider_name))conflicts.add(r.provider_id);map.set(r.provider_id,{id:r.provider_id,name:r.provider_name,logo});}
+ return [...map.values()].filter(p=>!conflicts.has(p.id));
 }
 export function serviceProviders(providers:readonly Provider[],selected:readonly ServiceKey[]):Provider[]{
  const names=new Set<string>(SERVICES.filter(s=>selected.includes(s.key)).flatMap(s=>s.aliases.map(norm)));
- return providers.filter(p=>names.has(norm(p.name)));
+ const identities=new Map<number,Set<string>>();for(const p of providers){const set=identities.get(p.id)??new Set<string>();set.add(norm(p.name));identities.set(p.id,set);}
+ return providers.filter(p=>identities.get(p.id)?.size===1&&names.has(norm(p.name)));
 }
 export type Monetization=""|"flatrate"|"rent"|"buy"|"free"|"ads";
 export function premiumDiscover(f:BrowseFilters,ids:readonly number[],monetization:Monetization):URL{
