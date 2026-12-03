@@ -82,3 +82,10 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 - Player: timeline accessibile con posizione, durata e tempo residuo, seek limitato alla durata, reset cambio parte e ritorno focus. Compatibilità codec e tracce native non dimostrate.
 - Videoteca: ordinamento analisi per titolo, anno o copie, percentuale di copertura esplicita solo con totale noto. Nessuna modifica ai file o al DB.
 - Quattro test aggiuntivi nelle suite esistenti; nuovo CI da verificare. Pacchetto parziale rispetto al budget 150, Android, backup e integrazioni native ancora aperti. Nessuna nuova build nativa, release, download reale o test dispositivi.
+
+## Registro Evolution – integrazione nativa e archivio 2026-12-03
+- Base 0146b4d: CI 47151912840 Windows/Linux riuscito; Linux 155/155.
+- Jellyfin: nuovo comando nativo di sola lettura per sfogliare librerie autorizzate usando sessione già autenticata, parametri limitati, loopback, nessun token restituito, verifica appartenenza libreria, proiezione campi. UI riusa l'esploratore con ricerca e paginazione. Annullamento UI ignora la risposta, non interrompe la richiesta nativa già in corso. Test Rust per URL e scope aggiunto, non ancora eseguito.
+- Backup: verifica nativa di candidato riconosciuto con dimensione e stato richiesta pendente, prima di abilitare staging; verifica ripetuta dal comando di staging esistente. Nessun ripristino o cancellazione reale. Annullamento del ripristino programmato ancora aperto.
+- Premium: esclusione omonimi con ID TMDB conflittuale, precedenza corrispondenze confermate e annullamento ricerca; non confonde identità con presenza file online. Non ancora indice globale o associazione Jellyfin.
+- Stile condiviso del frame e delle superfici cinema, nessuna modifica alle route o tema. Restyling integrale ancora aperto. Quattro test UI nuovi e un test Rust, CI UI da verificare. Binding generati e compilazione nativa da verificare prima di release; nessun test reale su ROGER. Nessuna modifica alla 5.0, chiavi o DB. Pacchetto parziale rispetto a 150 interventi, Android ancora separato.

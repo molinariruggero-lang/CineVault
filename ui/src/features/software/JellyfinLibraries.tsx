@@ -1,15 +1,17 @@
 import {useEffect,useRef,useState} from "react";
 import {Button} from "../../components/Button";
+import {invoke} from "@tauri-apps/api/core";
 import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER} from "./jellyfinModel";
 import type {JellyfinLibrary,JellyfinTitle,JellyfinBrowseFilter} from "./jellyfinModel";
 import {jellyfinDetailLink} from "./jellyfinLocalModel";
 
-export function JellyfinLibraries({base}:{base:string}){
+export function JellyfinLibraries({base,nativeSession}:{base:string;nativeSession?:{device:string;libraries:readonly JellyfinLibrary[]}}){
  const [token,setToken]=useState(""),[selected,setSelected]=useState(""),[titles,setTitles]=useState<JellyfinTitle[]>([]);
  const [offset,setOffset]=useState(0),[total,setTotal]=useState<number|null>(null),[more,setMore]=useState(false);
  const [draft,setDraft]=useState<JellyfinBrowseFilter>(DEFAULT_JELLYFIN_FILTER),[applied,setApplied]=useState<JellyfinBrowseFilter>(DEFAULT_JELLYFIN_FILTER);
  const session=useRef<{user:string;auth:ReturnType<typeof jellyfinAuth>}|null>(null);
- const [rows,setRows]=useState<JellyfinLibrary[]|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ const [webRows,setRows]=useState<JellyfinLibrary[]|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ const rows=nativeSession?.libraries??webRows;
  const active=useRef<AbortController|null>(null);
  useEffect(()=>()=>{active.current?.abort();active.current=null;session.current=null;},[]);
  function resetTitles(){setTitles([]);setOffset(0);setTotal(null);setMore(false);}
@@ -32,17 +34,18 @@ export function JellyfinLibraries({base}:{base:string}){
   finally{window.clearTimeout(timeout);if(active.current===c){active.current=null;setBusy(false);setToken("");}}
  }
  async function browse(parent:string,start:number,filter:JellyfinBrowseFilter){
-  const s=session.current;if(!s||active.current)return;
+  const s=session.current;if((!s&&!nativeSession)||active.current)return;
   const c=new AbortController();active.current=c;setBusy(true);setSelected(parent);setMessage("");
   if(start===0){resetTitles();setApplied({...filter});}
-  const timeout=window.setTimeout(()=>c.abort(),15000);
+  const timeout=window.setTimeout(()=>{if(active.current===c){c.abort();setMessage("Tempo di attesa esaurito.");}},nativeSession?40000:15000);
   try{
-   const result=readJellyfinPage(await get(s.auth,jellyfinItemsPath(s.user,parent,start,filter),c));
+   const raw=nativeSession?JSON.parse(await invoke<string>("jellyfin_local_browse",{address:base,device:nativeSession.device,parent,start,query:filter.query,kind:filter.kind,sort:filter.sort})):s?await get(s.auth,jellyfinItemsPath(s.user,parent,start,filter),c):null;
+   const result=readJellyfinPage(raw);
    if(active.current!==c||c.signal.aborted)return;
    const page=jellyfinPageResult(titles,result,start);
    setTitles(page.rows);setOffset(page.offset);setTotal(page.total);setMore(page.more);
    setMessage(result.received===0?"Nessun altro titolo restituito dal server.":"Catalogo letto in sola lettura.");
-  }catch(e){if(active.current===c)setMessage(c.signal.aborted?"Tempo di attesa esaurito.":e instanceof Error?e.message:"Errore libreria.");}
+  }catch(e){if(active.current===c)setMessage(c.signal.aborted?"Tempo di attesa esaurito.":typeof e==="string"?e:e instanceof Error?e.message:"Errore libreria.");}
   finally{window.clearTimeout(timeout);if(active.current===c){active.current=null;setBusy(false);}}
  }
  function disconnect(){session.current=null;resetTitles();setSelected("");active.current?.abort();active.current=null;setBusy(false);setRows(null);setToken("");setMessage("Sessione locale chiusa.");}
@@ -50,12 +53,13 @@ export function JellyfinLibraries({base}:{base:string}){
  const current=rows?.find(r=>r.id===selected);
  const dirty=draft.query!==applied.query||draft.kind!==applied.kind||draft.sort!==applied.sort;
  return <section className="dl-cinema-shelf flex flex-col gap-3">
- <header><h2 className="font-semibold text-[22px]">Esplora librerie Jellyfin</h2><p className="text-text-muted">Ricerca nel catalogo del server, in sola lettura. Token utente conservato solo in memoria; può essere necessario configurare CORS.</p></header>
- <form className="flex flex-wrap items-end gap-2" onSubmit={e=>{e.preventDefault();void connect();}}>
+ <header><h2 className="font-semibold text-[22px]">Esplora librerie Jellyfin</h2><p className="text-text-muted">Ricerca nel catalogo del server, in sola lettura. {nativeSession?"Sessione nativa autenticata, senza token nella pagina e senza dipendenza da CORS.":"Token utente conservato solo in memoria; può essere necessario configurare CORS."}</p></header>
+ {!nativeSession&&<form className="flex flex-wrap items-end gap-2" onSubmit={e=>{e.preventDefault();void connect();}}>
  <label>Token utente <input className={field} type="password" autoComplete="off" maxLength={512} value={token} disabled={busy} onChange={e=>setToken(e.target.value)}/></label>
  <Button type="submit" disabled={busy||!token.trim()}>Leggi librerie</Button>
  <Button onClick={disconnect}>Disconnetti</Button>{busy&&<Button onClick={cancel}>Annulla richiesta</Button>}
- </form>
+ </form>}
+ {nativeSession&&busy&&<Button onClick={cancel}>Ignora risposta in corso</Button>}
  {message&&<p role="status">{message}</p>}
  {rows&&<><h3 className="font-semibold">{rows.length} librerie</h3><div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">{rows.map(r=><Button key={r.id} disabled={busy} variant={selected===r.id?"primary":"default"} aria-pressed={selected===r.id} onClick={()=>void browse(r.id,0,draft)}>{r.name} · {r.type||"Raccolta"}</Button>)}</div></>}
  {selected&&<>

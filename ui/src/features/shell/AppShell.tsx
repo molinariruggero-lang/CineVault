@@ -104,7 +104,7 @@ export function AppShell({ platform = defaultPlatform, windowApi }: AppShellProp
         data-testid="app-frame"
         data-layout={compact ? "compact" : "full"}
         className={cx(
-          "relative flex h-full bg-surface-window text-text",
+          "dl-cinema-shell relative flex h-full bg-surface-window text-text",
           compact &&
             "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]",
         )}

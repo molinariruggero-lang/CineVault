@@ -28,6 +28,19 @@ pub async fn library_backup_list(library:State<'_,LibraryState>)->Result<Vec<Str
  let root=db.path().parent().ok_or("Cartella non disponibile.")?;
  Ok(candidates(root).into_iter().map(|p|p.to_string_lossy().into_owned()).collect())
 }
+/// Validate a recognized backup without staging a restore or modifying the database.
+#[tauri::command]
+#[specta::specta]
+pub async fn library_backup_verify(library:State<'_,LibraryState>,candidate:String)->Result<String,String>{
+ let db=library.database().map_err(|_|"Database non disponibile.")?;
+ let root=db.path().parent().ok_or("Cartella non disponibile.")?.to_owned();
+ tokio::task::spawn_blocking(move||{
+  let path=candidates(&root).into_iter().find(|p|p.to_string_lossy()==candidate).ok_or("Backup non riconosciuto.")?;
+  cv_db::backup::verify_restore_candidate(&path).map_err(|_|"Backup incompatibile o danneggiato.")?;
+  let size=std::fs::metadata(&path).map_err(|_|"Backup non leggibile.")?.len();
+  Ok(serde_json::json!({"sizeBytes":size,"restorePending":root.join("restore-request.db").is_file()}).to_string())
+ }).await.map_err(|_|"Verifica interrotta.".to_owned())?
+}
 #[tauri::command]
 #[specta::specta]
 pub async fn library_restore_stage(library:State<'_,LibraryState>,candidate:String)->Result<(),String>{

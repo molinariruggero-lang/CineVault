@@ -74,6 +74,31 @@ pub async fn jellyfin_local_login(address:String,device:String,username:String,p
 #[tauri::command]
 #[specta::specta]
 pub async fn jellyfin_local_snapshot(address:String,device:String)->Result<String,String>{let base=local_base(&address)?;header(&device,None)?;let t=token(&base,&device)?;Ok(snapshot(&client()?,&base,&device,&t).await?.to_string())}
+fn browse_url(base:&str,user:&str,parent:&str,start:u32,query:&str,kind:&str,sort:&str)->Result<Url,String>{
+ if !valid_id(user)||!valid_id(parent)||start>100000||query.chars().count()>200{return Err("Parametri libreria non validi.".into());}
+ let types=match kind{"all"=>"Movie,Series","Movie"=>"Movie","Series"=>"Series",_=>return Err("Tipo non valido.".into())};
+ let order=match sort{"name"=>"SortName","recent"=>"DateCreated","year"=>"ProductionYear,SortName",_=>return Err("Ordinamento non valido.".into())};
+ let offset=start.to_string();
+ let mut pairs=vec![("userId",user),("parentId",parent),("recursive","true"),("includeItemTypes",types),("sortBy",order),("startIndex",offset.as_str()),("limit","100")];
+ if sort!="name"{pairs.push(("sortOrder","Descending"));}
+ if !query.trim().is_empty(){pairs.push(("searchTerm",query.trim()));}
+ endpoint_with_query(base,"/Items",&pairs)
+}
+/// Reads a page using the existing native session; no token leaves the native process.
+#[tauri::command]
+#[specta::specta]
+pub async fn jellyfin_local_browse(address:String,device:String,parent:String,start:u32,query:String,kind:String,sort:String)->Result<String,String>{
+ let base=local_base(&address)?;header(&device,None)?;let t=token(&base,&device)?;let h=header(&device,Some(&t))?;let c=client()?;
+ let user=answer(c.get(format!("{base}/Users/Me")).header("Authorization",&h)).await?;
+ let id=user["Id"].as_str().filter(|s|valid_id(s)).ok_or("Utente non identificato.")?;
+ let url=browse_url(&base,id,&parent,start,&query,&kind,&sort)?;
+ let views=answer(c.get(endpoint_with_query(&base,"/UserViews",&[("userId",id)])?).header("Authorization",&h)).await?;
+ if !views["Items"].as_array().is_some_and(|items|items.iter().any(|v|v["Id"].as_str()==Some(parent.as_str()))){return Err("Libreria non disponibile per questo utente.".into());}
+ let page=answer(c.get(url).header("Authorization",&h)).await?;
+ let items=page["Items"].as_array().filter(|items|items.len()<=100).ok_or("Risposta titoli non valida.")?;
+ let safe:Vec<Value>=items.iter().map(|v|json!({"Id":v["Id"],"Name":v["Name"],"Type":v["Type"],"ProductionYear":v["ProductionYear"]})).collect();
+ Ok(json!({"Items":safe,"TotalRecordCount":page["TotalRecordCount"]}).to_string())
+}
 /// Requests a scan only after explicit user action; server permissions apply.
 #[tauri::command]
 #[specta::specta]
@@ -92,6 +117,14 @@ mod tests{
  let pairs=url.query_pairs().collect::<std::collections::BTreeMap<_,_>>();
  assert_eq!(pairs.get("limit").map(|v|v.as_ref()),Some("30"));
  assert_eq!(pairs.get("includeItemTypes").map(|v|v.as_ref()),Some("Movie,Episode"));
+ }
+ #[test]fn native_browse_scope(){
+ let id="0123456789abcdef0123456789abcdef";
+ let u=browse_url("http://127.0.0.1:8096",id,id,100,"Città & mare","Series","recent").unwrap();
+ let p=u.query_pairs().collect::<std::collections::BTreeMap<_,_>>();
+ assert_eq!(u.path(),"/Items");assert_eq!(p.get("searchTerm").map(|v|v.as_ref()),Some("Città & mare"));assert_eq!(p.get("includeItemTypes").map(|v|v.as_ref()),Some("Series"));assert_eq!(p.get("parentId").map(|v|v.as_ref()),Some(id));
+ assert!(browse_url("http://127.0.0.1:8096",id,"../bad",0,"","all","name").is_err());
+ assert!(browse_url("http://127.0.0.1:8096",id,id,100001,"","all","name").is_err());
  }
  #[test]fn safe_header(){let id="0123456789abcdef0123456789abcdef";assert!(header(id,Some("abc12345")).is_ok());assert!(header(id,Some("bad\"token")).is_err());assert!(header("bad",None).is_err());}
 }
