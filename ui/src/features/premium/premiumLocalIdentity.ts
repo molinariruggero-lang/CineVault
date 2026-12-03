@@ -16,3 +16,22 @@ export function localAvailabilityLabel(value:unknown,kind:"movie"|"tv"){
  default:return "Disponibilità locale non verificata";
  }
 }
+
+/** Bounded catalogue scan: cursor follows actual server rows, never filtered matches. */
+export async function scanLocalCandidates<T extends {id:string}>(names:readonly string[],read:(name:string,offset:number,limit:number)=>Promise<{items:readonly T[];total:number}>,matches:(row:T)=>boolean,cancelled:()=>boolean){
+ const found=new Map<string,T>();let partial=false;
+ for(const name of names){
+  let offset=0;
+  for(let page=0;page<3;page++){
+   if(cancelled())return {rows:[],partial:true,cancelled:true};
+   const result=await read(name,offset,30);
+   if(cancelled())return {rows:[],partial:true,cancelled:true};
+   if(!Number.isSafeInteger(result.total)||result.total<0||result.items.length>30)throw Error("Risposta archivio non valida.");
+   for(const row of result.items)if(matches(row))found.set(row.id,row);
+   offset+=result.items.length;
+   if(offset>=result.total)break;
+   if(!result.items.length||page===2){partial=true;break;}
+  }
+ }
+ return {rows:[...found.values()],partial,cancelled:false};
+}

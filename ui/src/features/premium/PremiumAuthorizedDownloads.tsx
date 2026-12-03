@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {Button} from "../../components/Button";
 import {Dialog} from "../../components/Dialog";
-import {routedExistingHashes,routeDownload,routingEnabled} from "../control/downloadRouting";
+import {captureDownloadRouting,routingEnabled} from "../control/downloadRouting";
 import {planAuthorized,sendAuthorized,summarizeAuthorized,REVIEWED_RESOURCES,MAX_AUTHORIZED_BATCH} from "./authorizedDownloadModel";
 import type {TransferResult} from "./authorizedDownloadModel";
 import type {PremiumTorrentItem} from "./premiumTorrentSearch";
@@ -14,7 +14,7 @@ export function PremiumAuthorizedDownloads({titles,onClose}:{titles:readonly Pre
  async function confirm(){
   if(lock.current||results||!plan.rows.length)return;
   lock.current=true;cancel.current=false;setBusy(true);setError("");setProgress(0);setStopping(false);
-  try{const existing=await routedExistingHashes();const output=await sendAuthorized(plan.rows,existing,routeDownload,()=>cancel.current,(done)=>{if(alive.current)setProgress(done);});if(alive.current)setResults(output);}
+  try{const routing=captureDownloadRouting();const existing=await routing.existingHashes();const output=await sendAuthorized(plan.rows,existing,routing.send,()=>cancel.current,(done)=>{if(alive.current)setProgress(done);});if(alive.current)setResults(output);}
   catch(e){if(alive.current)setError(e instanceof Error?e.message:String(e));}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
@@ -26,6 +26,7 @@ export function PremiumAuthorizedDownloads({titles,onClose}:{titles:readonly Pre
  {busy&&<div role="status"><progress className="w-full" max={plan.rows.length||1} value={progress} aria-label="Risorse elaborate"/><p>{progress}/{plan.rows.length} risorse elaborate. {stopping?"L'invio in corso potrebbe ancora essere accettato dal client.":"Verifica e invio controllato."}</p></div>}
  {!routingEnabled()&&<p>Configura qBittorrent e le cartelle Film/Serie TV nel Download Center.</p>}
  {plan.rows.map(r=><div key={r.hash} className="border-b border-line-section pb-2"><strong>{r.title.title}</strong><p>{r.resource.name} → {r.category} · {r.resource.rights}</p><a className="underline" href={r.resource.evidence} target="_blank" rel="noopener noreferrer">Prova dei diritti</a></div>)}
+ {plan.duplicates.length>0&&<details><summary>Titoli esclusi ({plan.duplicates.length})</summary>{plan.duplicates.map(t=><p key={t.kind+"|"+t.id}>{t.title} · duplicato o limite lotto</p>)}</details>}
  {plan.missing.map(t=><div key={t.kind+"|"+t.id}><strong>{t.title}</strong><p>Nessuna risorsa autorizzata verificata. <a className="underline" href={"https://www.themoviedb.org/"+t.kind+"/"+t.id+"/watch?locale=IT"} target="_blank" rel="noopener noreferrer">Disponibilità ufficiale tramite TMDB</a></p></div>)}
  {error&&<p role="alert">{error}</p>}
  {results&&<div role="status"><strong>{summarizeAuthorized(results).sent} accettati dal client, non necessariamente completati · {summarizeAuthorized(results).duplicate} duplicati · {summarizeAuthorized(results).failed} errori · {summarizeAuthorized(results).cancelled} annullati. In caso di timeout verifica il client prima di riprovare.</strong>{results.map(r=><p key={r.row.hash}>{r.row.title.title}: {r.state==="sent"?"Inviato":r.state==="duplicate"?"Già presente o già tentato nel lotto":r.state==="cancelled"?"Annullato":"Errore"} {r.error??""}</p>)}</div>}
