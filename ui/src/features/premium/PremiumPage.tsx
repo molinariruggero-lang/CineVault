@@ -14,9 +14,9 @@ import {addWatchTitle,readWatchlist,watchKey,WATCHLIST_STORE,watchlistBackup,rea
 import type {WatchTitle} from "./premiumWatchlist";
 import {defaultGenres,discoveryUrl,fetchMetadata} from "../torrents/tmdbCatalogueModel";
 import type {MediaType,BrowseSort,ReleaseWindow,BrowseFilters} from "../torrents/tmdbCatalogueModel";
-import {premiumNativeRequest,verifyPremiumCandidates} from "./premiumRequests";
+import {premiumNativeRequest,verifyPremiumCandidates,reconcilePremiumBatch} from "./premiumRequests";
 import {PremiumAuthorizedDownloads} from "./PremiumAuthorizedDownloads";
-import {SERVICES,SUBSCRIPTIONS,readSubscriptions,decodeProviders,serviceProviders,premiumDiscover,providerListUrl,decodePremiumPage,mergePremium,premiumKey,defaultOfferForService,OFFER_LABELS,premiumBatchEnd,filterPremiumCards,confirmedCatalogue,otherCatalogueServices,catalogueOverlap} from "./premiumModel";
+import {SERVICES,SUBSCRIPTIONS,readSubscriptions,decodeProviders,serviceProviders,premiumDiscover,providerListUrl,decodePremiumPage,premiumKey,defaultOfferForService,OFFER_LABELS,premiumBatchEnd,filterPremiumCards,confirmedCatalogue,otherCatalogueServices,catalogueOverlap} from "./premiumModel";
 import type {ServiceKey,Provider,PremiumItem,Monetization} from "./premiumModel";
 import {getPremiumSession,savePremiumSession,getPremiumScroll,savePremiumScroll,premiumEvidenceFresh,premiumEvidenceStart,PREMIUM_SESSION_TTL} from "./premiumNavigationSession";
 import {getPremiumQueue,savePremiumQueue,togglePremiumSelection,addPremiumSelection,queueKey,MAX_PREMIUM_SELECTION} from "./premiumSelectionQueue";
@@ -86,7 +86,7 @@ export function PremiumPage(){
    const lists=await Promise.all(kinds.map(async k=>{const cached=providerCache.current[k];if(cached&&premiumEvidenceFresh(cached.at))return [k,cached.rows] as const;const rows=decodeProviders(await request(providerListUrl(k),controller.signal));if(active.current===controller&&!controller.signal.aborted)providerCache.current[k]={at:Date.now(),rows};return [k,rows] as const;}));
    if(active.current!==controller||controller.signal.aborted)return;
    setProviders(old=>({...old,...Object.fromEntries(lists)}));
-   const out:PremiumItem[]=[];const nextLimits=append?{...limits.current}:{} as Partial<Record<MediaType,number>>;let totalPages=1,errors=0,excluded=0,scanned=0,lastPage=target;const batchEnd=premiumBatchEnd(target,Math.min(batchSize,3),!!query.trim());const covered:string[]=[];
+   let out:PremiumItem[]=[];const attempted=new Set<string>();const nextLimits=append?{...limits.current}:{} as Partial<Record<MediaType,number>>;let totalPages=1,errors=0,excluded=0,scanned=0,lastPage=target;const batchEnd=premiumBatchEnd(target,Math.min(batchSize,3),!!query.trim());const covered:string[]=[];
    for(const [k,list] of lists){
     const picked=serviceProviders(list,keys),ids=picked.map(p=>p.id);if(!ids.length)continue;
     covered.push((k==="movie"?"film":"serie")+" · "+picked.map(p=>p.name+" ["+p.id+"]").join(", "));const previousLimit=nextLimits[k];if(append&&previousLimit!==undefined&&target>previousLimit){totalPages=Math.max(totalPages,previousLimit);continue;}
@@ -97,13 +97,13 @@ export function PremiumPage(){
     nextLimits[k]=decoded.pages;totalPages=Math.max(totalPages,decoded.pages);lastPage=Math.max(lastPage,current);scanned+=decoded.items.length;
     const candidates=decoded.items.filter(p=>premiumCandidateMatches(p,genre,anime,score,f.year));
     const verified=await verifyPremiumCandidates(candidates,list,keys,monetization,request,controller.signal);
-    excluded+=verified.excluded;errors+=verified.errors;out.push(...verified.items);
+    excluded+=verified.excluded;errors+=verified.errors;for(const key of verified.attempted)attempted.add(key);out=reconcilePremiumBatch(out,verified.items,verified.attempted);
     }
    }
    if(active.current!==controller||controller.signal.aborted)return;
    if(!premiumEvidenceFresh(evidenceStart)){reset();providerCache.current={};setStatus("Verifica disponibilità scaduta durante il caricamento. Aggiorna il catalogo.");return;}
-   limits.current=nextLimits;setItems(old=>append?mergePremium(old,out):mergePremium([],out));setDisplayLimit(n=>Math.max(n,Math.min(200,target===1?out.length:n)));setPage(lastPage);setPages(totalPages);setChecked(evidenceStart);
-   setStatus(covered.length?("Copertura: "+covered.join(", ")+". Pagine "+target+"–"+lastPage+" di "+totalPages+". "+(scanned+" candidati esaminati; "+excluded+" senza offerta italiana corrispondente. ")+(errors?errors+" verifiche non riuscite: risultati parziali.":"")):"Nessuna delle piattaforme selezionate risulta nell'elenco della fonte per questo tipo.");
+   limits.current=nextLimits;setItems(old=>reconcilePremiumBatch(append?old:[],out,[...attempted]));setDisplayLimit(n=>Math.max(n,Math.min(200,target===1?out.length:n)));setPage(lastPage);setPages(totalPages);setChecked(evidenceStart);
+   setStatus(covered.length?("Copertura: "+covered.join(", ")+". Pagine "+target+"–"+lastPage+" di "+totalPages+". "+(scanned+" candidati esaminati; "+excluded+" senza offerta italiana corrispondente. ")+(errors?errors+" verifiche non riuscite: risultati parziali; le offerte non riconfermate sono escluse.":"")):"Nessuna delle piattaforme selezionate risulta nell'elenco della fonte per questo tipo.");
   }catch(e){if(active.current===controller)setError(controller.signal.aborted?"Tempo di attesa esaurito.":typeof e==="string"?e:e instanceof Error?e.message:"Errore TMDB.");}
   finally{window.clearTimeout(timeout);if(active.current===controller){if(controller.signal.aborted)setError("Tempo di attesa esaurito.");setBusy(false);active.current=null;}}
  }

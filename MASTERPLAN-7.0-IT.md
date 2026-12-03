@@ -22,3 +22,7 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 - Base CI UI 47173517778 e release 47173518312 riuscite; latest 6.0.0 verificata.
 - Premium: scadenza verifiche mentre la pagina resta aperta, al focus e al cambio visibilità; paginazione conserva timestamp della prima verifica, non lo rinnova; append scaduto riparte da pagina 1; cache provider rifiuta timestamp futuri. Se un lotto termina dopo la finestra, non viene presentato come fresco.
 - Tre test unitari aggiunti alla suite freshness esistente. CI nuovo da verificare. Nessuna modifica nativa, database, segreti, tag, build Windows o pubblicazione. Nessun test reale sui dispositivi dell'utente.
+
+## Registro ciclo 2 – 2026-12-03
+- CI ciclo 1 47211332203 verde; latest it-v6.0.0 verificata.
+- Correzione P0: conflitti nome/ID nelle offerte IT esclusi indipendentemente da ordine e tipo; una nuova verifica negativa o fallita invalida la precedente offerta positiva dello stesso film/serie durante la paginazione. Evidenze confermate sostituite integralmente, non sommate. Diagnostica UI chiarisce l'esclusione delle offerte non riconfermate. Tre test aggiunti alla suite richieste. Nuovo CI da verificare. Nessuna modifica alla release 6.0, DB, firma o APK; nessuna prova dispositivi reali o download reale.

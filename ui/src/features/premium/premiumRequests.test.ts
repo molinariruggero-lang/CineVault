@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from "vitest";
-import {premiumNativeRequest,verifyPremiumCandidates} from "./premiumRequests";
+import {premiumNativeRequest,verifyPremiumCandidates,reconcilePremiumBatch} from "./premiumRequests";
 import {premiumDiscover,confirmedCatalogue,decodeProviders,serviceProviders} from "./premiumModel";
 import type {PremiumItem} from "./premiumModel";
 const providers=[{id:8,name:"Netflix",logo:""},{id:119,name:"Amazon Prime Video",logo:""}];
@@ -45,5 +45,27 @@ describe("provider identity and duplicate evidence",()=>{
  const request=async()=>({id:1,results:{IT:{rent:[offer(8)]},US:{flatrate:[offer(8)]}}});
  const r=await verifyPremiumCandidates([item(1)],providers,["netflix"],"flatrate",request,new AbortController().signal);
  expect(r.items).toEqual([]);expect(r.excluded).toBe(1);
+ });
+});
+
+describe("reconciliation of conflicting and refreshed evidence",()=>{
+ it("rejects conflicting names in Italian offer rows regardless of order or offer type",async()=>{
+  for(const rows of [[offer(8),{provider_id:8,provider_name:"Amazon Prime Video"}],[{provider_id:8,provider_name:"Amazon Prime Video"},offer(8)]]){
+   const r=await verifyPremiumCandidates([item(1)],providers,["netflix"],"flatrate",async()=>({id:1,results:{IT:{flatrate:rows}}}),new AbortController().signal);
+   expect(r.items).toEqual([]);expect(r.attempted).toEqual(["movie|1"]);
+  }
+  const r=await verifyPremiumCandidates([item(1)],providers,["netflix"],"flatrate",async()=>({id:1,results:{IT:{flatrate:[offer(8)],rent:[{provider_id:8,provider_name:"Amazon Prime Video"}]}}}),new AbortController().signal);
+  expect(r.items).toEqual([]);
+ });
+ it("evicts old positive offers on negative evidence or request failure and preserves untouched titles",async()=>{
+  const signal=new AbortController().signal;
+  const first=await verifyPremiumCandidates([item(1),item(2),item(3)],providers,["netflix"],"flatrate",async(url)=>({id:Number(url.pathname.split("/")[3]),results:{IT:{flatrate:[offer(8)]}}}),signal);
+  const later=await verifyPremiumCandidates([item(1),item(2)],providers,["netflix"],"flatrate",async(url)=>{const id=Number(url.pathname.split("/")[3]);if(id===2)throw Error("offline");return {id,results:{IT:{flatrate:[offer(119)]}}};},signal);
+  expect(later.errors).toBe(1);expect(reconcilePremiumBatch(first.items,later.items,later.attempted).map(x=>x.item.id)).toEqual([3]);
+ });
+ it("replaces rather than accumulates old provider names and keeps film and series separate",()=>{
+  const movie={...item(1),providers:["Netflix","Amazon Prime Video"]},tv={...item(1),kind:"tv" as const};
+  const fresh={...item(1),providers:["Netflix"]};
+  expect(reconcilePremiumBatch([movie,tv],[fresh],["movie|1"])).toEqual([fresh,tv]);
  });
 });

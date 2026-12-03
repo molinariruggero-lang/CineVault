@@ -51,8 +51,9 @@ export function verifiedOffers(raw:unknown,ids:readonly number[],mode:Monetizati
  if(!raw||typeof raw!=="object")throw Error("Risposta disponibilità non valida.");
  const r=raw as Record<string,unknown>;if(r.id!==expectedId||!r.results||typeof r.results!=="object")throw Error("Disponibilità non verificabile.");
  const region=(r.results as Record<string,unknown>).IT;if(!region||typeof region!=="object")return [];
- const found=new Map<string,VerifiedOffer>();for(const k of mode?[mode]:OFFER_TYPES){const list=(region as Record<string,unknown>)[k];if(!Array.isArray(list))continue;for(const p of list){if(p&&typeof p==="object"&&ids.includes(p.provider_id)&&typeof p.provider_name==="string"&&p.provider_name.trim()){found.set(p.provider_id+"|"+k,{id:p.provider_id,name:p.provider_name,type:k});}}}
- return [...found.values()];
+ const found=new Map<string,VerifiedOffer>(),names=new Map<number,string>(),conflicts=new Set<number>();
+ for(const k of OFFER_TYPES){const list=(region as Record<string,unknown>)[k];if(!Array.isArray(list))continue;for(const p of list){if(p&&typeof p==="object"&&ids.includes(p.provider_id)&&typeof p.provider_name==="string"&&p.provider_name.trim()){const name=norm(p.provider_name),previous=names.get(p.provider_id);if(previous!==undefined&&previous!==name)conflicts.add(p.provider_id);names.set(p.provider_id,name);if(!mode||k===mode)found.set(p.provider_id+"|"+k,{id:p.provider_id,name:p.provider_name,type:k});}}}
+ return [...found.values()].filter(o=>!conflicts.has(o.id));
 }
 export const SUBSCRIPTIONS="cinevault.it.premium.subscriptions.v1";
 export function readSubscriptions(raw:unknown):ServiceKey[]{return Array.isArray(raw)?SERVICES.filter(s=>raw.includes(s.key)).map(s=>s.key):[];}
