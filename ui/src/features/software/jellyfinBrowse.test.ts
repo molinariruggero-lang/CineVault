@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult} from "./jellyfinModel";
+import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult,jellyfinBrowseCurrent} from "./jellyfinModel";
 const user="a".repeat(32),parent="b".repeat(32);
 const item=(id:string)=>({Id:id,Name:"Fixture",Type:"Movie",ProductionYear:2020});
 describe("Jellyfin library browsing",()=>{
@@ -22,6 +22,12 @@ describe("Jellyfin library browsing",()=>{
   expect(first.rows).toHaveLength(1);expect(first.offset).toBe(3);expect(first.more).toBe(true);
   const next=jellyfinPageResult(first.rows,readJellyfinPage({Items:[item(user),item(parent)],TotalRecordCount:5}),first.offset);
   expect(next.rows).toHaveLength(2);expect(next.offset).toBe(5);expect(next.more).toBe(false);
+ });
+ it("rejects stale, aborted or no-longer-authorized library responses",()=>{
+  const request={};expect(jellyfinBrowseCurrent(request,request,false,parent,[{id:parent}])).toBe(true);
+  expect(jellyfinBrowseCurrent({},request,false,parent,[{id:parent}])).toBe(false);
+  expect(jellyfinBrowseCurrent(request,request,true,parent,[{id:parent}])).toBe(false);
+  expect(jellyfinBrowseCurrent(request,request,false,parent,[{id:user}])).toBe(false);
  });
  it("stops on empty pages and does not invent an unknown total",()=>{
   const p=jellyfinPageResult([],readJellyfinPage({Items:[],TotalRecordCount:100}),0);

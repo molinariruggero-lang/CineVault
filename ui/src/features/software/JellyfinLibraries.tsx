@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {Button} from "../../components/Button";
 import {invoke} from "@tauri-apps/api/core";
-import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER} from "./jellyfinModel";
+import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER,jellyfinBrowseCurrent} from "./jellyfinModel";
 import type {JellyfinLibrary,JellyfinTitle,JellyfinBrowseFilter} from "./jellyfinModel";
 import {jellyfinDetailLink} from "./jellyfinLocalModel";
 
@@ -13,9 +13,11 @@ export function JellyfinLibraries({base,nativeSession}:{base:string;nativeSessio
  const [webRows,setRows]=useState<JellyfinLibrary[]|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const rows=nativeSession?.libraries??webRows;
  const active=useRef<AbortController|null>(null);
+ const latestRows=useRef(rows);latestRows.current=rows;
+ useEffect(()=>{if(selected&&!rows?.some(l=>l.id===selected)){active.current?.abort();active.current=null;setBusy(false);setSelected("");resetTitles();setMessage("La libreria non è più disponibile.");}},[rows,selected]);
  useEffect(()=>()=>{active.current?.abort();active.current=null;session.current=null;},[]);
  function resetTitles(){setTitles([]);setOffset(0);setTotal(null);setMore(false);}
- function cancel(){active.current?.abort();active.current=null;setBusy(false);setMessage("Richiesta annullata.");}
+ function cancel(){active.current?.abort();active.current=null;setBusy(false);setToken("");setMessage(nativeSession?"Risposta ignorata; il server potrebbe ancora elaborare la lettura.":"Richiesta annullata.");}
  async function get(auth:ReturnType<typeof jellyfinAuth>,path:string,c:AbortController){
   const response=await fetch(auth.base+path,{headers:auth.headers,signal:c.signal,credentials:"omit",redirect:"error",cache:"no-store"});
   if(!response.ok)throw Error(jellyfinHttpError(response.status));
@@ -34,14 +36,14 @@ export function JellyfinLibraries({base,nativeSession}:{base:string;nativeSessio
   finally{window.clearTimeout(timeout);if(active.current===c){active.current=null;setBusy(false);setToken("");}}
  }
  async function browse(parent:string,start:number,filter:JellyfinBrowseFilter){
-  const s=session.current;if((!s&&!nativeSession)||active.current)return;
+  const s=session.current;if((!s&&!nativeSession)||active.current||!rows?.some(l=>l.id===parent))return;
   const c=new AbortController();active.current=c;setBusy(true);setSelected(parent);setMessage("");
   if(start===0){resetTitles();setApplied({...filter});}
   const timeout=window.setTimeout(()=>{if(active.current===c){c.abort();setMessage("Tempo di attesa esaurito.");}},nativeSession?40000:15000);
   try{
    const raw=nativeSession?JSON.parse(await invoke<string>("jellyfin_local_browse",{address:base,device:nativeSession.device,parent,start,query:filter.query,kind:filter.kind,sort:filter.sort})):s?await get(s.auth,jellyfinItemsPath(s.user,parent,start,filter),c):null;
    const result=readJellyfinPage(raw);
-   if(active.current!==c||c.signal.aborted)return;
+   if(!jellyfinBrowseCurrent(active.current,c,c.signal.aborted,parent,latestRows.current??[]))return;
    const page=jellyfinPageResult(titles,result,start);
    setTitles(page.rows);setOffset(page.offset);setTotal(page.total);setMore(page.more);
    setMessage(result.received===0?"Nessun altro titolo restituito dal server.":"Catalogo letto in sola lettura.");

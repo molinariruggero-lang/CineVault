@@ -308,6 +308,8 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::backup_manual_ipc::library_backup_list,
             crate::backup_manual_ipc::library_backup_verify,
             crate::backup_manual_ipc::library_restore_stage,
+            crate::backup_manual_ipc::library_restore_pending,
+            crate::backup_manual_ipc::library_restore_cancel,
             crate::qbit_ipc::qbit_disconnect,
             crate::torrent_stream_ipc::torrent_latest,
             crate::torrent_stream_ipc::torrent_feed_lookup,

@@ -64,3 +64,8 @@ export function jellyfinPageResult(previous:readonly JellyfinTitle[],page:Return
  const more=page.received>0&&offset<=100000&&(page.total===null?page.received===JELLYFIN_PAGE_SIZE:offset<page.total);
  return {rows,offset,more,total:page.total};
 }
+
+/** A response is usable only for the active request and an accessible library. */
+export function jellyfinBrowseCurrent<T>(active:T|null,request:T,aborted:boolean,parent:string,libraries:readonly {id:string}[]){
+ return active===request&&!aborted&&libraries.some(l=>l.id===parent);
+}
