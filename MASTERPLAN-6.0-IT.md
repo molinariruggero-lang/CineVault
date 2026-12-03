@@ -75,3 +75,10 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 - Run 47150454287 fallito Windows/Linux. Linux: 149/150 test; tutti e quattro i nuovi test Jellyfin riusciti. Typecheck superato. Regressione nel contratto di readJellyfinTitles (campo aggiuntivo received).
 - Ripristinato il contratto originario {rows,total}; estratto readJellyfinPage per la nuova paginazione con conteggio delle righe raw. Esploratore e fixture aggiornati; aggiunto test di compatibilità esplicito, test storico ultimateRelease invariato. Nuovo CI da verificare.
 - Roadmap Evolution approvata come budget residuo indicativo di 150 interventi, non un conteggio di funzionalità consegnate: stabilità 20, grafica 25, Premium 20, videoteca 15, download 15, Jellyfin 15, player 15, Android 15, backup/sicurezza/release 10. Sostituisce il budget indicativo iniziale; restano validi i gate P0 e le regole di pubblicazione. Prima del nuovo sviluppo il CI deve tornare verde; nessuna release, build nativa o modifica alla base stabile.
+
+## Registro Evolution – pacchetto cumulativo funzionale 2026-12-03
+- CI correttivo 24ab91a riuscito Windows/Linux (47151275065). Nuovo pacchetto dopo gate verde.
+- Premium: rivalidazione identità/anno/diritti dichiarati/evidenza HTTPS senza credenziali e destinazione prima dell'invio; avanzamento del lotto, riepilogo per esito, limite esplicito, annullamento senza falsa promessa di interrompere invii già partiti. Nessuna risorsa reale aggiunta al registro.
+- Player: timeline accessibile con posizione, durata e tempo residuo, seek limitato alla durata, reset cambio parte e ritorno focus. Compatibilità codec e tracce native non dimostrate.
+- Videoteca: ordinamento analisi per titolo, anno o copie, percentuale di copertura esplicita solo con totale noto. Nessuna modifica ai file o al DB.
+- Quattro test aggiuntivi nelle suite esistenti; nuovo CI da verificare. Pacchetto parziale rispetto al budget 150, Android, backup e integrazioni native ancora aperti. Nessuna nuova build nativa, release, download reale o test dispositivi.

@@ -19,3 +19,12 @@ export function auditPage<T>(rows:readonly T[],page:number,size=100){
  const index=Math.max(0,Math.min(pages-1,Number.isFinite(page)?Math.floor(page):0));
  return {index,pages,items:rows.slice(index*safeSize,(index+1)*safeSize)};
 }
+
+export type AuditSort="title"|"year"|"copies";
+export function sortAudit(rows:readonly AuditRow[],sort:AuditSort){
+ return [...rows].sort((a,b)=>(sort==="year"?b.year-a.year:sort==="copies"?b.copies-a.copies:0)||a.title.localeCompare(b.title,"it")||a.id.localeCompare(b.id));
+}
+export function auditCoverage(checked:number,total:number){
+ if(!Number.isFinite(total)||total<=0||!Number.isFinite(checked)||checked<0)return null;
+ return Math.min(100,Math.round(checked/total*100));
+}

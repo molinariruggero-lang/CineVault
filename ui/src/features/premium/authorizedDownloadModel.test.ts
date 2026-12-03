@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from "vitest";
-import {planAuthorized,sendAuthorized,resourceHash} from "./authorizedDownloadModel";
+import {planAuthorized,sendAuthorized,resourceHash,summarizeAuthorized} from "./authorizedDownloadModel";
 import type {ReviewedResource} from "./authorizedDownloadModel";
 const film={kind:"movie" as const,id:1,title:"Fixture",year:"2020"};
 const series={...film,kind:"tv" as const};
@@ -27,6 +27,19 @@ describe("authorized batch, synthetic fixtures only",()=>{
   const rows=planAuthorized([film],[r]).rows;const send=vi.fn(async()=>true);
   const result=await sendAuthorized(rows.map(row=>({...row,resource:{...row.resource,magnet:"magnet:?xt=urn:btih:"+"b".repeat(40)}})),new Set(),send,()=>false);
   expect(result[0]?.state).toBe("failed");expect(send).not.toHaveBeenCalled();
+ });
+ it("revalidates evidence and destination immediately before sending",async()=>{
+  const row=planAuthorized([film],[r]).rows[0]!;
+  const send=vi.fn(async()=>true);
+  expect(planAuthorized([film],[{...r,evidence:"https://user:pass@example.invalid"}]).rows).toHaveLength(0);
+  const a=await sendAuthorized([{...row,category:"Serie TV"},{...row,resource:{...row.resource,year:"2021"}}],new Set(),send,()=>false);
+  expect(a.map(x=>x.state)).toEqual(["failed","failed"]);expect(send).not.toHaveBeenCalled();
+ });
+ it("reports progress and counts across accepted and cancelled entries",async()=>{
+  const rows=planAuthorized([film,series],[r,{...r,kind:"tv",magnet:"magnet:?xt=urn:btih:"+"b".repeat(40)}]).rows;
+  let cancel=false;const progress=vi.fn();const send=vi.fn(async()=>{cancel=true;return true;});
+  const result=await sendAuthorized(rows,new Set(),send,()=>cancel,progress);
+  expect(progress.mock.calls).toEqual([[1,2],[2,2]]);expect(summarizeAuthorized(result)).toEqual({sent:1,duplicate:0,failed:0,cancelled:1});
  });
  it("skips existing, reports errors and cancels without network",async()=>{
   const rows=planAuthorized([film],[r]).rows,send=vi.fn(async()=>true);

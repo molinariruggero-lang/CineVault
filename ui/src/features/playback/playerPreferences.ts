@@ -20,3 +20,14 @@ export function partKey(id:string){return "drlode.resume.part.v1."+id;}
 export function isShortcutTarget(target:EventTarget|null){
  return target instanceof Element&&!!target.closest("input,textarea,select,button,a,[contenteditable=true],[role=button],video");
 }
+
+export function formatPlaybackTime(seconds:number){
+ if(!Number.isFinite(seconds)||seconds<0)return "—";
+ const s=Math.floor(seconds),h=Math.floor(s/3600),min=Math.floor(s/60)%60,sec=s%60;
+ return (h?h+":"+String(min).padStart(2,"0"):String(min))+":"+String(sec).padStart(2,"0");
+}
+export function playbackTimeline(current:number,duration:number){
+ if(!Number.isFinite(duration)||duration<=0)return null;
+ const position=Number.isFinite(current)?Math.min(duration,Math.max(0,current)):0;
+ return {position,duration,remaining:duration-position};
+}
