@@ -47,3 +47,8 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 - Anteprima singola e multipla dei download autorizzati, corrispondenza TMDB/tipo/anno, deduplicazione hash, controllo elenco qBittorrent, invio sequenziale nelle cartelle configurate e riepilogo. Registro delle risorse revisionate volutamente vuoto finché non esistono prove reali; nessun download possibile da abbonamento. Supporto iniziale magnet BTIH esadecimale; file torrent e verifica file locali ancora aperti.
 - Miglioramento visivo della testata e schede Premium. Restyling globale, Jellyfin, player, backup e Android rimangono aperti.
 - Nuovi test inclusi in preview-validation; risultato CI del pacchetto ancora da verificare. Nessuna build nativa o pubblicazione richiesta.
+
+## Registro P0 – isolamento sessione, 2026-12-03
+- Base 489a319: CI Windows/Linux riuscito (47046261899).
+- Ripristino sessione Premium limitato a evidenze native fresche (10 minuti); in modalità browser non ripristina risultati legati alla credenziale non conservata. Filtri e navigazione conservati. Cache provider aggiornata solo dalla richiesta ancora attiva; cambio tipo offerta ricarica il catalogo selezionato.
+- Test fixture per scadenza, orologio arretrato e credenziali browser. CI nuovo da verificare; nessuna prova sul dispositivo reale, nessuna build nativa o release.
