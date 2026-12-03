@@ -1,23 +1,75 @@
 import {useEffect,useRef,useState} from "react";
 import {Button} from "../../components/Button";
-import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinTitles} from "./jellyfinModel";
-import type {JellyfinLibrary,JellyfinTitle} from "./jellyfinModel";
+import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinTitles,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER} from "./jellyfinModel";
+import type {JellyfinLibrary,JellyfinTitle,JellyfinBrowseFilter} from "./jellyfinModel";
+import {jellyfinDetailLink} from "./jellyfinLocalModel";
+
 export function JellyfinLibraries({base}:{base:string}){
- const [token,setToken]=useState("");const [selected,setSelected]=useState("");const [titles,setTitles]=useState<JellyfinTitle[]>([]);const [offset,setOffset]=useState(0);const [total,setTotal]=useState<number|null>(null);const session=useRef<{user:string;auth:ReturnType<typeof jellyfinAuth>}|null>(null);const [rows,setRows]=useState<JellyfinLibrary[]|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const active=useRef<AbortController|null>(null);
- useEffect(()=>()=>{active.current?.abort();active.current=null;},[]);
+ const [token,setToken]=useState(""),[selected,setSelected]=useState(""),[titles,setTitles]=useState<JellyfinTitle[]>([]);
+ const [offset,setOffset]=useState(0),[total,setTotal]=useState<number|null>(null),[more,setMore]=useState(false);
+ const [draft,setDraft]=useState<JellyfinBrowseFilter>(DEFAULT_JELLYFIN_FILTER),[applied,setApplied]=useState<JellyfinBrowseFilter>(DEFAULT_JELLYFIN_FILTER);
+ const session=useRef<{user:string;auth:ReturnType<typeof jellyfinAuth>}|null>(null);
+ const [rows,setRows]=useState<JellyfinLibrary[]|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ const active=useRef<AbortController|null>(null);
+ useEffect(()=>()=>{active.current?.abort();active.current=null;session.current=null;},[]);
+ function resetTitles(){setTitles([]);setOffset(0);setTotal(null);setMore(false);}
+ function cancel(){active.current?.abort();active.current=null;setBusy(false);setMessage("Richiesta annullata.");}
+ async function get(auth:ReturnType<typeof jellyfinAuth>,path:string,c:AbortController){
+  const response=await fetch(auth.base+path,{headers:auth.headers,signal:c.signal,credentials:"omit",redirect:"error",cache:"no-store"});
+  if(!response.ok)throw Error(jellyfinHttpError(response.status));
+  return response.json();
+ }
  async function connect(){
-  active.current?.abort();const c=new AbortController();active.current=c;setBusy(true);setMessage("");setRows(null);session.current=null;setTitles([]);setSelected("");
+  active.current?.abort();const c=new AbortController();active.current=c;setBusy(true);setMessage("");setRows(null);session.current=null;resetTitles();setSelected("");
+  setDraft(DEFAULT_JELLYFIN_FILTER);setApplied(DEFAULT_JELLYFIN_FILTER);
   const timeout=window.setTimeout(()=>c.abort(),15000);
   try{
    const auth=jellyfinAuth(base,token);
-   async function get(path:string){const response=await fetch(auth.base+path,{headers:auth.headers,signal:c.signal,credentials:"omit",redirect:"error",cache:"no-store"});if(!response.ok)throw Error(jellyfinHttpError(response.status));return response.json();}
-   const id=readJellyfinUser(await get("/Users/Me"));
-   const result=readJellyfinLibraries(await get("/UserViews?userId="+encodeURIComponent(id)));
+   const id=readJellyfinUser(await get(auth,"/Users/Me",c));
+   const result=readJellyfinLibraries(await get(auth,"/UserViews?userId="+encodeURIComponent(id),c));
    if(active.current===c&&!c.signal.aborted){session.current={user:id,auth};setRows(result);setMessage("Librerie lette senza modifiche al server.");}
   }catch(e){if(active.current===c)setMessage(c.signal.aborted?"Tempo di attesa esaurito.":e instanceof Error?e.message:"Connessione non riuscita.");}
   finally{window.clearTimeout(timeout);if(active.current===c){active.current=null;setBusy(false);setToken("");}}
  }
- async function browse(parent:string,start=0){const s=session.current;if(!s||busy)return;const c=new AbortController();active.current=c;setBusy(true);setSelected(parent);setMessage("");if(start===0){setTitles([]);setOffset(0);setTotal(null);}const timeout=window.setTimeout(()=>c.abort(),15000);try{const response=await fetch(s.auth.base+jellyfinItemsPath(s.user,parent,start),{headers:s.auth.headers,signal:c.signal,credentials:"omit",redirect:"error",cache:"no-store"});if(!response.ok)throw Error(jellyfinHttpError(response.status));const result=readJellyfinTitles(await response.json());if(active.current===c){setTitles(old=>start===0?result.rows:[...new Map([...old,...result.rows].map(r=>[r.id,r])).values()]);setTotal(result.total);setOffset(start+100);setMessage("Catalogo letto in sola lettura.");}}catch(e){if(active.current===c)setMessage(c.signal.aborted?"Tempo di attesa esaurito.":e instanceof Error?e.message:"Errore libreria.");}finally{window.clearTimeout(timeout);if(active.current===c){active.current=null;setBusy(false);}}}
- function disconnect(){session.current=null;setTitles([]);setSelected("");active.current?.abort();active.current=null;setBusy(false);setRows(null);setToken("");setMessage("Sessione locale chiusa.");}
- return <section className="flex max-w-[650px] flex-col gap-3 rounded-xl border border-line-section p-4"><h2 className="font-semibold text-[18px]">Librerie del server</h2><p className="text-text-muted">Usa un token utente Jellyfin. Il token resta solo in memoria per la sessione corrente; viene eliminato alla disconnessione o quando lasci la pagina. Può essere necessario abilitare l'origine dell'app nelle impostazioni CORS del server.</p><form className="flex flex-wrap items-end gap-2" onSubmit={e=>{e.preventDefault();void connect();}}><label>Token utente <input className="rounded border border-line-section bg-surface-card px-2 py-1" type="password" autoComplete="off" maxLength={512} value={token} onChange={e=>setToken(e.target.value)}/></label><Button type="submit" disabled={busy||!token.trim()}>{busy?"Connessione…":"Leggi librerie"}</Button><Button onClick={disconnect}>Disconnetti</Button></form>{message&&<p role="status">{message}</p>}{rows&&<><strong>{rows.length} librerie</strong>{rows.map(r=><div key={r.id} className="flex justify-between gap-2 border-b border-line-section py-2"><span>{r.name}</span><span className="text-text-muted">{r.type||"Raccolta"}</span><Button size="sm" disabled={busy} onClick={()=>void browse(r.id)}>Sfoglia</Button></div>)}</>}{selected&&<><h3 className="font-semibold">Titoli · {titles.length}{total===null?"":" / "+total}</h3>{titles.map(t=><div key={t.id} className="flex gap-2 justify-between"><span>{t.name} · {t.year??"Anno non noto"}</span><a className="underline" href={base+"/web/index.html#!/details?id="+encodeURIComponent(t.id)} target="_blank" rel="noopener noreferrer">Apri nel client</a></div>)}{total!==null&&offset<total&&<Button disabled={busy} onClick={()=>void browse(selected,offset)}>Altri titoli</Button>}</>}</section>;
+ async function browse(parent:string,start:number,filter:JellyfinBrowseFilter){
+  const s=session.current;if(!s||active.current)return;
+  const c=new AbortController();active.current=c;setBusy(true);setSelected(parent);setMessage("");
+  if(start===0){resetTitles();setApplied({...filter});}
+  const timeout=window.setTimeout(()=>c.abort(),15000);
+  try{
+   const result=readJellyfinTitles(await get(s.auth,jellyfinItemsPath(s.user,parent,start,filter),c));
+   if(active.current!==c||c.signal.aborted)return;
+   const page=jellyfinPageResult(titles,result,start);
+   setTitles(page.rows);setOffset(page.offset);setTotal(page.total);setMore(page.more);
+   setMessage(result.received===0?"Nessun altro titolo restituito dal server.":"Catalogo letto in sola lettura.");
+  }catch(e){if(active.current===c)setMessage(c.signal.aborted?"Tempo di attesa esaurito.":e instanceof Error?e.message:"Errore libreria.");}
+  finally{window.clearTimeout(timeout);if(active.current===c){active.current=null;setBusy(false);}}
+ }
+ function disconnect(){session.current=null;resetTitles();setSelected("");active.current?.abort();active.current=null;setBusy(false);setRows(null);setToken("");setMessage("Sessione locale chiusa.");}
+ const field="rounded border border-line-section bg-surface-card px-2 py-1 text-text";
+ const current=rows?.find(r=>r.id===selected);
+ const dirty=draft.query!==applied.query||draft.kind!==applied.kind||draft.sort!==applied.sort;
+ return <section className="dl-cinema-shelf flex flex-col gap-3">
+ <header><h2 className="font-semibold text-[22px]">Esplora librerie Jellyfin</h2><p className="text-text-muted">Ricerca nel catalogo del server, in sola lettura. Token utente conservato solo in memoria; può essere necessario configurare CORS.</p></header>
+ <form className="flex flex-wrap items-end gap-2" onSubmit={e=>{e.preventDefault();void connect();}}>
+ <label>Token utente <input className={field} type="password" autoComplete="off" maxLength={512} value={token} disabled={busy} onChange={e=>setToken(e.target.value)}/></label>
+ <Button type="submit" disabled={busy||!token.trim()}>Leggi librerie</Button>
+ <Button onClick={disconnect}>Disconnetti</Button>{busy&&<Button onClick={cancel}>Annulla richiesta</Button>}
+ </form>
+ {message&&<p role="status">{message}</p>}
+ {rows&&<><h3 className="font-semibold">{rows.length} librerie</h3><div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">{rows.map(r=><Button key={r.id} disabled={busy} variant={selected===r.id?"primary":"default"} aria-pressed={selected===r.id} onClick={()=>void browse(r.id,0,draft)}>{r.name} · {r.type||"Raccolta"}</Button>)}</div></>}
+ {selected&&<>
+ <h3 className="font-semibold text-lg">{current?.name??"Titoli"} · {titles.length}{total===null?" / totale non noto":" / "+total}</h3>
+ <form className="flex flex-wrap gap-2 items-end" onSubmit={e=>{e.preventDefault();void browse(selected,0,draft);}}>
+ <label>Cerca nel server <input className={field} maxLength={200} disabled={busy} value={draft.query} onChange={e=>setDraft(d=>({...d,query:e.target.value}))}/></label>
+ <label>Tipo <select className={field} disabled={busy} value={draft.kind} onChange={e=>setDraft(d=>({...d,kind:e.target.value as JellyfinBrowseFilter["kind"]}))}><option value="all">Film e serie</option><option value="Movie">Film</option><option value="Series">Serie TV</option></select></label>
+ <label>Ordina <select className={field} disabled={busy} value={draft.sort} onChange={e=>setDraft(d=>({...d,sort:e.target.value as JellyfinBrowseFilter["sort"]}))}><option value="name">Titolo</option><option value="recent">Ultimi aggiunti</option><option value="year">Anno</option></select></label>
+ <Button type="submit" disabled={busy}>Applica filtri</Button><Button disabled={busy} onClick={()=>{setDraft(DEFAULT_JELLYFIN_FILTER);void browse(selected,0,DEFAULT_JELLYFIN_FILTER);}}>Azzera</Button>
+ </form>
+ {dirty&&<p>Filtri modificati: premi Applica. I risultati mostrati appartengono alla ricerca precedente.</p>}
+ <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(210px,1fr))]" aria-busy={busy}>{titles.map(t=><article key={t.id} className="rounded-xl border border-line-section bg-surface-card p-3 flex flex-col gap-2"><strong className="break-words">{t.name}</strong><span className="text-text-muted">{t.type==="Movie"?"Film":"Serie TV"} · {t.year??"Anno non noto"}</span><a className="underline" href={jellyfinDetailLink(base,t.id)} target="_blank" rel="noopener noreferrer">Apri nel client Jellyfin</a></article>)}</div>
+ {!busy&&!titles.length&&<p>Nessun titolo caricato per questa selezione.</p>}
+ {more&&<Button disabled={busy||dirty} onClick={()=>void browse(selected,offset,applied)}>Carica altri titoli</Button>}
+ </>}
+ </section>;
 }

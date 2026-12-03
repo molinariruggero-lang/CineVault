@@ -34,14 +34,27 @@ export function readJellyfinLibraries(raw:unknown):JellyfinLibrary[]{
 }
 
 export interface JellyfinTitle {id:string;name:string;year:number|null;type:string;}
-export function jellyfinItemsPath(user:string,parent:string,start=0){
+export type JellyfinBrowseFilter={query:string;kind:"all"|"Movie"|"Series";sort:"name"|"recent"|"year"};
+export const DEFAULT_JELLYFIN_FILTER:JellyfinBrowseFilter={query:"",kind:"all",sort:"name"};
+export const JELLYFIN_PAGE_SIZE=100;
+export function jellyfinItemsPath(user:string,parent:string,start=0,filter:JellyfinBrowseFilter=DEFAULT_JELLYFIN_FILTER){
  if(!/^[a-f0-9-]{32,36}$/i.test(user)||!/^[a-f0-9-]{32,36}$/i.test(parent)||!Number.isSafeInteger(start)||start<0||start>100000)throw Error("Parametri libreria non validi.");
- return "/Items?"+new URLSearchParams({userId:user,parentId:parent,recursive:"true",includeItemTypes:"Movie,Series",sortBy:"SortName",startIndex:String(start),limit:"100"}).toString();
+ if(!["all","Movie","Series"].includes(filter.kind)||!["name","recent","year"].includes(filter.sort)||filter.query.length>200)throw Error("Filtri libreria non validi.");
+ const params=new URLSearchParams({userId:user,parentId:parent,recursive:"true",includeItemTypes:filter.kind==="all"?"Movie,Series":filter.kind,sortBy:filter.sort==="recent"?"DateCreated":filter.sort==="year"?"ProductionYear,SortName":"SortName",startIndex:String(start),limit:String(JELLYFIN_PAGE_SIZE)});
+ if(filter.sort!=="name")params.set("sortOrder","Descending");
+ if(filter.query.trim())params.set("searchTerm",filter.query.trim());
+ return "/Items?"+params.toString();
 }
 export function readJellyfinTitles(raw:unknown){
  if(!raw||typeof raw!=="object"||!("Items" in raw)||!Array.isArray(raw.Items)||raw.Items.length>100)throw Error("Risposta titoli non valida.");
  const rows:JellyfinTitle[]=[];const seen=new Set<string>();
  for(const v of raw.Items){if(!v||typeof v!=="object"||typeof v.Id!=="string"||!/^[a-f0-9-]{32,36}$/i.test(v.Id)||seen.has(v.Id)||typeof v.Name!=="string"||!["Movie","Series"].includes(v.Type))continue;seen.add(v.Id);rows.push({id:v.Id,name:v.Name.slice(0,200),year:Number.isInteger(v.ProductionYear)&&v.ProductionYear>=1870&&v.ProductionYear<=2100?v.ProductionYear:null,type:v.Type});}
  const total="TotalRecordCount" in raw&&typeof raw.TotalRecordCount==="number"&&Number.isSafeInteger(raw.TotalRecordCount)&&raw.TotalRecordCount>=0?raw.TotalRecordCount:null;
- return {rows,total};
+ return {rows,total,received:raw.Items.length};
+}
+export function jellyfinPageResult(previous:readonly JellyfinTitle[],page:ReturnType<typeof readJellyfinTitles>,start:number){
+ const rows=[...new Map([...(start===0?[]:previous),...page.rows].map(row=>[row.id,row])).values()];
+ const offset=start+page.received;
+ const more=page.received>0&&offset<=100000&&(page.total===null?page.received===JELLYFIN_PAGE_SIZE:offset<page.total);
+ return {rows,offset,more,total:page.total};
 }

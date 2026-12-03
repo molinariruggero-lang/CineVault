@@ -64,3 +64,9 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 - CI base 3437ab2 riuscito (47101878077). Nuova navigazione a tre gruppi Cinema e TV, Download e PC, Gestione archivio, condivisa da pannello e drawer. Mantiene destinazioni, conteggi, esclusioni native e modalità metadata-only; nessuna modifica alle route o ai dati.
 - Scaffali cinema con controlli direzionali basati sullo scroll reale, aggiornamento al resize, focus da tastiera, contatori mostrati/totali e layout adattivo. Stili su token esistenti, rispetto del movimento ridotto.
 - Sei test unitari aggiunti al CI UI; risultato del pacchetto da verificare. Nessuna prova visuale sul PC reale. Nessuna release/build nativa. Registro sorgenti autorizzate ancora vuoto.
+
+## Registro Jellyfin – 2026-12-03
+- CI base f32bbb7 riuscito Windows/Linux (47102704582).
+- Esplorazione librerie tramite token utente con ricerca server-side, filtri Film/Serie e ordinamento titolo/anno/data aggiunta; paginazione su righe effettivamente ricevute, deduplicazione, arresto su pagina vuota, totale ignoto esplicito, protezione contro richieste annullate e filtri non ancora applicati.
+- Interfaccia a schede e testata cinema; nessuna modifica alle credenziali protette, agli endpoint nativi, al database o al server. Quattro test fixture aggiunti al CI.
+- Funziona sul percorso autenticato via token, ancora soggetto a CORS; browsing nativo e riconciliazione ID restano aperti. Nessun test su ROGER o dispositivi reali, nessuna build nativa o pubblicazione. Registro autorizzato Premium invariato e vuoto.
