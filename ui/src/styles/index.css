@@ -37,3 +37,10 @@
 .dl-cinema-stat{border-radius:14px;background:linear-gradient(135deg,var(--surface-card),var(--surface-well));}
 [data-testid="sidebar-panel"] [aria-current="page"]{box-shadow:inset 3px 0 var(--gold);}
 @media (prefers-reduced-motion:reduce){.dl-cinema-rail{scroll-snap-type:none;}}
+
+/* Dr.Lode 6.0: grouped navigation, responsive shelves and existing theme tokens. */
+.dl-cinema-nav-group+.dl-cinema-nav-group{border-top:1px solid var(--line-section);padding-top:8px;}
+.dl-cinema-nav-label{font-size:11px;font-weight:600;letter-spacing:.065em;text-transform:uppercase;padding:4px 10px 6px;}
+.dl-cinema-navigation{padding-block:6px;}
+.dl-cinema-rail:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:8px;}
+@media (hover:none){.dl-cinema-poster:hover{transform:none;filter:none;}}

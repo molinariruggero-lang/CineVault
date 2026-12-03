@@ -37,6 +37,7 @@ import type { Platform } from "./platform";
 import { useMetadataOnly } from "../settings/metadataOnly";
 import { useBackForwardInput } from "./backForward";
 import { destinationOf } from "./destinations";
+import { cinemaNavigation } from "./cinemaNavigation";
 import type { Destination } from "./destinations";
 import { DriveMeters } from "./DriveMeters";
 import { useNavCounts } from "./navCounts";
@@ -146,6 +147,7 @@ export function SidebarPanel({ platform, variant = "panel" }: SidebarPanelProps)
   const metadataOnly = useMetadataOnly();
   const targets = NAV.filter(target=>(!metadataOnly||target.id!=="rename")&&(target.id!=="security"||isTauri()));
   const tipSide = collapsed ? "right" : "top";
+  const groups = cinemaNavigation(targets);
 
   const countOf = (id: NavTarget["id"]): { count?: number | string; tone?: "warn" } => {
     if (id === "scrape" && counts.scrape > 0) return { count: counts.scrape };
@@ -212,25 +214,22 @@ export function SidebarPanel({ platform, variant = "panel" }: SidebarPanelProps)
         )}
       </div>
 
-      <ul className={cx("m-0 flex list-none flex-col gap-0.5 p-0", collapsed && "items-center")}>
-        {targets.map((target) => {
-          const { count, tone } = countOf(target.id);
-          return (
-            <li key={target.id} className={collapsed ? undefined : "w-full"}>
-              <NavItem
-                as={Link}
-                to={target.to}
-                icon={target.icon}
-                label={t(target.label)}
-                active={active === target.id}
-                count={count}
-                countTone={tone}
-                collapsed={collapsed}
-              />
-            </li>
-          );
-        })}
-      </ul>
+      <div className="dl-cinema-navigation flex flex-col gap-2">
+        {groups.map(group=>(
+          <section key={group.id} aria-label={group.label} className="dl-cinema-nav-group">
+            {!collapsed&&<h2 className="dl-cinema-nav-label">{group.label}</h2>}
+            <ul className={cx("m-0 flex list-none flex-col gap-0.5 p-0", collapsed && "items-center")}>
+              {group.targets.map(target=>{
+                const {count,tone}=countOf(target.id);
+                return <li key={target.id} className={collapsed?undefined:"w-full"}>
+                  <NavItem as={Link} to={target.to} icon={target.icon} label={t(target.label)}
+                    active={active===target.id} count={count} countTone={tone} collapsed={collapsed}/>
+                </li>;
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       <DriveMeters drives={drives} collapsed={collapsed} />
 

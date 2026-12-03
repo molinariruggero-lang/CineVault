@@ -59,3 +59,8 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 
 ## Registro P0 – sicurezza invii, 2026-12-03
 - CI 47072024168 riuscito Windows/Linux. Controllo hash immediatamente prima dell’invio; nessun secondo tentativo dello stesso hash nel lotto dopo errore ambiguo, con messaggio esplicito. Test simulati per timeout e magnet modificato dopo anteprima. Registro autorizzato ancora vuoto; nessun trasferimento reale. Nuovo CI da verificare.
+
+## Registro UI cinema – 2026-12-03
+- CI base 3437ab2 riuscito (47101878077). Nuova navigazione a tre gruppi Cinema e TV, Download e PC, Gestione archivio, condivisa da pannello e drawer. Mantiene destinazioni, conteggi, esclusioni native e modalità metadata-only; nessuna modifica alle route o ai dati.
+- Scaffali cinema con controlli direzionali basati sullo scroll reale, aggiornamento al resize, focus da tastiera, contatori mostrati/totali e layout adattivo. Stili su token esistenti, rispetto del movimento ridotto.
+- Sei test unitari aggiunti al CI UI; risultato del pacchetto da verificare. Nessuna prova visuale sul PC reale. Nessuna release/build nativa. Registro sorgenti autorizzate ancora vuoto.
