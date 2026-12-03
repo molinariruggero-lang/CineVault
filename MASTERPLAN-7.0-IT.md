@@ -1,0 +1,24 @@
+# Dr.Lode Videoteca 7.0 – Cinema Evolution
+Base stabile: it-v6.0.0 (5f81222ef20b7f06c84c541af659e5ed218f01b0). Ramo di lavoro: drlode-6-preview, mantenuto per compatibilità CI; nessuna modifica al tag stabile. Versione binaria invariata fino al rilascio autorizzato.
+## P0 – Affidabilità Premium e archivio (25)
+- Separare piattaforme e tipi offerta IT, controllare evidenze anche durante paginazione e cambio sessione, evitare risultati obsoleti; test Netflix/Prime distinti e sovrapposti, errori parziali e cancellazione.
+- Diagnostica leggibile per provider, filtri e data di verifica; confronto con fonte autorizzata, mai promettere cataloghi completi.
+- Riconciliare titoli TMDB/tipo/anno con archivio locale e Jellyfin; distinguere identità confermata, file presente e tracce audio ignote.
+## P1 – Cinema UI e accessibilità (20)
+- Home con scaffali dinamici, navigazione per genere, ricerca globale, schede coerenti, layout adattivo, focus tastiera, contrasto e movimento ridotto.
+- Ridurre interazioni inutili, stati vuoti/errore/annullamento; misurare rendering e memoria.
+## P1 – Jellyfin e player (20)
+- Riconciliazione ID e librerie, anteprima sincronizzazione progressi opt-in, conflitti, revoca; nessuna cancellazione automatica.
+- Tracce audio/sottotitoli, ripresa multipart, capitoli, fallback VLC/MPV configurabile e test codec.
+## P1 – Download autorizzati (10)
+- Registro risorse con evidenza di distribuzione verificabile, supporto file torrent validati, deduplicazione locale e qBittorrent, limiti coda e riepilogo. Nessuna autorizzazione dedotta da abbonamenti. Fixture senza download reale.
+## P1 – Prestazioni, backup, sicurezza e release (15)
+- Benchmark avvio, scansioni, memoria e CPU; paginazione e annullamento; backup verificato e upgrade SQLite 6→7 con dati sintetici, firma Ed25519 e checksum invariati.
+- Nessuna pubblicazione senza approvazione esplicita e gate verdi; nessuna build nativa duplicata, max una al giorno, budget runner.
+## P2 – Android separato (10)
+- Client locale/HTTPS con credenziali protette, librerie, ricerca, ripresa, player e APK verificabile; no porte esposte automaticamente.
+Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità consegnate. Conservare DB e identità app. Un commit cumulativo per ciclo; prima correggere CI falliti. Nessun test su dispositivi reali dichiarato senza esecuzione.
+## Registro ciclo 1 – 2026-12-03
+- Base CI UI 47173517778 e release 47173518312 riuscite; latest 6.0.0 verificata.
+- Premium: scadenza verifiche mentre la pagina resta aperta, al focus e al cambio visibilità; paginazione conserva timestamp della prima verifica, non lo rinnova; append scaduto riparte da pagina 1; cache provider rifiuta timestamp futuri. Se un lotto termina dopo la finestra, non viene presentato come fresco.
+- Tre test unitari aggiunti alla suite freshness esistente. CI nuovo da verificare. Nessuna modifica nativa, database, segreti, tag, build Windows o pubblicazione. Nessun test reale sui dispositivi dell'utente.

@@ -9,8 +9,15 @@ export function emptyPremiumSession():PremiumSession{return {watchMode:false,wat
 let session=emptyPremiumSession();
 let scroll={catalogue:0,watch:0};
 export const PREMIUM_SESSION_TTL=10*60*1000;
+export function premiumEvidenceFresh(checked:number|null,now=Date.now()){
+ return checked!==null&&Number.isFinite(checked)&&Number.isFinite(now)&&now>=checked&&now-checked<PREMIUM_SESSION_TTL;
+}
+// A paginated result retains the age of its oldest batch, not the newest page.
+export function premiumEvidenceStart(previous:number|null,started:number,append:boolean){
+ return append&&premiumEvidenceFresh(previous,started)?previous!:started;
+}
 export function getPremiumSession(now=Date.now(),native=true):PremiumSession{
- if(native&&session.checked!==null&&now>=session.checked&&now-session.checked<PREMIUM_SESSION_TTL)return session;
+ if(native&&premiumEvidenceFresh(session.checked,now))return session;
  // Keep navigation and filters, never restore stale evidence or browser credential-bound results.
  return {...session,providers:{},items:[],pages:1,page:0,error:"",status:"",checked:null,limits:{}};
 }

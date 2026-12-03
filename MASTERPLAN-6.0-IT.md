@@ -109,3 +109,6 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 
 ## Registro rilascio Windows 6.0.0 – 2026-12-03
 - Approvazione esplicita del proprietario alla pubblicazione dopo i gate. Base f02ea18: CI Windows/Linux 47168565549 verde; precedente build nativa 47154500785 verde. Pacchetto release coordinato nei manifest e lock Cargo, pipeline derivata dalla 5.0 con suite P0 aggiornata, test Rust e rigenerazione binding sul runner, installazione e upgrade da installer 5.0 verificato con fixture SQLite. Firma Ed25519 e confronto chiave invariati. Build firmata distinta dalla precedente validazione nativa; richiesta esplicita di rilascio immediato. Nessuna modifica alla release 5.0. Pubblicazione 6.0 condizionata a tutti i gate e al ramo immutato. Test sul PC reale, APK e risorse autorizzate reali ancora aperti. Esito da verificare.
+
+## Chiusura 6.0 – 2026-12-03
+- CI 47173517778 e release firmata 47173518312 riuscite; tag it-v6.0.0 e latest verificati, installazione e upgrade con fixture SQLite riusciti. Sviluppo successivo in MASTERPLAN-7.0-IT.md; tag stabile immutato.

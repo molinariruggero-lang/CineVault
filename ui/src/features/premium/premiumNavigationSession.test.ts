@@ -1,5 +1,5 @@
 import {afterEach,describe,expect,it} from "vitest";
-import {clearPremiumSession,emptyPremiumSession,getPremiumSession,savePremiumSession,PREMIUM_SESSION_TTL} from "./premiumNavigationSession";
+import {clearPremiumSession,emptyPremiumSession,getPremiumSession,savePremiumSession,PREMIUM_SESSION_TTL,premiumEvidenceFresh,premiumEvidenceStart} from "./premiumNavigationSession";
 afterEach(clearPremiumSession);
 describe("premium navigation freshness",()=>{
  it("restores fresh native selection but not expired or future evidence",()=>{
@@ -15,5 +15,23 @@ describe("premium navigation freshness",()=>{
   savePremiumSession({...emptyPremiumSession(),checked:1000,page:2,status:"old"});
   expect(getPremiumSession(1001,false).checked).toBeNull();
   expect(getPremiumSession(1001,false).status).toBe("");
+ });
+});
+
+describe("premium catalogue pagination freshness",()=>{
+ it("never renews the oldest evidence when appending a later page",()=>{
+  const first=1000, second=first+PREMIUM_SESSION_TTL-10;
+  expect(premiumEvidenceStart(first,second,true)).toBe(first);
+  expect(premiumEvidenceFresh(first,first+PREMIUM_SESSION_TTL)).toBe(false);
+  expect(premiumEvidenceFresh(second,first+PREMIUM_SESSION_TTL)).toBe(true);
+ });
+ it("starts a new evidence window for an explicit reload or expired previous batch",()=>{
+  expect(premiumEvidenceStart(1000,2000,false)).toBe(2000);
+  expect(premiumEvidenceStart(1000,1000+PREMIUM_SESSION_TTL,true)).toBe(1000+PREMIUM_SESSION_TTL);
+  expect(premiumEvidenceStart(null,2000,true)).toBe(2000);
+ });
+ it("rejects future, invalid and missing timestamps",()=>{
+  for(const stamp of [null,NaN,Infinity,2001])expect(premiumEvidenceFresh(stamp,2000)).toBe(false);
+  expect(premiumEvidenceFresh(1000,NaN)).toBe(false);
  });
 });
