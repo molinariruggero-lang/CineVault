@@ -14,7 +14,7 @@ fn valid_id(id:&str)->bool{(32..=36).contains(&id.len())&&id.bytes().all(|b|b.is
 fn valid_token(t:&str)->bool{(8..=512).contains(&t.len())&&t.bytes().all(|b|b.is_ascii_alphanumeric()||matches!(b,b'.'|b'_'|b'-'|b'~'))}
 fn header(device:&str,token:Option<&str>)->Result<String,String>{
  if !valid_id(device)||token.is_some_and(|t|!valid_token(t)){return Err("Identificativo o token non valido.".into());}
- let mut s=format!("MediaBrowser Client=\"Dr.Lode Videoteca\", Device=\"Desktop\", DeviceId=\"{device}\", Version=\"5.0.0\"");
+ let mut s=format!("MediaBrowser Client=\"Dr.Lode Videoteca\", Device=\"Desktop\", DeviceId=\"{device}\", Version=\"6.0.0\"");
  if let Some(t)=token{s.push_str(&format!(", Token=\"{t}\""));}
  Ok(s)
 }

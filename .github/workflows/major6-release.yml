@@ -1,0 +1,215 @@
+name: Dr.Lode 6.0 - Windows cumulative signed release
+# Owner requested stable publication after automated release gates.
+on:
+  workflow_dispatch:
+  push:
+    branches: [drlode-6-preview]
+    paths: [.github/workflows/major6-release.yml]
+permissions:
+  contents: read
+concurrency:
+  group: drlode-6-release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'molinariruggero-lang/CineVault' && github.ref == 'refs/heads/drlode-6-preview'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+      - name: Validate release version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          test "$v" = "6.0.0"
+          node scripts/check-version.mjs "$v"
+          if gh release view "it-v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Version already published or draft exists. Bump version or review draft."
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Windows module compatibility
+        run: node scripts/check-windows-module-names.mjs
+      - name: Signing tests and trusted key
+        env:
+          CINEVAULT_UPDATE_KEY: ${{ secrets.WE }}
+        run: |
+          node scripts/it-release.mjs self-test
+          node scripts/it-release.mjs prepare
+      - uses: ./.github/actions/setup-build
+        with:
+          cache-key: major-preview
+      - name: Install dependencies
+        run: |
+          bun install --frozen-lockfile
+          cd ui && bun install --frozen-lockfile
+      - name: Typecheck and focused tests
+        working-directory: ui
+        run: |
+          bun run typecheck
+          bun run test src/features/shell/cinemaNavigation.test.ts src/features/control/cinemaRail.test.ts src/features/control/ultimatePackage.test.ts src/features/control/ultimateContinuation.test.ts src/features/premium/premiumPagination.test.ts src/features/premium/premiumSynopsis.test.ts src/features/premium/premiumTorrentSearch.test.ts src/features/torrents/pcGamesModel.test.ts src/features/software/programsModel.test.ts src/features/torrents/seriesPackModel.test.ts src/features/control/ultimateRelease.test.ts src/features/premium/premiumAvailability.test.ts src/features/premium/premiumSelectionQueue.test.ts src/features/premium/premiumBasketModel.test.ts src/features/software/wingetSearchModel.test.ts src/features/premium/premiumIsolation.test.ts src/features/premium/premiumRequests.test.ts src/features/premium/premiumNavigationSession.test.ts src/features/premium/authorizedDownloadModel.test.ts src/features/premium/premiumBrowseModel.test.ts src/features/control/qbitModel.test.ts src/features/control/transferDashboardModel.test.ts src/features/control/routingLease.test.ts src/features/library/audioAuditModel.test.ts src/features/library/smartAuditModel.test.ts src/features/playback/embeddedPlayerStore.test.ts src/features/playback/playerPreferences.test.ts src/features/playback/localSubtitles.test.ts src/features/control/collectionRestore.test.ts src/features/software/jellyfinLocalModel.test.ts src/features/software/jellyfinBrowse.test.ts src/features/control/backupPreviewModel.test.ts src/features/premium/premiumLocalIdentity.test.ts src/features/updates/updates.test.tsx
+      - name: Native scanner exclusion tests
+        run: cargo test -p cv-scan software_payloads_do_not_enter_movies_or_tv
+      - name: Native catalogue tests
+        run: cargo test -p cv-providers catalogue_browse::tests
+      - name: Native torrent engine tests
+        run: cargo test -p cv-torrent && cargo test -p cv-ipc torrent_stream
+      - name: Native desktop access tests
+        run: cargo test -p cinevault-app --bin cinevault-app desktop_access::tests
+      - name: New native feature regression tests
+        run: |
+          cargo test -p cv-db backup
+          cargo test -p cinevault-app --bin cinevault-app play_ipc::tests
+          cargo test -p cinevault-app --bin cinevault-app jellyfin_ipc::tests
+          cargo test -p cinevault-app --bin cinevault-app qbit_ipc::tests
+          cargo test -p cinevault-app --bin cinevault-app backup_manual_ipc::tests
+      - name: Generate and verify bindings
+        env:
+          CINEVAULT_UPDATE_BINDINGS: "1"
+        run: cargo test -p cinevault-app --bin cinevault-app ipc::tests::generated_bindings_are_up_to_date
+      - name: Verify generated UI
+        working-directory: ui
+        run: bun run typecheck && bun run build
+      - name: Build Windows NSIS installer
+        run: bun run tauri build --bundles nsis
+      - name: Collect installer
+        run: cp target/release/bundle/nsis/*.exe out/CineVault-IT-Setup.exe
+      - name: Smoke test clean Windows installation
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'DrLode6Smoke'
+          $env:CINEVAULT_DATA_DIR = Join-Path $env:RUNNER_TEMP 'DrLode6CleanData'
+          $installer = (Resolve-Path 'out/CineVault-IT-Setup.exe').Path
+          $p = Start-Process -FilePath $installer -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exit code $($p.ExitCode)" }
+          $app = Get-ChildItem -LiteralPath $dir -Filter 'cinevault-app.exe' -Recurse | Select-Object -First 1
+          if (-not $app) { throw 'Application executable missing after installation' }
+          $running = Start-Process -FilePath $app.FullName -PassThru
+          Start-Sleep -Seconds 12
+          $running.Refresh()
+          if ($running.HasExited) { throw "Application exited early: $($running.ExitCode)" }
+          Stop-Process -Id $running.Id -Force
+          $running.WaitForExit()
+          $uninstaller = Get-ChildItem -LiteralPath $dir -Filter 'uninstall.exe' -Recurse | Select-Object -First 1
+          if (-not $uninstaller) { throw 'Clean smoke uninstaller missing' }
+          $uninstall = Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { throw 'Clean smoke uninstall failed' }
+          if (Test-Path -LiteralPath $app.FullName) { throw 'Clean smoke app remains installed' }
+      - name: Verify previous signed installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p previous
+          gh release download it-v5.0.0 --repo "$GITHUB_REPOSITORY" --pattern CineVault-IT-Setup.exe --pattern manifest.json --pattern public-key.txt --pattern SHA256SUMS.txt --dir previous
+          cmp previous/public-key.txt out/public-key.txt
+          (cd previous && sha256sum --check SHA256SUMS.txt)
+          node --input-type=module -e 'import {verifyEnvelope} from "./scripts/update-signing.mjs"; import {readFileSync} from "node:fs"; import {createHash} from "node:crypto"; import assert from "node:assert/strict"; const p=verifyEnvelope(readFileSync("previous/manifest.json","utf8"),readFileSync("out/public-key.txt","utf8")); const b=readFileSync("previous/CineVault-IT-Setup.exe"); const a=p.platforms["windows-x86_64"]; assert.equal(p.version,"5.0.0"); assert.equal(a.size,b.length); assert.equal(a.sha256.toLowerCase(),createHash("sha256").update(b).digest("hex"));'
+      - name: Smoke test in-place upgrade from signed 5.0
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'DrLode6Smoke'
+          $env:CINEVAULT_DATA_DIR = Join-Path $env:RUNNER_TEMP 'DrLode6UpgradeData'
+          $old = (Resolve-Path 'previous/CineVault-IT-Setup.exe').Path
+          $new = (Resolve-Path 'out/CineVault-IT-Setup.exe').Path
+          function Install-App($installer) {
+            $p = Start-Process -FilePath $installer -ArgumentList "/S /D=$dir" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "Installer exit code $($p.ExitCode)" }
+          }
+          function Start-And-StopApp {
+            $app = Get-ChildItem -LiteralPath $dir -Filter 'cinevault-app.exe' -Recurse | Select-Object -First 1
+            if (-not $app) { throw 'Application executable missing' }
+            $running = Start-Process -FilePath $app.FullName -PassThru
+            Start-Sleep -Seconds 15
+            $running.Refresh()
+            if ($running.HasExited) { throw "Application exited early: $($running.ExitCode)" }
+            if (-not $running.CloseMainWindow() -or -not $running.WaitForExit(15000)) {
+              Stop-Process -Id $running.Id -Force -ErrorAction SilentlyContinue
+              $running.WaitForExit()
+            }
+          }
+          Install-App $old
+          $oldApp = Get-ChildItem -LiteralPath $dir -Filter 'cinevault-app.exe' -Recurse | Select-Object -First 1
+          if (-not $oldApp) { throw '5.0 executable missing' }
+          $oldHash = (Get-FileHash -LiteralPath $oldApp.FullName -Algorithm SHA256).Hash
+          Start-And-StopApp
+          $db = Join-Path $env:CINEVAULT_DATA_DIR 'library.db'
+          if (-not (Test-Path -LiteralPath $db)) { throw '5.0 database not created' }
+          python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); assert c.execute('PRAGMA integrity_check').fetchone()==('ok',); c.execute('CREATE TABLE release_upgrade_probe (value TEXT NOT NULL)'); c.execute('INSERT INTO release_upgrade_probe VALUES (?)',('drlode-5-preserve',)); c.commit(); c.close()" $db
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to seed test database' }
+          Install-App $new
+          $newApp = Get-ChildItem -LiteralPath $dir -Filter 'cinevault-app.exe' -Recurse | Select-Object -First 1
+          if (-not $newApp -or (Get-FileHash -LiteralPath $newApp.FullName -Algorithm SHA256).Hash -eq $oldHash) { throw 'Upgrade executable not replaced' }
+          Start-And-StopApp
+          python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); assert c.execute('PRAGMA integrity_check').fetchone()==('ok',); assert c.execute('SELECT value FROM release_upgrade_probe').fetchall()==[('drlode-5-preserve',)]; c.close()" $db
+          if ($LASTEXITCODE -ne 0) { throw 'Upgrade database gate failed' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: CineVault-IT-Windows-x64
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: CineVault-IT-Windows-x64
+          path: out
+      - name: Verify and sign manifest
+        env:
+          CINEVAULT_UPDATE_KEY: ${{ secrets.WE }}
+        run: node scripts/it-release.mjs manifest
+      - name: Publish verified cumulative Windows release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          TARGET: ${{ needs.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          tag="it-v$VERSION"
+          test "$VERSION" = "6.0.0"
+          (cd out && sha256sum --check SHA256SUMS.txt)
+          test "$(git ls-remote origin refs/heads/drlode-6-preview | cut -f1)" = "$TARGET"
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
+          if [[ "$latest" =~ ^it-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            newest=$(printf "%s\n%s\n" "${latest#it-v}" "$VERSION" | sort -V | tail -1)
+            if [ "$newest" != "$VERSION" ] || [ "$latest" = "$tag" ]; then
+              echo "::error::Release version is not newer than the existing signed release."
+              exit 1
+            fi
+          fi
+          test "$latest" = "it-v5.0.0"
+          gh release download it-v5.0.0 --repo "$GITHUB_REPOSITORY" --pattern public-key.txt --output previous-key.txt
+          cmp previous-key.txt out/public-key.txt
+          remote=$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)
+          if [ -z "$remote" ]; then
+            git tag "$tag" "$TARGET"
+            git push origin "refs/tags/$tag"
+          elif [ "$remote" != "$TARGET" ]; then
+            echo "::error::Existing release tag targets another commit."
+            exit 1
+          fi
+          gh release create "$tag" out/CineVault-IT-Setup.exe out/manifest.json out/SHA256SUMS.txt out/public-key.txt --repo "$GITHUB_REPOSITORY" --verify-tag --title "Dr.Lode Videoteca $VERSION IT" --notes-file RELEASE-NOTES-IT.md --draft
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets | jq -e '.isDraft and ([.assets[].name] | sort) == (["CineVault-IT-Setup.exe","manifest.json","SHA256SUMS.txt","public-key.txt"] | sort)'
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest
+          gh release view --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease --jq 'select(.tagName == "it-v6.0.0" and (.isDraft | not) and (.isPrerelease | not)) | .tagName' | grep -Fx "$tag"

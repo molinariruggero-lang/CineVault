@@ -1,5 +1,11 @@
-# Dr.Lode Videoteca 5.0.0 IT – cumulativo Windows
+# Dr.Lode Videoteca 6.0.0 IT – Connected Cinema
 
-Include la 4.0 e tutti i pacchetti 5.0 implementati: audit audio italiano, 4K/HDR, copie riconosciute, ricerca e paginazione; player HTML5 con preferenze, ripresa multipart, scorciatoie e sottotitoli SRT/WebVTT; cataloghi Premium e filtri; stato periodico e ripresa Jellyfin; Download Center con filtri e pausa/ripresa collettive; scaffali navigabili, avanzamento update, import programmi e ripristino non distruttivo raccolte.
+- Cataloghi Premium: identità servizio e offerte italiane separate, scadenza cache, distinzione titoli condivisi, deduplicazione e filtri. La disponibilità dipende dalle fonti; non è un catalogo proprietario completo.
+- Navigazione cinema raggruppata, scaffali adattivi, controlli tastiera e superfici aggiornate.
+- Jellyfin: esplorazione librerie autorizzate, ricerca e paginazione native locali, gestione richieste obsolete.
+- Player: timeline e seek accessibili; compatibilità codec e tracce dipendente da WebView2.
+- Backup: verifica e annullamento ripristino programmato, senza cancellazione database o backup.
+- Download Premium: anteprima e invio qBittorrent per risorse con distribuzione autorizzata; registro ancora vuoto, nessun download di titoli in abbonamento senza autorizzazione.
+- Videoteca: associazione locale con identità e stato disponibilità distinti.
 
-Limiti: APK Android non incluso, sincronizzazione bidirezionale Jellyfin, codec e tracce avanzati, rollback binario e restyling completo ancora aperti. Cataloghi dipendono da TMDB/JustWatch. I test automatici non equivalgono a prove sui dispositivi reali. Eseguire un backup indipendente prima di installare. Identificativo app e chiave del canale aggiornamenti invariati.
+Limiti: Android separato, restyling completo e benchmark aperti, nessun test sui dispositivi reali dell'utente; la prova di upgrade automatica usa dati sintetici. Eseguire un backup indipendente prima di aggiornare. Identità e chiave del canale aggiornamenti mantenute.
