@@ -40,3 +40,10 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 - Inviare in sequenza controllata al qBittorrent locale autenticato, categorie e cartelle configurate Film/Serie TV, limiti coda, annullamento, errori per titolo e riepilogo degli invii; nessuna eliminazione/spostamento automatico e nessun fallback silenzioso. Se non esistono risorse autorizzate, mostrare indisponibilità e link ufficiale alla visione.
 - Test: titoli omonimi, serie, duplicati, mancata autorizzazione, client offline, errori parziali, annullamento, destinazioni e stato reale. Nessun download effettivo durante i test.
 - Stato: requisito inserito, implementazione ancora aperta. Questa priorità rientra nei 15 interventi download/PC e non modifica il canale stabile.
+
+## Registro pacchetto P0 – 2026-12-03
+- Base del pacchetto: 2f75a8e. CI precedente b2d4407: successo Windows/Linux (run 46992875175); ultimo commit documentale senza run push.
+- Verifica finale anche per nome del provider; estrazione del percorso di richiesta nativa e verifica asincrona con fixture separate/condivise, IT/US, errori e annullamento. Nessuna prova del bug sul PC reale.
+- Anteprima singola e multipla dei download autorizzati, corrispondenza TMDB/tipo/anno, deduplicazione hash, controllo elenco qBittorrent, invio sequenziale nelle cartelle configurate e riepilogo. Registro delle risorse revisionate volutamente vuoto finché non esistono prove reali; nessun download possibile da abbonamento. Supporto iniziale magnet BTIH esadecimale; file torrent e verifica file locali ancora aperti.
+- Miglioramento visivo della testata e schede Premium. Restyling globale, Jellyfin, player, backup e Android rimangono aperti.
+- Nuovi test inclusi in preview-validation; risultato CI del pacchetto ancora da verificare. Nessuna build nativa o pubblicazione richiesta.
