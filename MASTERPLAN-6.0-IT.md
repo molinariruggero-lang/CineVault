@@ -52,3 +52,7 @@ Richiesta utente: selezionare un film/serie o più titoli dal catalogo di un ser
 - Base 489a319: CI Windows/Linux riuscito (47046261899).
 - Ripristino sessione Premium limitato a evidenze native fresche (10 minuti); in modalità browser non ripristina risultati legati alla credenziale non conservata. Filtri e navigazione conservati. Cache provider aggiornata solo dalla richiesta ancora attiva; cambio tipo offerta ricarica il catalogo selezionato.
 - Test fixture per scadenza, orologio arretrato e credenziali browser. CI nuovo da verificare; nessuna prova sul dispositivo reale, nessuna build nativa o release.
+
+## Registro correzione CI – 2026-12-03
+- CI 47063075063 fallito su Windows/Linux: il test di ripristino precedente non forniva il timestamp di verifica ora obbligatorio (Linux 137/138 test superati; typecheck riuscito).
+- Fixture aggiornata con timestamp deterministico e controllo esplicito di scadenza, mantenendo le asserzioni di ripristino fresco e scroll. Nessuna modifica alla protezione di freschezza, nessun test rimosso. Nuovo CI da verificare prima di ulteriori funzionalità.
