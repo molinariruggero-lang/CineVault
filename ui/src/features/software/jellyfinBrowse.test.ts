@@ -1,8 +1,14 @@
 import {describe,it,expect} from "vitest";
-import {jellyfinItemsPath,readJellyfinTitles,jellyfinPageResult} from "./jellyfinModel";
+import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult} from "./jellyfinModel";
 const user="a".repeat(32),parent="b".repeat(32);
 const item=(id:string)=>({Id:id,Name:"Fixture",Type:"Movie",ProductionYear:2020});
 describe("Jellyfin library browsing",()=>{
+ it("preserves the legacy decoder shape while exposing raw page length separately",()=>{
+  const raw={Items:[item(user),item(user),{Id:"invalid"}],TotalRecordCount:3};
+  const page=readJellyfinPage(raw);
+  expect(page.received).toBe(3);
+  expect(readJellyfinTitles(raw)).toEqual({rows:page.rows,total:3});
+ });
  it("encodes full library search and sort without changing scope",()=>{
   const p=new URL(jellyfinItemsPath(user,parent,100,{query:"Città & mare",kind:"Series",sort:"recent"}),"https://example.invalid").searchParams;
   expect(p.get("parentId")).toBe(parent);expect(p.get("userId")).toBe(user);expect(p.get("searchTerm")).toBe("Città & mare");expect(p.get("includeItemTypes")).toBe("Series");expect(p.get("sortBy")).toBe("DateCreated");expect(p.get("startIndex")).toBe("100");
@@ -12,15 +18,15 @@ describe("Jellyfin library browsing",()=>{
   expect(()=>jellyfinItemsPath(user,parent,0,{query:"x".repeat(201),kind:"all",sort:"name"})).toThrow();
  });
  it("advances using server entries rather than accepted unique rows",()=>{
-  const first=jellyfinPageResult([],readJellyfinTitles({Items:[item(user),item(user),{Id:"invalid"}],TotalRecordCount:5}),0);
+  const first=jellyfinPageResult([],readJellyfinPage({Items:[item(user),item(user),{Id:"invalid"}],TotalRecordCount:5}),0);
   expect(first.rows).toHaveLength(1);expect(first.offset).toBe(3);expect(first.more).toBe(true);
-  const next=jellyfinPageResult(first.rows,readJellyfinTitles({Items:[item(user),item(parent)],TotalRecordCount:5}),first.offset);
+  const next=jellyfinPageResult(first.rows,readJellyfinPage({Items:[item(user),item(parent)],TotalRecordCount:5}),first.offset);
   expect(next.rows).toHaveLength(2);expect(next.offset).toBe(5);expect(next.more).toBe(false);
  });
  it("stops on empty pages and does not invent an unknown total",()=>{
-  const p=jellyfinPageResult([],readJellyfinTitles({Items:[],TotalRecordCount:100}),0);
+  const p=jellyfinPageResult([],readJellyfinPage({Items:[],TotalRecordCount:100}),0);
   expect(p.more).toBe(false);
-  const q=jellyfinPageResult([],readJellyfinTitles({Items:[item(user)]}),0);
+  const q=jellyfinPageResult([],readJellyfinPage({Items:[item(user)]}),0);
   expect(q.total).toBeNull();expect(q.more).toBe(false);
  });
 });

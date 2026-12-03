@@ -45,14 +45,20 @@ export function jellyfinItemsPath(user:string,parent:string,start=0,filter:Jelly
  if(filter.query.trim())params.set("searchTerm",filter.query.trim());
  return "/Items?"+params.toString();
 }
-export function readJellyfinTitles(raw:unknown){
+/** Decode a paginated response; received counts raw entries, not just valid unique titles. */
+export function readJellyfinPage(raw:unknown){
  if(!raw||typeof raw!=="object"||!("Items" in raw)||!Array.isArray(raw.Items)||raw.Items.length>100)throw Error("Risposta titoli non valida.");
  const rows:JellyfinTitle[]=[];const seen=new Set<string>();
  for(const v of raw.Items){if(!v||typeof v!=="object"||typeof v.Id!=="string"||!/^[a-f0-9-]{32,36}$/i.test(v.Id)||seen.has(v.Id)||typeof v.Name!=="string"||!["Movie","Series"].includes(v.Type))continue;seen.add(v.Id);rows.push({id:v.Id,name:v.Name.slice(0,200),year:Number.isInteger(v.ProductionYear)&&v.ProductionYear>=1870&&v.ProductionYear<=2100?v.ProductionYear:null,type:v.Type});}
  const total="TotalRecordCount" in raw&&typeof raw.TotalRecordCount==="number"&&Number.isSafeInteger(raw.TotalRecordCount)&&raw.TotalRecordCount>=0?raw.TotalRecordCount:null;
  return {rows,total,received:raw.Items.length};
 }
-export function jellyfinPageResult(previous:readonly JellyfinTitle[],page:ReturnType<typeof readJellyfinTitles>,start:number){
+/** Preserve the existing title decoder contract for callers outside the paginated explorer. */
+export function readJellyfinTitles(raw:unknown){
+ const {rows,total}=readJellyfinPage(raw);
+ return {rows,total};
+}
+export function jellyfinPageResult(previous:readonly JellyfinTitle[],page:ReturnType<typeof readJellyfinPage>,start:number){
  const rows=[...new Map([...(start===0?[]:previous),...page.rows].map(row=>[row.id,row])).values()];
  const offset=start+page.received;
  const more=page.received>0&&offset<=100000&&(page.total===null?page.received===JELLYFIN_PAGE_SIZE:offset<page.total);

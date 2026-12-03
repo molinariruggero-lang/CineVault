@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {Button} from "../../components/Button";
-import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinTitles,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER} from "./jellyfinModel";
+import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER} from "./jellyfinModel";
 import type {JellyfinLibrary,JellyfinTitle,JellyfinBrowseFilter} from "./jellyfinModel";
 import {jellyfinDetailLink} from "./jellyfinLocalModel";
 
@@ -37,7 +37,7 @@ export function JellyfinLibraries({base}:{base:string}){
   if(start===0){resetTitles();setApplied({...filter});}
   const timeout=window.setTimeout(()=>c.abort(),15000);
   try{
-   const result=readJellyfinTitles(await get(s.auth,jellyfinItemsPath(s.user,parent,start,filter),c));
+   const result=readJellyfinPage(await get(s.auth,jellyfinItemsPath(s.user,parent,start,filter),c));
    if(active.current!==c||c.signal.aborted)return;
    const page=jellyfinPageResult(titles,result,start);
    setTitles(page.rows);setOffset(page.offset);setTotal(page.total);setMore(page.more);
