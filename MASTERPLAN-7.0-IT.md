@@ -44,3 +44,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro ciclo 8 – 2026-12-04
 - CI ciclo 7 47277516448 verde; latest 6.0.0 verificata. Archivio: audit audio distingue offline, lettura fallita e metadati non determinati dai film senza italiano; filtri e contatori separati, ricerca combinata per parole/anno, riepilogo visuale, copertura non dichiarata completa quando il numero non coincide. Identità TMDB conflittuali o non valide escluse dalla ricerca della trama. Tre test aggiunti; suite libraryOverview già usata dal progetto ma non nel CI preview corrente: aggiunta al workflow. Nessuna modifica DB reale, firma, release, build nativa o APK. Nuovo CI da verificare; nessun benchmark o prova dispositivi reali.
+
+## Registro ciclo 9 – 2026-12-04
+- CI ciclo 8 47281124195 verde; latest e tag 6.0.0 verificati. Premium/archivio: ID TMDB locali multipli incompatibili o malformati esclusi anziché degradati a possibili corrispondenze; ricerca locale isolata per tipo, ID, titolo e anno, con annullamento logico al cambio scheda. Due fixture aggiunte. Nuovo CI da verificare. Nessuna modifica DB reale, release, firma, build nativa o APK; nessuna prova dispositivi reali.

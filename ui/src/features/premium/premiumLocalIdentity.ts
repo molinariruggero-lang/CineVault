@@ -35,3 +35,12 @@ export async function scanLocalCandidates<T extends {id:string}>(names:readonly 
  }
  return {rows:[...found.values()],partial,cancelled:false};
 }
+
+/** Conflicting external IDs must not be downgraded to a possible match. */
+export function localIdentityFromIds(expected:number,ids:readonly {provider:string;value:string}[]):LocalIdentity{
+ const values=ids.filter(x=>x.provider.trim().toLowerCase()==="tmdb").map(x=>x.value.trim());
+ if(!values.length)return "possible";
+ if(values.some(v=>! /^[1-9]\d{0,9}$/.test(v)||Number(v)>2147483647))return "conflict";
+ return values.every(v=>Number(v)===expected)?"confirmed":"conflict";
+}
+export function localMatchScope(item:{kind:string;id:number;title:string;originalTitle?:string|null;year?:string|number|null}){return JSON.stringify([item.kind,item.id,item.title,item.originalTitle,item.year]);}
