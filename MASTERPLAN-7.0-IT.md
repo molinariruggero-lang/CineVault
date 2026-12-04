@@ -26,3 +26,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 ## Registro ciclo 2 – 2026-12-03
 - CI ciclo 1 47211332203 verde; latest it-v6.0.0 verificata.
 - Correzione P0: conflitti nome/ID nelle offerte IT esclusi indipendentemente da ordine e tipo; una nuova verifica negativa o fallita invalida la precedente offerta positiva dello stesso film/serie durante la paginazione. Evidenze confermate sostituite integralmente, non sommate. Diagnostica UI chiarisce l'esclusione delle offerte non riconfermate. Tre test aggiunti alla suite richieste. Nuovo CI da verificare. Nessuna modifica alla release 6.0, DB, firma o APK; nessuna prova dispositivi reali o download reale.
+
+## Registro ciclo 3 – 2026-12-04
+- CI ciclo 2 47216069174 riuscito; latest 6.0.0 invariata. Jellyfin: filtro locale dei titoli caricati per parole, accenti e anno, distinto dalla ricerca server; conteggio risultati e stato vuoto, rendering iniziale limitato a 100 schede con espansione esplicita, reset filtro al cambio ricerca/libreria. Un test fixture aggiunto. Beneficio prestazionale non ancora misurato; CI nuovo da verificare. Nessuna modifica nativa, DB, release o dispositivi reali.

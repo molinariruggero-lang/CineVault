@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult,jellyfinBrowseCurrent} from "./jellyfinModel";
+import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult,jellyfinBrowseCurrent,filterLoadedJellyfinTitles} from "./jellyfinModel";
 const user="a".repeat(32),parent="b".repeat(32);
 const item=(id:string)=>({Id:id,Name:"Fixture",Type:"Movie",ProductionYear:2020});
 describe("Jellyfin library browsing",()=>{
@@ -35,4 +35,12 @@ describe("Jellyfin library browsing",()=>{
   const q=jellyfinPageResult([],readJellyfinPage({Items:[item(user)]}),0);
   expect(q.total).toBeNull();expect(q.more).toBe(false);
  });
+});
+
+it("filters loaded Jellyfin titles by accent-insensitive words and year without mutating rows",()=>{
+ const rows=readJellyfinPage({Items:[{...item(user),Name:"Città di mare"},{...item(parent),Name:"Montagna",ProductionYear:2021}]}).rows;
+ expect(filterLoadedJellyfinTitles(rows,"citta 2020").map(r=>r.id)).toEqual([user]);
+ expect(filterLoadedJellyfinTitles(rows,"mare 2021")).toEqual([]);
+ expect(filterLoadedJellyfinTitles(rows," ")).toEqual(rows);
+ expect(rows).toHaveLength(2);
 });

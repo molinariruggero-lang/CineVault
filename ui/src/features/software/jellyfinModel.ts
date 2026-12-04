@@ -69,3 +69,10 @@ export function jellyfinPageResult(previous:readonly JellyfinTitle[],page:Return
 export function jellyfinBrowseCurrent<T>(active:T|null,request:T,aborted:boolean,parent:string,libraries:readonly {id:string}[]){
  return active===request&&!aborted&&libraries.some(l=>l.id===parent);
 }
+
+/** Filter loaded titles only; never imply that the server catalogue is exhausted. */
+export function filterLoadedJellyfinTitles(rows:readonly JellyfinTitle[],query:string){
+ const fold=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+ const words=fold(query).trim().split(/\s+/).filter(Boolean);
+ return rows.filter(r=>words.every(w=>fold(r.name+" "+(r.year??"")).includes(w)));
+}

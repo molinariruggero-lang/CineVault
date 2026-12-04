@@ -1,12 +1,14 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {Button} from "../../components/Button";
 import {invoke} from "@tauri-apps/api/core";
-import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER,jellyfinBrowseCurrent} from "./jellyfinModel";
+import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER,jellyfinBrowseCurrent,filterLoadedJellyfinTitles} from "./jellyfinModel";
 import type {JellyfinLibrary,JellyfinTitle,JellyfinBrowseFilter} from "./jellyfinModel";
 import {jellyfinDetailLink} from "./jellyfinLocalModel";
 
 export function JellyfinLibraries({base,nativeSession}:{base:string;nativeSession?:{device:string;libraries:readonly JellyfinLibrary[]}}){
  const [token,setToken]=useState(""),[selected,setSelected]=useState(""),[titles,setTitles]=useState<JellyfinTitle[]>([]);
+ const [localQuery,setLocalQuery]=useState(""),[visibleLimit,setVisibleLimit]=useState(100);
+ const visible=useMemo(()=>filterLoadedJellyfinTitles(titles,localQuery),[titles,localQuery]);
  const [offset,setOffset]=useState(0),[total,setTotal]=useState<number|null>(null),[more,setMore]=useState(false);
  const [draft,setDraft]=useState<JellyfinBrowseFilter>(DEFAULT_JELLYFIN_FILTER),[applied,setApplied]=useState<JellyfinBrowseFilter>(DEFAULT_JELLYFIN_FILTER);
  const session=useRef<{user:string;auth:ReturnType<typeof jellyfinAuth>}|null>(null);
@@ -16,7 +18,7 @@ export function JellyfinLibraries({base,nativeSession}:{base:string;nativeSessio
  const latestRows=useRef(rows);latestRows.current=rows;
  useEffect(()=>{if(selected&&!rows?.some(l=>l.id===selected)){active.current?.abort();active.current=null;setBusy(false);setSelected("");resetTitles();setMessage("La libreria non è più disponibile.");}},[rows,selected]);
  useEffect(()=>()=>{active.current?.abort();active.current=null;session.current=null;},[]);
- function resetTitles(){setTitles([]);setOffset(0);setTotal(null);setMore(false);}
+ function resetTitles(){setLocalQuery("");setVisibleLimit(100);setTitles([]);setOffset(0);setTotal(null);setMore(false);}
  function cancel(){active.current?.abort();active.current=null;setBusy(false);setToken("");setMessage(nativeSession?"Risposta ignorata; il server potrebbe ancora elaborare la lettura.":"Richiesta annullata.");}
  async function get(auth:ReturnType<typeof jellyfinAuth>,path:string,c:AbortController){
   const response=await fetch(auth.base+path,{headers:auth.headers,signal:c.signal,credentials:"omit",redirect:"error",cache:"no-store"});
@@ -73,7 +75,10 @@ export function JellyfinLibraries({base,nativeSession}:{base:string;nativeSessio
  <Button type="submit" disabled={busy}>Applica filtri</Button><Button disabled={busy} onClick={()=>{setDraft(DEFAULT_JELLYFIN_FILTER);void browse(selected,0,DEFAULT_JELLYFIN_FILTER);}}>Azzera</Button>
  </form>
  {dirty&&<p>Filtri modificati: premi Applica. I risultati mostrati appartengono alla ricerca precedente.</p>}
- <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(210px,1fr))]" aria-busy={busy}>{titles.map(t=><article key={t.id} className="rounded-xl border border-line-section bg-surface-card p-3 flex flex-col gap-2"><strong className="break-words">{t.name}</strong><span className="text-text-muted">{t.type==="Movie"?"Film":"Serie TV"} · {t.year??"Anno non noto"}</span><a className="underline" href={jellyfinDetailLink(base,t.id)} target="_blank" rel="noopener noreferrer">Apri nel client Jellyfin</a></article>)}</div>
+ <label>Filtra titoli già caricati <input className={field} maxLength={200} value={localQuery} onChange={e=>{setLocalQuery(e.target.value);setVisibleLimit(100);}}/></label><p role="status">{visible.length} titoli corrispondenti tra {titles.length} caricati; non è una ricerca sull’intero server.</p>
+ <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(210px,1fr))]" aria-busy={busy}>{visible.slice(0,visibleLimit).map(t=><article key={t.id} className="rounded-xl border border-line-section bg-surface-card p-3 flex flex-col gap-2"><strong className="break-words">{t.name}</strong><span className="text-text-muted">{t.type==="Movie"?"Film":"Serie TV"} · {t.year??"Anno non noto"}</span><a className="underline" href={jellyfinDetailLink(base,t.id)} target="_blank" rel="noopener noreferrer">Apri nel client Jellyfin</a></article>)}</div>
+ {visible.length>visibleLimit&&<Button onClick={()=>setVisibleLimit(n=>n+100)}>Mostra altri titoli caricati</Button>}
+ {!busy&&titles.length>0&&!visible.length&&<p>Nessun titolo caricato corrisponde al filtro.</p>}
  {!busy&&!titles.length&&<p>Nessun titolo caricato per questa selezione.</p>}
  {more&&<Button disabled={busy||dirty} onClick={()=>void browse(selected,offset,applied)}>Carica altri titoli</Button>}
  </>}
