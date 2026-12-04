@@ -20,3 +20,5 @@ Base provvisoria: 5af464f2e65e8bc991badcaa745564f4635270ba; integrare tutte le c
 Ordine adattivo: prima correggere regressioni e attendere CI già in corso; nessuna nuova feature quando i gate sono rossi. Commit atomici, verificabili, su ramo dedicato. Ogni ciclo registra file modificati, test eseguiti, SHA e run. Fermarsi a release verificata o alla scadenza; non inventare successi.
 ## Registro
 - Ramo 8.0 creato dalla correzione upgrade 7.0 mentre run 47438233710 in corso. Ultima release verificata 6.0.0. Nessuna funzionalità 8.0 ancora dichiarata completata.
+
+- 05/12 00:01 CET: run 47438233710 fallito in installazione pulita: registro CineVault / 7.0.0. Causa identificata: tauri.windows.conf.json sovrascriveva installerHooks e titolo della configurazione comune. Commit 7.0 836c1e038a41c2dc61d2a8ebfb984d2789240beb integra branding nel hook effettivo preservando attesa chiusura app, refresh icone e protezione reinstallazione. Gate invariati. Nuova CI da verificare; nessun test Windows locale eseguito. Prossimo: verificare CI 7.0 e audit Premium sul ramo 8.0; integrare fix 7.0 prima della release.
