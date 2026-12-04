@@ -36,6 +36,15 @@
 ; pinned taskbar and Start shortcuts, which then show a blank page. Telling the shell that file
 ; associations and icons changed makes it draw them again.
 !macro NSIS_HOOK_POSTINSTALL
+  WriteRegStr SHCTX "${UNINSTKEY}" "DisplayName" "Dr. Lode Theatre"
+  IfFileExists "$SMPROGRAMS\CineVault.lnk" 0 theatre_no_start
+  IfFileExists "$SMPROGRAMS\Dr. Lode Theatre.lnk" theatre_no_start 0
+  Rename "$SMPROGRAMS\CineVault.lnk" "$SMPROGRAMS\Dr. Lode Theatre.lnk"
+  theatre_no_start:
+  IfFileExists "$DESKTOP\CineVault.lnk" 0 theatre_no_desktop
+  IfFileExists "$DESKTOP\Dr. Lode Theatre.lnk" theatre_no_desktop 0
+  Rename "$DESKTOP\CineVault.lnk" "$DESKTOP\Dr. Lode Theatre.lnk"
+  theatre_no_desktop:
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 
@@ -47,5 +56,9 @@
 !macro NSIS_HOOK_PREUNINSTALL
   ${If} $EXEPATH == "$INSTDIR\uninstall.exe"
     StrCpy $UpdateMode 1
+  ${EndIf}
+  ${If} $UpdateMode != 1
+    Delete "$SMPROGRAMS\Dr. Lode Theatre.lnk"
+    Delete "$DESKTOP\Dr. Lode Theatre.lnk"
   ${EndIf}
 !macroend
