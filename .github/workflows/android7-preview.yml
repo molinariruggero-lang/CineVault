@@ -1,0 +1,63 @@
+name: Dr.Lode 7.0 - Android preview build
+on:
+  push:
+    branches: [drlode-6-preview]
+    paths:
+      - "android/**"
+      - ".github/workflows/android7-preview.yml"
+permissions:
+  contents: read
+concurrency:
+  group: drlode-android7-preview
+  cancel-in-progress: false
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Java 17 and URL policy tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          mkdir -p "$RUNNER_TEMP/android-policy"
+          javac -d "$RUNNER_TEMP/android-policy" android/app/src/main/java/app/drlode/videoteca/ServerOrigin.java android/tests/ServerOriginTest.java
+          java -cp "$RUNNER_TEMP/android-policy" ServerOriginTest
+      - name: Install pinned Gradle distribution and Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          curl --fail --location --retry 2 -o "$RUNNER_TEMP/gradle-8.9-bin.zip" https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          echo "d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab  $RUNNER_TEMP/gradle-8.9-bin.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle-8.9-bin.zip" -d "$RUNNER_TEMP"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build debug APK (no release keys)
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          "$RUNNER_TEMP/gradle-8.9/bin/gradle" --no-daemon :app:assembleDebug
+      - name: Verify debug APK and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p android-preview
+          cp android/app/build/outputs/apk/debug/app-debug.apk android-preview/DrLode-Videoteca-7.0-preview-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android-preview/DrLode-Videoteca-7.0-preview-debug.apk
+          cd android-preview
+          sha256sum DrLode-Videoteca-7.0-preview-debug.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: drlode-7-android-preview-debug
+          path: android-preview/
+          if-no-files-found: error
+          retention-days: 7

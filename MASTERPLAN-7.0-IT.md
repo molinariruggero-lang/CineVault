@@ -55,3 +55,9 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro correzione ciclo 10 – 2026-12-04
 - CI 47298576210 fallito su Windows/Linux: Linux 209/213 test, quattro asserzioni del test compactLayout storico cercavano etichette inglesi (Main, Back e successive) nell'interfaccia localizzata. Nuovo test landscape e touch riusciti. Aggiornate le asserzioni ai messaggi del catalogo italiano, mantenute le verifiche di navigazione, focus e chiusura del drawer. Nessuna nuova funzionalità sul ramo prima del CI verde. Automazione sospesa su richiesta del proprietario. Release 6.0 invariata; APK non ancora compilato.
+
+## Registro ciclo 11 – 2026-12-04
+- Correzione ciclo 10: CI Windows/Linux 47298947082 riuscito. Automazione sospesa su richiesta proprietario.
+- Primo progetto Android implementato: client WebView autenticato per endpoint HTTPS scelto dall'utente, controllo origine navigazione principale, blocco TLS non valido, mixed content, file e content URI; nessun bridge JS nativo. Rimozione sessione locale su cambio server, player fullscreen delegato al client web, layout adattivo. Nuovo applicationId Android, nessuna modifica a quello Windows.
+- Test Java ServerOrigin eseguiti localmente su implementazione equivalente: 15 asserzioni passate. Progetto Gradle e workflow Android preview con JDK 17, SDK 35, Gradle 8.9 verificato tramite SHA256, build debug, verifica firma APK e checksum, artefatto non pubblicato. Esito CI Android ancora da verificare. Non è un client nativo a parità completa: endpoint HTTPS attendibile da configurare per server locale, test installazione/rotazione/login/playback su emulatore e firma release ancora aperti. Il normale indirizzo HTTP 8787 non viene accettato.
+- Nessuna modifica alla release 6.0, DB, firma Windows o tag; nessuna build Windows nativa in questo ciclo. Nessun APK definitivo o rilascio 7.0 autorizzato.

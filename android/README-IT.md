@@ -1,0 +1,5 @@
+# Dr.Lode Videoteca Android — candidato 7.0
+Client Android 8.0+ (nuova identità app.drlode.videoteca; Windows invariato). Usa la UI web autenticata del server Dr.Lode o Jellyfin scelto esplicitamente, non un DB duplicato. Nessuna parità Windows dimostrata.
+Solo HTTPS con certificato attendibile: il normale indirizzo HTTP della porta 8787 non funziona direttamente. Serve un endpoint HTTPS attendibile, senza apertura automatica di porte. Non mettere password/token nell'URL. L'autenticazione è quella del servizio. Cambia server cancella cookie e storage locali, non revoca la sessione server: usare anche il logout del servizio.
+Build preview: JDK 17, Android SDK 35, build-tools 35.0.0, Gradle 8.9, AGP 8.7.3. Da android: gradle --no-daemon :app:assembleDebug.
+Il debug APK non è una release: firma debug, niente chiavi di produzione. Prima della release coordinata: installazione/rotazione/login/logout su emulatore telefono/tablet, playback fixture, HTTPS rete locale, firma Android persistente, upgrade Windows 6→7 e approvazione.
