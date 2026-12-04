@@ -100,6 +100,9 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "Installer exit code $($p.ExitCode)" }
           $app = Get-ChildItem -LiteralPath $dir -Filter 'cinevault-app.exe' -Recurse | Select-Object -First 1
           if (-not $app) { throw 'Application executable missing after installation' }
+          $reg = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CineVault' -ErrorAction Stop
+          Write-Host "Clean install: name=$($reg.DisplayName); version=$($reg.DisplayVersion); path=$($reg.InstallLocation)"
+          if ($reg.DisplayName -ne 'Dr. Lode Theatre' -or $reg.DisplayVersion -ne '7.0.0') { throw "Clean install branding mismatch: '$($reg.DisplayName)' / '$($reg.DisplayVersion)'" }
           $running = Start-Process -FilePath $app.FullName -PassThru
           Start-Sleep -Seconds 12
           $running.Refresh()
@@ -153,10 +156,20 @@ jobs:
           if (-not (Test-Path -LiteralPath $db)) { throw '6.0 database not created' }
           python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); assert c.execute('PRAGMA integrity_check').fetchone()==('ok',); c.execute('CREATE TABLE release_upgrade_probe (value TEXT NOT NULL)'); c.execute('INSERT INTO release_upgrade_probe VALUES (?)',('drlode-6-preserve',)); c.commit(); c.close()" $db
           if ($LASTEXITCODE -ne 0) { throw 'Failed to seed test database' }
-          $update = Start-Process -FilePath $new -ArgumentList '/S /UPDATE' -Wait -PassThru
+          # Match the production updater's explicit final /D= argument. Omit /R so
+          # the smoke test controls process lifetime and inspects the installed files.
+          $regPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CineVault'
+          $before = Get-ItemProperty -LiteralPath $regPath -ErrorAction Stop
+          Write-Host "Before upgrade: name=$($before.DisplayName); version=$($before.DisplayVersion); path=$($before.InstallLocation)"
+          if ($before.DisplayVersion -ne '6.0.0') { throw 'Expected signed 6.0 registry entry before upgrade' }
+          if ($before.InstallLocation.Trim('"') -ne $dir) { throw 'Old installer registered an unexpected path' }
+          $update = Start-Process -FilePath $new -ArgumentList "/P /UPDATE /D=$dir" -Wait -PassThru
           if ($update.ExitCode -ne 0) { throw "Update failed: $($update.ExitCode)" }
-          $reg = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CineVault'
-          if ($reg.DisplayName -ne 'Dr. Lode Theatre' -or $reg.DisplayVersion -ne '7.0.0') { throw 'Installed display name or version incorrect' }
+          $reg = Get-ItemProperty -LiteralPath $regPath -ErrorAction Stop
+          Write-Host "After upgrade: name=$($reg.DisplayName); version=$($reg.DisplayVersion); path=$($reg.InstallLocation)"
+          if ($reg.DisplayName -ne 'Dr. Lode Theatre' -or $reg.DisplayVersion -ne '7.0.0') { throw "Installed display name or version incorrect: '$($reg.DisplayName)' / '$($reg.DisplayVersion)'" }
+          if ($reg.InstallLocation.Trim('"') -ne $dir) { throw 'Upgrade registered a different installation directory' }
+          if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Dr. Lode Theatre') { throw 'Duplicate installation registration' }
           $newApp = Get-ChildItem -LiteralPath $dir -Filter 'cinevault-app.exe' -Recurse | Select-Object -First 1
           if (-not $newApp -or (Get-FileHash -LiteralPath $newApp.FullName -Algorithm SHA256).Hash -eq $oldHash) { throw 'Upgrade executable not replaced' }
           Start-And-StopApp

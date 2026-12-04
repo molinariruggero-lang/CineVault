@@ -101,3 +101,7 @@ Totale: 100 obiettivi indicativi, ora esclusivamente desktop, non funzionalità 
 ## Consolidamento Windows e rebranding – 2026-12-04
 - Proprietario autorizza un unico pacchetto cumulativo Windows 7.0 con nome Dr. Lode Theatre e nuova icona. Nessun APK, nessuna ulteriore preview automatica. Conservata identità tecnica CineVault per compatibilità con installazione, dati e canale firmato; nome visibile aggiornato in UI e registro applicazioni Windows. Nuova icona SVG generata in formati desktop dal CI.
 - Workflow release 7.0: test, firma, installer, verifica chiave precedente e upgrade 6.0→7.0 con database sintetico; pubblicazione solo dopo esito positivo. Nessun collaudo reale o completamento integrale dei punti ancora aperti dichiarato.
+
+## Correzione gate upgrade Windows 7.0
+- Run 47427805489: firma, icona, test UI/native, build NSIS, installazione pulita e verifica installer precedente riusciti. Gate upgrade fermato sul controllo nome/versione nel registro Windows prima della verifica database; release non pubblicata. Il log non mostrava i valori effettivi.
+- Correzione: prova upgrade con /P /UPDATE /D= come updater reale (senza /R per controllare l'avvio), registrazione marchio esplicita nella chiave HKCU esistente, diagnostica prima/dopo, verifica marchio anche in installazione pulita e controllo assenza seconda chiave. Nessun controllo di integrità, hash, firma o conservazione dati rimosso. Nuovo CI da verificare.
