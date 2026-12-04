@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult,jellyfinBrowseCurrent,filterLoadedJellyfinTitles} from "./jellyfinModel";
+import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult,jellyfinBrowseCurrent,filterLoadedJellyfinTitles,jellyfinExplorerScope} from "./jellyfinModel";
 const user="a".repeat(32),parent="b".repeat(32);
 const item=(id:string)=>({Id:id,Name:"Fixture",Type:"Movie",ProductionYear:2020});
 describe("Jellyfin library browsing",()=>{
@@ -43,4 +43,16 @@ it("filters loaded Jellyfin titles by accent-insensitive words and year without 
  expect(filterLoadedJellyfinTitles(rows,"mare 2021")).toEqual([]);
  expect(filterLoadedJellyfinTitles(rows," ")).toEqual(rows);
  expect(rows).toHaveLength(2);
+});
+
+it("separates server and device scopes, including web/native transitions",()=>{
+ const a="http://localhost:8096",b="http://localhost:8097";
+ expect(jellyfinExplorerScope(a,undefined)).not.toBe(jellyfinExplorerScope(a,user));
+ expect(jellyfinExplorerScope(a,user)).not.toBe(jellyfinExplorerScope(b,user));
+ expect(jellyfinExplorerScope(a,user)).not.toBe(jellyfinExplorerScope(a,parent));
+ expect(jellyfinExplorerScope(a,user)).toBe(jellyfinExplorerScope(a,user));
+});
+it("stops pagination at the consultation bound",()=>{
+ const p=jellyfinPageResult([],readJellyfinPage({Items:[item(user)],TotalRecordCount:120000}),99999);
+ expect(p.offset).toBe(100000);expect(p.more).toBe(false);
 });

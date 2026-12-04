@@ -7,3 +7,8 @@ export function readBackupPreview(raw:unknown){
 export function canStageBackup(chosen:string,verified:string,pending:boolean,busy:boolean){
  return !!chosen&&chosen===verified&&!pending&&!busy;
 }
+
+export const BACKUP_VERIFICATION_TTL=5*60*1000;
+export function backupVerificationFresh(checked:number|null,now=Date.now()){
+ return checked!==null&&Number.isFinite(checked)&&Number.isFinite(now)&&now>=checked&&now-checked<BACKUP_VERIFICATION_TTL;
+}

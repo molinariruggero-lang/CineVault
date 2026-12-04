@@ -1,11 +1,15 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {Button} from "../../components/Button";
 import {invoke} from "@tauri-apps/api/core";
-import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER,jellyfinBrowseCurrent,filterLoadedJellyfinTitles} from "./jellyfinModel";
+import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER,jellyfinBrowseCurrent,filterLoadedJellyfinTitles,jellyfinExplorerScope} from "./jellyfinModel";
 import type {JellyfinLibrary,JellyfinTitle,JellyfinBrowseFilter} from "./jellyfinModel";
 import {jellyfinDetailLink} from "./jellyfinLocalModel";
 
-export function JellyfinLibraries({base,nativeSession}:{base:string;nativeSession?:{device:string;libraries:readonly JellyfinLibrary[]}}){
+type ExplorerProps={base:string;nativeSession?:{device:string;libraries:readonly JellyfinLibrary[]}};
+export function JellyfinLibraries(props:ExplorerProps){
+ return <ScopedJellyfinLibraries key={jellyfinExplorerScope(props.base,props.nativeSession?.device)} {...props}/>;
+}
+function ScopedJellyfinLibraries({base,nativeSession}:ExplorerProps){
  const [token,setToken]=useState(""),[selected,setSelected]=useState(""),[titles,setTitles]=useState<JellyfinTitle[]>([]);
  const [localQuery,setLocalQuery]=useState(""),[visibleLimit,setVisibleLimit]=useState(100);
  const visible=useMemo(()=>filterLoadedJellyfinTitles(titles,localQuery),[titles,localQuery]);
@@ -48,7 +52,7 @@ export function JellyfinLibraries({base,nativeSession}:{base:string;nativeSessio
    if(!jellyfinBrowseCurrent(active.current,c,c.signal.aborted,parent,latestRows.current??[]))return;
    const page=jellyfinPageResult(titles,result,start);
    setTitles(page.rows);setOffset(page.offset);setTotal(page.total);setMore(page.more);
-   setMessage(result.received===0?"Nessun altro titolo restituito dal server.":"Catalogo letto in sola lettura.");
+   setMessage(result.received===0?"Nessun altro titolo restituito dal server.":page.offset>=100000?"Limite di consultazione raggiunto. Restringi la ricerca.":"Catalogo letto in sola lettura.");
   }catch(e){if(active.current===c)setMessage(c.signal.aborted?"Tempo di attesa esaurito.":typeof e==="string"?e:e instanceof Error?e.message:"Errore libreria.");}
   finally{window.clearTimeout(timeout);if(active.current===c){active.current=null;setBusy(false);}}
  }

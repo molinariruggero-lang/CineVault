@@ -61,7 +61,7 @@ export function readJellyfinTitles(raw:unknown){
 export function jellyfinPageResult(previous:readonly JellyfinTitle[],page:ReturnType<typeof readJellyfinPage>,start:number){
  const rows=[...new Map([...(start===0?[]:previous),...page.rows].map(row=>[row.id,row])).values()];
  const offset=start+page.received;
- const more=page.received>0&&offset<=100000&&(page.total===null?page.received===JELLYFIN_PAGE_SIZE:offset<page.total);
+ const more=page.received>0&&offset<100000&&(page.total===null?page.received===JELLYFIN_PAGE_SIZE:offset<page.total);
  return {rows,offset,more,total:page.total};
 }
 
@@ -76,3 +76,6 @@ export function filterLoadedJellyfinTitles(rows:readonly JellyfinTitle[],query:s
  const words=fold(query).trim().split(/\s+/).filter(Boolean);
  return rows.filter(r=>words.every(w=>fold(r.name+" "+(r.year??"")).includes(w)));
 }
+
+/** Scope the in-memory explorer to its server and authentication mode/device. No credentials in the scope. */
+export function jellyfinExplorerScope(base:string,device:string|undefined){return JSON.stringify([base,device??null]);}

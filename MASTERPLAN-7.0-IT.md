@@ -38,3 +38,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro ciclo 6 – 2026-12-04
 - CI ciclo 5 47255411538 riuscito; latest e tag 6.0.0 verificati. Download autorizzati: distinzione tra duplicati e risorse escluse per capienza, anche per titoli parzialmente inclusi; anteprima mostra i titoli interessati prima della conferma. Test fixture per limite e inclusione parziale. Registro risorse reali ancora vuoto; nessun trasferimento reale. Nuovo CI da verificare. Nessuna build nativa, modifica DB, firma o release.
+
+## Registro ciclo 7 – 2026-12-04
+- CI ciclo 6 47263524499 riuscito; latest 6.0.0 verificata. Jellyfin: explorer isolato per server, modalità e device; cambio scope rimonta la sessione, annulla richieste e scarta token web e titoli precedenti. Limite paginazione esplicito, invito a restringere ricerca. Backup: verifica UI valida 5 minuti, invalidata dopo nuova copia o scadenza, controllo prima di staging e al focus; verifica nativa esistente invariata. Tre test aggiunti nelle suite esistenti. Nuovo CI da verificare. Nessuna modifica DB reale, firma, release o APK; nessun test sul server reale.
