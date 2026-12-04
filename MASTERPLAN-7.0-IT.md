@@ -82,3 +82,9 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 ## Terza correzione CI Android tablet – 2026-12-04
 - Run 47393852944: 15 test URL/security, build debug, verifica firma APK e SHA256 riusciti; AVD creato ma emulator non lo rilevava (`Unknown AVD name`) perché il file `.ini` non era nella directory cercata dall'emulatore. ADB è rimasto senza dispositivo e il timeout è scattato prima di installazione, avvio app o rotazione.
 - Impostata una cartella `ANDROID_AVD_HOME` unica per creazione e avvio, con verifica preventiva del file `.ini` e della directory `.avd`; diagnostica estesa al registro AVD. Nuovo CI da verificare. Nessuna distribuzione APK o pubblicazione 7.0.
+
+## Gate Android tablet superato – 2026-12-04
+- Run Android preview 47395123897 sul commit `9e71ebe8c8a9976ae3b12bfefe1c3dd7dba9c887`: esito verde. 15 asserzioni URL/security, build Gradle debug, firma APK v2 e SHA256 verificati.
+- Smoke test su emulatore Pixel Tablet Android 35: AVD creato nella directory condivisa `ANDROID_AVD_HOME`, APK installato, MainActivity avviata con esito `Status: ok`, UI verificata in orientamento 0° e 90° con etichette attese, app disinstallata. Non è un test sul tablet fisico; login al server reale, playback, audio/video e continuità sessione non sono stati verificati.
+- Artefatto CI `drlode-7-android-preview-debug`, ID `15873510729`, retention fino al 2026-12-11. APK `DrLode-Videoteca-7.0-preview-debug.apk` (15.113 byte), SHA256 `a27a05224639a13186a9021043f6e4f27e64e3cd65e95b6409a8b00c46d121de`; checksum ricontrollato localmente. Firma di debug, non chiave release.
+- Nessuna release 7.0 pubblicata; nessuna modifica a release/tag 6.0 o al ramo stabile. Prossimo gate coordinato: installer Windows preview, quindi collaudo integrazione server e tablet fisico prima di una release.
