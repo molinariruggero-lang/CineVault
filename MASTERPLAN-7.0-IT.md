@@ -15,8 +15,10 @@ Base stabile: it-v6.0.0 (5f81222ef20b7f06c84c541af659e5ed218f01b0). Ramo di lavo
 ## P1 – Prestazioni, backup, sicurezza e release (15)
 - Benchmark avvio, scansioni, memoria e CPU; paginazione e annullamento; backup verificato e upgrade SQLite 6→7 con dati sintetici, firma Ed25519 e checksum invariati.
 - Nessuna pubblicazione senza approvazione esplicita e gate verdi; nessuna build nativa duplicata, max una al giorno, budget runner.
-## P2 – Android separato (10)
-- Client locale/HTTPS con credenziali protette, librerie, ricerca, ripresa, player e APK verificabile; no porte esposte automaticamente.
+## P0 – Android smartphone e tablet, rilascio coordinato Windows (10)
+- Decisione proprietario 2026-12-04: Windows e Android 7.0 devono essere consegnati insieme; APK installabile, non rinviare Android a una versione successiva. Build distinte, stessa versione e gate congiunti prima della pubblicazione autorizzata.
+- Client locale/HTTPS con credenziali protette, connessione esplicita al server del PC o Jellyfin, librerie, ricerca, ripresa, player, layout touch adattivo in verticale e orizzontale, modalità tablet. Nessuna apertura automatica di porte, nessuna duplicazione del database. Il PC/server deve essere disponibile per contenuti remoti; offline da valutare senza promettere parità nativa con Windows.
+- Gate APK: build riproducibile, installazione, avvio, rotazione e navigazione su emulatore telefono/tablet, login/uscita, accesso autorizzato al catalogo, riproduzione di fixture, firma Android persistente e checksum; nessun test dispositivo fisico dichiarato senza esecuzione. Verificare anche la compatibilità aggiornamento Windows 6→7. Nessun rilascio 7.0 finché entrambi i candidati non soddisfano i gate e il proprietario non autorizza la pubblicazione.
 Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità consegnate. Conservare DB e identità app. Un commit cumulativo per ciclo; prima correggere CI falliti. Nessun test su dispositivi reali dichiarato senza esecuzione.
 ## Registro ciclo 1 – 2026-12-03
 - Base CI UI 47173517778 e release 47173518312 riuscite; latest 6.0.0 verificata.
@@ -47,3 +49,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro ciclo 9 – 2026-12-04
 - CI ciclo 8 47281124195 verde; latest e tag 6.0.0 verificati. Premium/archivio: ID TMDB locali multipli incompatibili o malformati esclusi anziché degradati a possibili corrispondenze; ricerca locale isolata per tipo, ID, titolo e anno, con annullamento logico al cambio scheda. Due fixture aggiunte. Nuovo CI da verificare. Nessuna modifica DB reale, release, firma, build nativa o APK; nessuna prova dispositivi reali.
+
+## Registro ciclo 10 – 2026-12-04
+- CI ciclo 9 47285477908 verde, latest 6.0.0. Cambio requisito: Windows e Android (anche tablet) rilascio coordinato. Nessun progetto Android rilevato nell'albero del ramo: APK ancora da implementare. Primo adattamento UI web condivisa: drawer compatto sui dispositivi touch fino a 1366 CSS px anche in orizzontale; desktop invariato. Test tablet aggiunto alla suite compactLayout e inserito nel CI preview. Nuovo CI da verificare. Nessuna build nativa, APK o pubblicazione.

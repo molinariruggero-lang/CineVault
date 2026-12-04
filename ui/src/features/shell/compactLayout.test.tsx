@@ -133,6 +133,15 @@ describe("the compact layout of a phone or tablet", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Main" })).toBeNull());
   });
 
+  it("uses compact navigation for landscape tablets while retaining touch controls", async () => {
+    stubMedia(["(pointer: coarse)", "(pointer: coarse) and (max-width: 1366px)"]);
+    renderShell();
+    await screen.findByRole("heading", { name: "Page /library" });
+    expect(screen.getByTestId("app-frame")).toHaveAttribute("data-layout", "compact");
+    expect(screen.getByRole("button", { name: "Menu" })).toBeVisible();
+    expect(document.documentElement.dataset.touch).toBe("true");
+  });
+
   it("raises the control sizes on a touch screen", async () => {
     stubMedia(["(pointer: coarse)"]);
     renderShell();

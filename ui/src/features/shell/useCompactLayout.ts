@@ -8,22 +8,24 @@ import { isBrowser } from "../../lib/transport";
  * gets that narrow (its minimum width is 1100), and its zoom does not switch it either.
  */
 export const COMPACT_QUERY = "(max-width: 1023.98px)";
+// Landscape tablets often exceed 1024 CSS pixels, but still need touch-first navigation.
+export const TABLET_QUERY = "(pointer: coarse) and (max-width: 1366px)";
 
-function media(): MediaQueryList | null {
-  return typeof window.matchMedia === "function" ? window.matchMedia(COMPACT_QUERY) : null;
+function media(): MediaQueryList[] {
+  return typeof window.matchMedia === "function" ? [window.matchMedia(COMPACT_QUERY), window.matchMedia(TABLET_QUERY)] : [];
 }
 
 function subscribe(onChange: () => void): () => void {
-  const list = media();
-  list?.addEventListener("change", onChange);
-  return () => list?.removeEventListener("change", onChange);
+  const lists = media();
+  lists.forEach(list => list.addEventListener("change", onChange));
+  return () => lists.forEach(list => list.removeEventListener("change", onChange));
 }
 
 function snapshot(): boolean {
-  return isBrowser() && media()?.matches === true;
+  return isBrowser() && media().some(list => list.matches);
 }
 
-/** True while the browser version is narrower than a small laptop (phones, tablets in portrait). */
+/** True while the browser version is narrower than a small laptop (phones, tablets in portrait and touch-first landscape). */
 export function useCompactLayout(): boolean {
   return useSyncExternalStore(subscribe, snapshot, () => false);
 }
