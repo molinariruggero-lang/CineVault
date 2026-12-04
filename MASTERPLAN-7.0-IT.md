@@ -1,5 +1,5 @@
-# Dr.Lode Videoteca 7.0 – Cinema Evolution
-Base stabile: it-v6.0.0 (5f81222ef20b7f06c84c541af659e5ed218f01b0). Ramo di lavoro: drlode-6-preview, mantenuto per compatibilità CI; nessuna modifica al tag stabile. Versione binaria invariata fino al rilascio autorizzato.
+# Dr. Lode Theatre 7.0 – Windows
+Base stabile: it-v6.0.0 (5f81222ef20b7f06c84c541af659e5ed218f01b0). Ramo di lavoro: drlode-6-preview, mantenuto per compatibilità CI; nessuna modifica al tag stabile. Versione binaria 7.0 sul ramo di lavoro; rilascio stabile dopo gate.
 ## P0 – Affidabilità Premium e archivio (25)
 - Separare piattaforme e tipi offerta IT, controllare evidenze anche durante paginazione e cambio sessione, evitare risultati obsoleti; test Netflix/Prime distinti e sovrapposti, errori parziali e cancellazione.
 - Diagnostica leggibile per provider, filtri e data di verifica; confronto con fonte autorizzata, mai promettere cataloghi completi.
@@ -97,3 +97,7 @@ Totale: 100 obiettivi indicativi, ora esclusivamente desktop, non funzionalità 
 ## Cambio perimetro – 2026-12-04, 22:11 CET
 - Windows 7.0 preview: run 47396767858 riuscito, installer CI disponibile; UI run 47396766252 riuscito. L'upgrade dalla 6.0 e la pubblicazione definitiva restano da verificare. Release pubblicata ancora it-v6.0.0.
 - Sospensione Android su richiesta proprietario: rimosso il workflow automatico Android dal ramo di lavoro, mantenuti i sorgenti e la cronologia per un eventuale futuro ripristino. Nessuna riattivazione delle automazioni ChatGPT, nessuna modifica al ramo main o al tag stabile. Priorità: chiudere il pacchetto Windows senza altri rinvii legati ad APK.
+
+## Consolidamento Windows e rebranding – 2026-12-04
+- Proprietario autorizza un unico pacchetto cumulativo Windows 7.0 con nome Dr. Lode Theatre e nuova icona. Nessun APK, nessuna ulteriore preview automatica. Conservata identità tecnica CineVault per compatibilità con installazione, dati e canale firmato; nome visibile aggiornato in UI e registro applicazioni Windows. Nuova icona SVG generata in formati desktop dal CI.
+- Workflow release 7.0: test, firma, installer, verifica chiave precedente e upgrade 6.0→7.0 con database sintetico; pubblicazione solo dopo esito positivo. Nessun collaudo reale o completamento integrale dei punti ancora aperti dichiarato.

@@ -3,7 +3,7 @@ export const settings = {
   // External tools page
   "tools.desktopOnly": "External tools can be managed in the desktop app.",
   "providers.desktopOnly": "Provider keys can be managed in the desktop app.",
-  "providers.loadFailed": "CineVault could not read the provider list. {message}",
+  "providers.loadFailed": "Dr. Lode Theatre could not read the provider list. {message}",
   "providers.testFailed": "The test did not pass.",
   "providers.removed": "Removed the {name} credentials.",
   "providers.restored": "Put the {name} credentials back.",
@@ -124,7 +124,7 @@ export const settings = {
   "settings.delete.confirm.keywords": "delete, confirm, ask, confirmation, dialog, prompt",
   "settings.files.auto-empty-days.title": "Empty trash folders automatically",
   "settings.files.auto-empty-days.description":
-    "Erases what has been in CineVault's own trash folders longer than this. Never touches the {bin}.",
+    "Erases what has been in Dr. Lode Theatre's own trash folders longer than this. Never touches the {bin}.",
   "settings.files.auto-empty-days.keywords": "empty, trash, automatically, days, clean, erase, old",
   "settings.files.auto-empty-days.option.off": "Off",
   "settings.files.auto-empty-days.option.7": "After 7 days",
@@ -194,19 +194,19 @@ export const settings = {
     "Look for a new version in the background. You see the release notes first, and nothing installs without you.",
   "settings.general.check-updates.keywords": "update, upgrade, version, release",
   "settings.general.update-interval.title": "Update check interval",
-  "settings.general.update-interval.description": "How often CineVault looks for a new version.",
+  "settings.general.update-interval.description": "How often Dr. Lode Theatre looks for a new version.",
   "settings.general.update-interval.keywords": "update, upgrade, how often, daily, weekly, monthly",
   "settings.general.update-interval.option.daily": "Daily",
   "settings.general.update-interval.option.weekly": "Weekly",
   "settings.general.update-interval.option.monthly": "Monthly",
   "settings.general.update-channel.title": "Update channel",
   "settings.general.update-channel.description":
-    "Leave empty to get updates from the official CineVault releases. To use another channel, enter the address of its signed update manifest; it must start with https.",
+    "Leave empty to get updates from the official Dr. Lode Theatre releases. To use another channel, enter the address of its signed update manifest; it must start with https.",
   "settings.general.update-channel.keywords":
     "update, channel, manifest, release, feed, url, address",
   "settings.general.update-public-key.title": "Update signing key",
   "settings.general.update-public-key.description":
-    "The public key the manifest must be signed with, as base64. Leave empty to use the key built into this version of CineVault, when it has one.",
+    "The public key the manifest must be signed with, as base64. Leave empty to use the key built into this version of Dr. Lode Theatre, when it has one.",
   "settings.general.update-public-key.keywords": "update, signature, signed, ed25519, public key",
   "settings.library.reset-new-on-update.title": "Reset NEW when updating folders",
   "settings.library.reset-new-on-update.description":
@@ -235,7 +235,7 @@ export const settings = {
   "settings.media.checksums-after-scrape.option.all": "Both",
   "settings.library.remember-filters.title": "Remember filters",
   "settings.library.remember-filters.description":
-    "Keep the search and filters of each library when CineVault restarts.",
+    "Keep the search and filters of each library when Dr. Lode Theatre restarts.",
   "settings.library.remember-filters.keywords": "persist, restore, search, chips, session",
   "settings.subtitles.language-style.title": "Language in subtitle file names",
   "settings.subtitles.language-style.description":
@@ -374,7 +374,7 @@ export const settings = {
   "settings.metadata.nfo-date-added-source.description": "Which date the date-added entry holds.",
   "settings.metadata.nfo-date-added-source.keywords":
     "nfo, dateadded, file creation, modified, release",
-  "settings.metadata.nfo-date-added-source.option.added": "When added to CineVault",
+  "settings.metadata.nfo-date-added-source.option.added": "When added to Dr. Lode Theatre",
   "settings.metadata.nfo-date-added-source.option.file-created": "File creation date",
   "settings.metadata.nfo-date-added-source.option.file-modified": "File modified date",
   "settings.metadata.nfo-date-added-source.option.release": "Release date",
@@ -399,7 +399,7 @@ export const settings = {
   "settings.metadata.nfo-lockdata.keywords": "nfo, lockdata, lock, jellyfin, emby",
   "settings.metadata.nfo-clean.title": "Write clean NFO files",
   "settings.metadata.nfo-clean.description":
-    "Write only what CineVault knows. Elements and watch history already in the file are not kept.",
+    "Write only what Dr. Lode Theatre knows. Elements and watch history already in the file are not kept.",
   "settings.metadata.nfo-clean.keywords": "nfo, clean, unknown elements, custom fields, preserve",
   "settings.metadata.nfo-movie-names.title": "Movie NFO file names",
   "settings.metadata.nfo-movie-names.description":
@@ -525,7 +525,7 @@ export const settings = {
     "play, external player, media player, mpv, vlc, mpc-hc, mpc-be, iina, default player",
   "settings.player.path.title": "Player program",
   "settings.player.path.description":
-    "Where the player is installed, when CineVault cannot find it by itself. Leave empty to look in the usual places.",
+    "Where the player is installed, when Dr. Lode Theatre cannot find it by itself. Leave empty to look in the usual places.",
   "settings.player.path.keywords": "play, executable, exe, location, install folder, mpv, vlc",
   "settings.player.custom-command.title": "Custom player command",
   "settings.player.custom-command.description":
@@ -564,7 +564,7 @@ export const settings = {
   "settings.torrents.source.nyaa.keywords": "nyaa, anime, torrent, magnet, releases, source",
   "settings.torrents.indexer-service.enabled.title": "Indexer service",
   "settings.torrents.indexer-service.enabled.description":
-    "Download and run the indexer service while CineVault is open, for many more sites. It starts with the app and stops when the app closes.",
+    "Download and run the indexer service while Dr. Lode Theatre is open, for many more sites. It starts with the app and stops when the app closes.",
   "settings.torrents.indexer-service.enabled.keywords":
     "indexer, jackett, service, torrent, sites, download, background",
   "settings.torrents.torznab.url.title": "Your own Torznab address",
@@ -602,18 +602,18 @@ export const settings = {
     "The web address of this source, when the site has moved. Reset restores https://nyaa.si.",
   "settings.torrents.url.nyaa.keywords": "nyaa, address, url, mirror, domain, torrent",
   "updates.source": "Updates",
-  "updates.title": "CineVault {version} is available",
+  "updates.title": "Dr. Lode Theatre {version} is available",
   "updates.notNow": "Not now",
   "updates.install": "Update now",
   "updates.cancel": "Cancel",
-  "updates.installing.title": "Installing CineVault {version}…",
+  "updates.installing.title": "Installing Dr. Lode Theatre {version}…",
   "updates.jobs.title": "A job is running.",
-  "updates.jobs.body": "Updating restarts CineVault, which stops the running work.",
+  "updates.jobs.body": "Updating restarts Dr. Lode Theatre, which stops the running work.",
   "updates.jobs.wait": "Update after it finishes",
   "updates.jobs.stop": "Update now and stop it",
-  "updates.waiting.title": "CineVault {version} installs when the running jobs finish.",
-  "updates.started.body": "Follow its steps to finish updating CineVault.",
-  "updates.upToDate": "CineVault is up to date",
+  "updates.waiting.title": "Dr. Lode Theatre {version} installs when the running jobs finish.",
+  "updates.started.body": "Follow its steps to finish updating Dr. Lode Theatre.",
+  "updates.upToDate": "Dr. Lode Theatre is up to date",
   "updates.checkFailed": "Could not check for updates",
   "updates.checkFailedWith": "Could not check for updates. {reason}",
   "updates.check.noChannelHere": "No update channel is set for this build.",
@@ -760,15 +760,15 @@ export const settings = {
   "networkShare.app.macos": "Finder",
   "networkShare.app.linux": "your file manager",
   "networkShare.intro.movie":
-    "Paste the address you see in {app} and the login the NAS asks for. CineVault connects the share and adds the folder to Movies.",
+    "Paste the address you see in {app} and the login the NAS asks for. Dr. Lode Theatre connects the share and adds the folder to Movies.",
   "networkShare.intro.tv":
-    "Paste the address you see in {app} and the login the NAS asks for. CineVault connects the share and adds the folder to TV shows.",
+    "Paste the address you see in {app} and the login the NAS asks for. Dr. Lode Theatre connects the share and adds the folder to TV shows.",
   "networkShare.intro.any":
-    "Paste the address you see in {app} and the login the NAS asks for. CineVault connects the share and adds the folder.",
+    "Paste the address you see in {app} and the login the NAS asks for. Dr. Lode Theatre connects the share and adds the folder.",
   "networkShare.introAgain.wrong_password":
     "The saved password for {user} no longer works on {address}. Enter the current one to bring its folder back online. Nothing in the library was changed.",
   "networkShare.introAgain.password_needed":
-    "CineVault does not keep the password for {user} on {address}. Enter it to bring its folder back online. Nothing in the library was changed.",
+    "Dr. Lode Theatre does not keep the password for {user} on {address}. Enter it to bring its folder back online. Nothing in the library was changed.",
   "networkShare.introAgain.other":
     "{address} is offline. Enter the login for {user} to bring its folder back online. Nothing in the library was changed.",
   "networkShare.reason.wrong_password": "Wrong password",
@@ -811,7 +811,7 @@ export const settings = {
   "networkShare.error.sessionInUse":
     "Windows is still signed in to {server} with the earlier password.",
   "networkShare.error.sessionInUseBody":
-    "Restart CineVault (or sign out of Windows and back in), then connect again.",
+    "Restart Dr. Lode Theatre (or sign out of Windows and back in), then connect again.",
   "networkShare.error.noKeyring":
     "No system keyring is running, so the password can't be remembered.",
   "networkShare.error.noKeyringBody":
@@ -819,7 +819,7 @@ export const settings = {
   "networkShare.error.withoutRemembering": "Connect without remembering",
   "networkShare.unsupported.title": "This desktop can't connect network shares for apps",
   "networkShare.unsupported.body":
-    "CineVault connects shares through the desktop's own share mounting, and this desktop doesn't offer it. Mount the share with your system's tools, then add its folder with Add folder….",
+    "Dr. Lode Theatre connects shares through the desktop's own share mounting, and this desktop doesn't offer it. Mount the share with your system's tools, then add its folder with Add folder….",
   "networkShare.unsupported.terminal": "In a terminal",
   "networkShare.unsupported.hint":
     "mount asks for the password. To mount the share at every start, add it to /etc/fstab with a credentials file only root can read.",
@@ -830,7 +830,7 @@ export const settings = {
   "networkShare.browser.label": "Network shares in a browser",
   "networkShare.browser.title": "Network shares are connected on the server",
   "networkShare.browser.body":
-    "The server can't connect a share by itself, so its installer does. Run the installer on the server again and choose “Change which movie and TV folders CineVault may use”; it asks for the share's user and password.",
+    "The server can't connect a share by itself, so its installer does. Run the installer on the server again and choose “Change which movie and TV folders Dr. Lode Theatre may use”; it asks for the share's user and password.",
   "networkShare.browser.then": "Then add the folder with Add folder….",
   "settingsPage.torrents.title": "Torrent sources",
   "settingsPage.torrents.sources.hint": "The sites Torrent search asks",
@@ -888,13 +888,13 @@ export const settings = {
   "settingsPage.server.sessions.signedOut": "Every other session was signed out.",
   "settingsPage.server.error": "The server did not answer.",
   "settingsPage.server.address.desktop":
-    "Browser access is managed in CineVault's Settings on {computer}.",
+    "Browser access is managed in Dr. Lode Theatre's Settings on {computer}.",
   "settingsPage.browserAccess.title": "Browser access",
   "settingsPage.browserAccess.hint":
     "Open your library from a phone, a TV or another computer on your home network.",
   "settingsPage.browserAccess.switch": "Browser access",
   "settingsPage.browserAccess.switch.hint":
-    "CineVault serves this library to browsers on your network while it runs. Off by default.",
+    "Dr. Lode Theatre serves this library to browsers on your network while it runs. Off by default.",
   "settingsPage.browserAccess.state.off": "Off",
   "settingsPage.browserAccess.state.running": "Running",
   "settingsPage.browserAccess.state.portInUse": "Port in use",
@@ -903,7 +903,7 @@ export const settings = {
   "settingsPage.browserAccess.started": "Browser access is on.",
   "settingsPage.browserAccess.stopped": "Browser access is off. Every browser was signed out.",
   "settingsPage.browserAccess.firewall":
-    "Windows will ask to allow CineVault on private networks. Choose Allow.",
+    "Windows will ask to allow Dr. Lode Theatre on private networks. Choose Allow.",
   "settingsPage.browserAccess.password": "Password",
   "settingsPage.browserAccess.password.needed":
     "Browsers sign in with this password. Create one to turn Browser access on.",
@@ -948,14 +948,14 @@ export const settings = {
   "settingsPage.browserAccess.sessions.signedOutAll": "Every browser was signed out.",
   "settingsPage.browserAccess.tray": "Keep running in the tray when the window is closed",
   "settingsPage.browserAccess.tray.hint":
-    "Closing the window hides it while Browser access is on. Open or quit CineVault from its tray icon.",
-  "settingsPage.browserAccess.login": "Start CineVault when I sign in",
+    "Closing the window hides it while Browser access is on. Open or quit Dr. Lode Theatre from its tray icon.",
+  "settingsPage.browserAccess.login": "Start Dr. Lode Theatre when I sign in",
   "settingsPage.browserAccess.login.hint":
     "With the tray option on, it starts in the tray with Browser access running.",
   "settingsPage.browserAccess.help":
-    "On a phone, TV or another computer on the same network, open one of the addresses and sign in with the password. Keep {computer} awake and CineVault running. The connection is not encrypted, so use it at home, not on public Wi-Fi.",
+    "On a phone, TV or another computer on the same network, open one of the addresses and sign in with the password. Keep {computer} awake and Dr. Lode Theatre running. The connection is not encrypted, so use it at home, not on public Wi-Fi.",
   "settingsPage.updates.title": "Updates",
-  "settingsPage.updates.version": "CineVault {version}",
+  "settingsPage.updates.version": "Dr. Lode Theatre {version}",
   "settingsPage.updates.whatsNew": "What's new in {version}",
   "settingsPage.updates.checkNow": "Check now",
   "settingsPage.updates.checking": "Checking for updates…",
@@ -963,19 +963,19 @@ export const settings = {
   "settingsPage.updates.upToDate": "Up to date",
   "settingsPage.updates.today": "checked today at {time}",
   "settingsPage.updates.on": "checked {date} at {time}",
-  "settingsPage.updates.downloading": "Downloading CineVault {version} · {percent}%",
+  "settingsPage.updates.downloading": "Downloading Dr. Lode Theatre {version} · {percent}%",
   "settingsPage.updates.installOnClose": "Install updates when I close the app",
   "settingsPage.updates.releaseNotes": "Release notes",
-  "settingsPage.updates.releaseNotes.hint": "What changed in each version of CineVault",
+  "settingsPage.updates.releaseNotes.hint": "What changed in each version of Dr. Lode Theatre",
   "settingsPage.updates.releaseNotes.open": "See all changes",
 
   // What's new after an update, and the release notes page
-  "changelog.whatsNew.title": "Updated to CineVault {version}",
+  "changelog.whatsNew.title": "Updated to Dr. Lode Theatre {version}",
   "changelog.whatsNew.subtitle": "What's new",
   "changelog.whatsNew.seeAll": "See all changes",
   "changelog.page.title": "Release notes",
   "changelog.page.back": "Back",
-  "changelog.page.intro": "What changed in each version of CineVault.",
+  "changelog.page.intro": "What changed in each version of Dr. Lode Theatre.",
   "changelog.page.version": "Version {version}",
   "changelog.page.unreleased": "Coming next",
   "changelog.page.current": "Installed",

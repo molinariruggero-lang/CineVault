@@ -7,9 +7,8 @@
  */
 export const SYMBOL = {
   viewBox: "0 0 16 16",
-  ring: "M11.914 2.197A7 7 0 1 0 11.914 13.803A1 1 0 0 0 10.796 12.145A5 5 0 1 1 10.796 3.855A1 1 0 0 0 11.914 2.197Z",
-  frame:
-    "M9.5 5H12.5A0.5 0.5 0 0 1 13 5.5V10.5A0.5 0.5 0 0 1 12.5 11H9.5A0.5 0.5 0 0 1 9 10.5V5.5A0.5 0.5 0 0 1 9.5 5Z",
+  ring: "M2.5 2H13.5A1.5 1.5 0 0 1 15 3.5V12.5A1.5 1.5 0 0 1 13.5 14H2.5A1.5 1.5 0 0 1 1 12.5V3.5A1.5 1.5 0 0 1 2.5 2ZM3 4V12H13V4Z",
+  frame: "M6 5.2L11 8L6 10.8Z",
 } as const;
 
 /** The view box is centred on the cap height, so the wordmark lines up with the symbol. */

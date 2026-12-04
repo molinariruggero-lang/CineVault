@@ -7,7 +7,7 @@ describe("BrandMark", () => {
   it("draws the symbol and the wordmark, hidden from assistive technology by default", () => {
     const { container } = render(<BrandMark size={18} />);
     expect(screen.getByTestId("brand-symbol")).toHaveAttribute("width", "18");
-    expect(screen.getByTestId("brand-wordmark")).toBeInTheDocument();
+    expect(screen.getByTestId("brand-wordmark")).toHaveTextContent("Dr. Lode Theatre");
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });

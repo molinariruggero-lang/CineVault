@@ -19,7 +19,7 @@ export const onboarding = {
   // Step 1: folders
   "setup.folders.title": "Where are your movies and shows?",
   "setup.folders.intro":
-    "Add each folder and say what it holds. CineVault scans them now and whenever they change. Nothing is renamed or moved until you ask.",
+    "Add each folder and say what it holds. Dr. Lode Theatre scans them now and whenever they change. Nothing is renamed or moved until you ask.",
   "setup.folders.list": "Folders",
   "setup.folders.looking": "Looking inside…",
   "setup.folders.found": "{count, plural, one {# video found} other {# videos found}}",
@@ -36,7 +36,7 @@ export const onboarding = {
   "setup.folders.drop": "or drop folders here",
   "setup.folders.addShare": "Network share…",
   "setup.folders.unreadable": "{path} could not be read.",
-  "setup.folders.stillLooking": "CineVault is still looking inside a folder.",
+  "setup.folders.stillLooking": "Dr. Lode Theatre is still looking inside a folder.",
   "setup.folders.overlap": "A folder lies inside another one of the same type. Remove one of them.",
   "setup.folders.needOne": "Add a folder first.",
   "setup.folders.needOneFix": "Add a folder, or skip this step.",
@@ -44,7 +44,7 @@ export const onboarding = {
   // Step 2: TMDB
   "setup.tmdb.title": "Add your TMDB key",
   "setup.tmdb.intro":
-    "CineVault finds titles, posters and plots through TMDB. The key is free and stays on this computer.",
+    "Dr. Lode Theatre finds titles, posters and plots through TMDB. The key is free and stays on this computer.",
   "setup.tmdb.step1": "Sign in to a free TMDB account.",
   "setup.tmdb.step2":
     "Open its API settings and request a key (the Developer type is the right one).",
@@ -66,7 +66,7 @@ export const onboarding = {
   // Step 4: naming
   "setup.naming.title": "How should folders and files be named?",
   "setup.naming.intro":
-    "Pick a style. CineVault uses it when you rename on the Rename page; the templates can be edited in Settings.",
+    "Pick a style. Dr. Lode Theatre uses it when you rename on the Rename page; the templates can be edited in Settings.",
   "setup.naming.styles": "Naming styles",
   "setup.naming.style.clean": "Title and year, short names every media centre reads.",
   "setup.naming.style.detailed": "Adds the resolution, source, HDR and audio tags.",

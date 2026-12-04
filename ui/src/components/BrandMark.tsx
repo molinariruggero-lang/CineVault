@@ -16,10 +16,7 @@ interface BrandMarkProps {
 
 
 /**
- * The CineVault brand mark (assets/brand/): a C-shaped ring with round terminals and a 2:3
- * frame filed in its opening, then the wordmark whose i takes the same frame as its dot. The ring
- * and the letters follow the current text colour; the frame and the tittle are the accent. Flat
- * colour only.
+ * The Theatre mark: a cinema screen and play symbol.
  */
 export function BrandMark({ variant = "lockup", size = 18, label, className }: BrandMarkProps) {
   const a11y = label
@@ -49,7 +46,7 @@ export function BrandMark({ variant = "lockup", size = 18, label, className }: B
       {...a11y}
     >
       {symbol}
-      <span data-testid="brand-wordmark" className="font-semibold whitespace-nowrap" style={{fontSize:size*0.81}}>Dr.Lode Videoteca</span>
+      <span data-testid="brand-wordmark" className="font-semibold whitespace-nowrap" style={{fontSize:size*0.81}}>Dr. Lode Theatre</span>
     </span>
   );
 }
