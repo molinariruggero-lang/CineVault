@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from "vitest";
-import {planAuthorized,sendAuthorized,resourceHash,summarizeAuthorized} from "./authorizedDownloadModel";
+import {planAuthorized,sendAuthorized,resourceHash,summarizeAuthorized,MAX_AUTHORIZED_BATCH} from "./authorizedDownloadModel";
 import type {ReviewedResource} from "./authorizedDownloadModel";
 const film={kind:"movie" as const,id:1,title:"Fixture",year:"2020"};
 const series={...film,kind:"tv" as const};
@@ -50,4 +50,14 @@ describe("authorized batch, synthetic fixtures only",()=>{
   expect((await sendAuthorized(rows,new Set(),async()=>false,()=>false))[0]?.state).toBe("failed");
   expect((await sendAuthorized(rows,new Set(),send,()=>false))[0]?.state).toBe("sent");
  });
+});
+
+it("distinguishes capacity exclusions from duplicate resources, including partially included titles",()=>{
+ const registry=Array.from({length:MAX_AUTHORIZED_BATCH+1},(_,i)=>({...r,magnet:"magnet:?xt=urn:btih:"+i.toString(16).padStart(40,"0")}));
+ const plan=planAuthorized([film],registry,true);
+ expect(plan.rows).toHaveLength(MAX_AUTHORIZED_BATCH);expect(plan.limited).toEqual([film]);expect(plan.duplicates).toEqual([]);
+ const next={...series,id:2};
+ const other={...r,kind:next.kind,id:next.id,magnet:"magnet:?xt=urn:btih:"+"f".repeat(40)};
+ const second=planAuthorized([film,next],[...registry.slice(0,MAX_AUTHORIZED_BATCH),other],true);
+ expect(second.limited).toEqual([next]);expect(second.duplicates).toEqual([]);
 });

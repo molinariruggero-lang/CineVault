@@ -35,3 +35,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro ciclo 5 – 2026-12-04
 - CI ciclo 4 47247964457 riuscito; tag it-v6.0.0 ancora 5f81222 e latest 6.0.0. Scaffali cinema: navigazione tastiera con frecce, Home/Fine limitata al contenitore focalizzato, senza intercettare pulsanti figli o scorciatoie con modificatori; rispetto movimento ridotto anche da tastiera; aggiornamento stato bordi senza render superflui quando invariato. Due test unitari del modello aggiunti. Nuovo CI da verificare; nessun benchmark o test accessibilità su dispositivo reale, nessuna build nativa, DB, firma o release modificati.
+
+## Registro ciclo 6 – 2026-12-04
+- CI ciclo 5 47255411538 riuscito; latest e tag 6.0.0 verificati. Download autorizzati: distinzione tra duplicati e risorse escluse per capienza, anche per titoli parzialmente inclusi; anteprima mostra i titoli interessati prima della conferma. Test fixture per limite e inclusione parziale. Registro risorse reali ancora vuoto; nessun trasferimento reale. Nuovo CI da verificare. Nessuna build nativa, modifica DB, firma o release.

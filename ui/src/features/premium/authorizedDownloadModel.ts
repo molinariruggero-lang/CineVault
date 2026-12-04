@@ -28,7 +28,7 @@ export function reviewedResourceHash(title:PremiumTorrentItem,r:ReviewedResource
 }
 export type PlannedResource={title:PremiumTorrentItem;resource:ReviewedResource;hash:string;category:DownloadCategory};
 export function planAuthorized(titles:readonly PremiumTorrentItem[],registry:readonly ReviewedResource[],all=false){
- const rows:PlannedResource[]=[];const missing:PremiumTorrentItem[]=[];const duplicates:PremiumTorrentItem[]=[];const seen=new Set<string>();const identities=new Set<string>();
+ const rows:PlannedResource[]=[];const missing:PremiumTorrentItem[]=[];const duplicates:PremiumTorrentItem[]=[];const limited:PremiumTorrentItem[]=[];const seen=new Set<string>();const identities=new Set<string>();
  for(const title of titles.slice(0,MAX_AUTHORIZED_BATCH)){
   const key=title.kind+"|"+title.id;
   if(identities.has(key))continue;identities.add(key);
@@ -36,16 +36,16 @@ export function planAuthorized(titles:readonly PremiumTorrentItem[],registry:rea
    const hash=reviewedResourceHash(title,r);return hash?[{resource:r,hash}]:[];
   });
   if(!matches.length){missing.push(title);continue;}
-  let added=false;
+  let added=false,limitReached=false;
   for(const m of matches){
    if(seen.has(m.hash))continue;
-   if(rows.length>=MAX_AUTHORIZED_BATCH)break;
+   if(rows.length>=MAX_AUTHORIZED_BATCH){limitReached=true;break;}
    seen.add(m.hash);rows.push({title,...m,category:title.kind==="movie"?"Film":"Serie TV"});added=true;
    if(!all)break;
   }
-  if(!added)duplicates.push(title);
+  if(limitReached)limited.push(title);else if(!added)duplicates.push(title);
  }
- return {rows,missing,duplicates};
+ return {rows,missing,duplicates,limited};
 }
 export type TransferResult={row:PlannedResource;state:"sent"|"duplicate"|"failed"|"cancelled";error?:string};
 export function summarizeAuthorized(results:readonly TransferResult[]){
