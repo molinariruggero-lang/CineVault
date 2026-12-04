@@ -1,0 +1,75 @@
+name: Eliquid PageSpeed external audit
+on:
+  push:
+    branches: [eliquid-pagespeed-monitor]
+    paths: ['.github/workflows/eliquid-pagespeed.yml', 'eliquid-monitor/trigger.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eliquid-pagespeed-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Google PageSpeed API (mobile)
+        id: psi
+        shell: bash
+        run: |
+          mkdir -p audit
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, urllib.error
+          url='https://www.recensioniliquidisigarettaelettronica.com/'
+          query=urllib.parse.urlencode([('url',url),('strategy','mobile')]+[('category',x) for x in ('performance','accessibility','best-practices','seo')])
+          try:
+              with urllib.request.urlopen('https://www.googleapis.com/pagespeedonline/v5/runPagespeed?'+query, timeout=100) as response:
+                  data=json.load(response)
+              lhr=data['lighthouseResult']
+              if lhr.get('runtimeError'): raise RuntimeError(str(lhr['runtimeError']))
+              with open('audit/pagespeed.json','w') as f: json.dump(data,f)
+              with open('audit/lighthouse.json','w') as f: json.dump(lhr,f)
+              source='Google PageSpeed Insights API'
+          except urllib.error.HTTPError as e:
+              print('PageSpeed API HTTP',e.code)
+              source='unavailable'
+          except Exception as e:
+              print('PageSpeed API failed:',type(e).__name__,str(e))
+              source='unavailable'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('source='+source+'\n')
+          PY
+      - name: Lighthouse runner fallback
+        if: steps.psi.outputs.source == 'unavailable'
+        shell: bash
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME_PATH"
+          npx --yes lighthouse@12.8.2 https://www.recensioniliquidisigarettaelettronica.com/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=audit/lighthouse.json --quiet --max-wait-for-load=45000
+      - name: Print measured results
+        env:
+          PSI_SOURCE: ${{ steps.psi.outputs.source }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          with open('audit/lighthouse.json') as f: d=json.load(f)
+          if d.get('runtimeError'): raise SystemExit(d['runtimeError'])
+          source=os.environ['PSI_SOURCE']
+          if source=='unavailable': source='Lighthouse external runner (not PSI)'
+          lines=[source, 'Lighthouse version: '+str(d.get('lighthouseVersion')), 'Final URL: '+str(d.get('finalDisplayedUrl',d.get('finalUrl')))]
+          for k,v in d['categories'].items(): lines.append(f"{k}: {round(v['score']*100) if v.get('score') is not None else 'N/A'}")
+          for k in ('first-contentful-paint','largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index','total-byte-weight'):
+              v=d['audits'].get(k,{})
+              lines.append(k+': '+str(v.get('displayValue','N/A')))
+          print('\n'.join(lines))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n\n'.join(lines)+'\n')
+          with open('audit/summary.txt','w') as f: f.write('\n'.join(lines)+'\n')
+          PY
+      - name: Save audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eliquid-pagespeed-audit
+          path: audit/
+          retention-days: 7
+          if-no-files-found: warn
