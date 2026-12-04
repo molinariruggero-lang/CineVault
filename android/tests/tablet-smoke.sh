@@ -10,9 +10,6 @@ if [[ ! -x "$sdkmanager" ]]; then
   sdkmanager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' -print | sort -V | tail -n 1)"
   avdmanager="$(dirname "$sdkmanager")/avdmanager"
 fi
-test -x "$sdkmanager" && test -x "$avdmanager"
-test -x "$adb" && test -x "$emulator"
-
 avd_name="drlode-tablet-ci"
 system_image="system-images;android-35;google_apis;x86_64"
 avd_log="$RUNNER_TEMP/avdmanager.log"
@@ -44,7 +41,10 @@ on_error() {
 trap cleanup EXIT
 trap on_error ERR
 
+test -x "$sdkmanager" && test -x "$avdmanager"
+
 "$sdkmanager" --sdk_root="$sdk" "platform-tools" "emulator" "$system_image"
+test -x "$adb" && test -x "$emulator"
 test -e /dev/kvm
 # Hosted runner only; grant the CI process access to hardware acceleration.
 sudo chmod 666 /dev/kvm

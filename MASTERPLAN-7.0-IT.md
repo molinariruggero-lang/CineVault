@@ -74,3 +74,7 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 - Run 47302198501: test Java e compilazione debug completati; verifica firma APK e SHA256 riuscita. Il job si è fermato prima dell'avvio dell'emulatore: `avdmanager create avd` è rimasto sul prompt interattivo del profilo hardware fino al timeout di 240 secondi. Nessuna installazione APK, apertura app o prova rotazione è avvenuta in quel run.
 - Correzione del test: profilo hardware Pixel Tablet esplicito (`pixel_tablet`), timeout separato per creazione AVD e boot, log di AVD/emulatore/ADB raccolti in caso di errore. Restano invariati package Android, contenuto APK e criteri di verifica UI.
 - Nuovo CI avviato dal commit di correzione; risultato da verificare. Nessuna pubblicazione APK, release 7.0, modifica alla release 6.0, database o chiavi di firma.
+
+## Seconda correzione CI Android tablet – 2026-12-04
+- Run 47393519092: le 15 asserzioni URL/security, la build Gradle, la verifica firma APK e SHA256 sono riuscite. Il smoke test è uscito prima della creazione AVD perché verificava la presenza di `emulator` prima che `sdkmanager` installasse il relativo pacchetto; non è arrivato all'installazione o all'avvio dell'app.
+- Controlli degli eseguibili spostati dopo l'installazione dei pacchetti SDK; trap diagnostico attivato prima dei controlli. Nuovo CI da verificare. Nessuna distribuzione APK o pubblicazione 7.0.
