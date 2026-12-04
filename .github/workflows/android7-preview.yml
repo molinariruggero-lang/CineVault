@@ -69,6 +69,9 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android-preview/DrLode-Videoteca-7.0-preview-debug.apk
           cd android-preview
           sha256sum DrLode-Videoteca-7.0-preview-debug.apk > SHA256SUMS.txt
+      - name: Smoke test tablet emulator (install, launch, rotate)
+        shell: bash
+        run: bash android/tests/tablet-smoke.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: drlode-7-android-preview-debug

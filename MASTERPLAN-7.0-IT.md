@@ -64,3 +64,8 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro correzione CI Android – 2026-12-04
 - Run 47299620244 fallito: 15 asserzioni Java riuscite, checksum Gradle 8.9 OK; errore 127 `sdkmanager: command not found` su ubuntu-latest (26.04). Nessun APK prodotto. Correzione mirata: runner Ubuntu 24.04 esplicito, SDK individuato tramite variabili runner e percorso standard, riuso pacchetti già presenti, altrimenti invocazione assoluta di sdkmanager e verifica file richiesti. Firma debug, checksum Gradle e verifica APK invariati. Nuovo CI da verificare. Nessuna nuova funzionalità prima del gate verde, nessun rilascio, build Windows, modifica DB o riattivazione automazione.
+
+## Registro ciclo 12 – 2026-12-04
+- CI Android 47300109916 verde: APK debug prodotto, firma/checksum verificati, artefatto 15822733532. Latest 6.0.0 invariata. Proprietario richiede completamento e pubblicazione coordinata EXE/APK dopo i gate. Automazione ChatGPT sospesa.
+- Android: modulo connessione scrollabile per tastiera/tablet, ricorda solo endpoint HTTPS senza credenziali nell'URL, comando per dimenticarlo, pulsante ricarica e toolbar adattiva. Sessioni ancora pulite a ogni avvio; nessuna password salvata dall'app.
+- Nuovo gate CI emulatore tablet Android 35: installazione debug, avvio, rotazione e controllo UI, disinstallazione; esito ancora da verificare. Non verifica login/playback e non è un test sul tablet del proprietario. Chiave Android persistente da predisporre; l'API connessa non consente lettura/configurazione segreti. Nessuna pubblicazione né modifica al tag o DB. Nessuna build Windows nativa in questo ciclo.

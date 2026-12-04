@@ -18,6 +18,8 @@ public final class MainActivity extends Activity {
  private WebChromeClient.CustomViewCallback fullscreenCallback;
  private boolean destroyed;
  private int generation;
+ private static final String PREFS="connection";
+ private static final String LAST_SERVER="last_server";
  private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
@@ -40,16 +42,17 @@ public final class MainActivity extends Activity {
   CookieManager.getInstance().removeAllCookies(ignored->{CookieManager.getInstance().flush();if(!destroyed&&current==generation)showConnect();});
  }
  private void showConnect(){
-  resetContent();content.addView(text("Dr.Lode Videoteca",28));
-  content.addView(text("Collegati al tuo server Dr.Lode o Jellyfin tramite HTTPS. Il PC o il server deve essere raggiungibile. Nessuna porta viene aperta dall'app.",16));
-  EditText address=new EditText(this);address.setHint("https://server.example.it");address.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);address.setSingleLine(true);address.setPadding(dp(12),dp(12),dp(12),dp(12));content.addView(address);
-  Button connect=button("Collegati");content.addView(connect);
-  message=text("Nessun server preconfigurato. Il certificato TLS deve essere attendibile dal dispositivo.",14);content.addView(message);
-  connect.setOnClickListener(v->{try{openServer(ServerOrigin.parse(address.getText().toString()));}catch(IllegalArgumentException e){message.setText("Indirizzo non valido: usa HTTPS senza credenziali, query o frammenti.");}});
+  resetContent();ScrollView scroll=new ScrollView(this);LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);scroll.addView(form,new ScrollView.LayoutParams(-1,-2));content.addView(scroll,new LinearLayout.LayoutParams(-1,-1));form.addView(text("Dr.Lode Videoteca",28));
+  form.addView(text("Collegati al tuo server Dr.Lode o Jellyfin tramite HTTPS. Il PC o il server deve essere raggiungibile. Nessuna porta viene aperta dall'app.",16));
+  EditText address=new EditText(this);address.setHint("https://server.example.it");address.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);address.setSingleLine(true);address.setPadding(dp(12),dp(12),dp(12),dp(12));address.setText(getSharedPreferences(PREFS,MODE_PRIVATE).getString(LAST_SERVER,""));form.addView(address);
+  Button connect=button("Collegati");form.addView(connect);
+  Button forget=button("Dimentica indirizzo");form.addView(forget);forget.setOnClickListener(v->{getSharedPreferences(PREFS,MODE_PRIVATE).edit().remove(LAST_SERVER).apply();address.setText("");message.setText("Indirizzo rimosso.");});
+  message=text("Il certificato TLS deve essere attendibile dal dispositivo. Viene ricordato solo l’indirizzo, non la password.",14);form.addView(message);
+  connect.setOnClickListener(v->{try{URI server=ServerOrigin.parse(address.getText().toString());getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(LAST_SERVER,server.toString()).apply();openServer(server);}catch(IllegalArgumentException e){message.setText("Indirizzo non valido: usa HTTPS senza credenziali, query o frammenti.");}});
  }
  private void openServer(URI server){
   resetContent();LinearLayout toolbar=new LinearLayout(this);toolbar.setOrientation(LinearLayout.HORIZONTAL);
-  Button back=button("Indietro"),disconnect=button("Cambia server");toolbar.addView(back);toolbar.addView(disconnect);content.addView(toolbar);
+  Button back=button("Indietro"),reload=button("Ricarica"),disconnect=button("Cambia server");toolbar.addView(back,new LinearLayout.LayoutParams(0,-2,1));toolbar.addView(reload,new LinearLayout.LayoutParams(0,-2,1));toolbar.addView(disconnect,new LinearLayout.LayoutParams(0,-2,1));content.addView(toolbar);
   message=text("Server: "+server.getHost(),14);content.addView(message);
   WebView w=new WebView(this);web=w;WebSettings s=w.getSettings();
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -71,7 +74,7 @@ public final class MainActivity extends Activity {
    @Override public void onHideCustomView(){hideVideo();}
   });
   content.addView(w,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1));
-  back.setOnClickListener(v->goBack());disconnect.setOnClickListener(v->clearSessionThenShow());w.loadUrl(server.toString());
+  back.setOnClickListener(v->goBack());reload.setOnClickListener(v->{if(web==w)w.reload();});disconnect.setOnClickListener(v->clearSessionThenShow());w.loadUrl(server.toString());
  }
  private void hideVideo(){if(fullscreen==null)return;root.removeView(fullscreen);fullscreen=null;content.setVisibility(View.VISIBLE);WebChromeClient.CustomViewCallback c=fullscreenCallback;fullscreenCallback=null;if(c!=null)c.onCustomViewHidden();}
  private void closeWeb(){hideVideo();if(web!=null){WebView old=web;web=null;old.stopLoading();if(old.getParent() instanceof ViewGroup)((ViewGroup)old.getParent()).removeView(old);old.clearHistory();old.clearCache(true);old.destroy();}}
