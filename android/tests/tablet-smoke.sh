@@ -12,6 +12,9 @@ if [[ ! -x "$sdkmanager" ]]; then
 fi
 avd_name="drlode-tablet-ci"
 system_image="system-images;android-35;google_apis;x86_64"
+# Keep avdmanager and emulator pointed at the same AVD registry.
+export ANDROID_AVD_HOME="$RUNNER_TEMP/android-avds"
+mkdir -p "$ANDROID_AVD_HOME"
 avd_log="$RUNNER_TEMP/avdmanager.log"
 emulator_log="$RUNNER_TEMP/emulator.log"
 mkdir -p "$RUNNER_TEMP"
@@ -29,6 +32,10 @@ on_error() {
   echo "::group::Android tablet smoke diagnostics"
   echo "--- AVD manager ---"
   if [[ -f "$avd_log" ]]; then tail -n 100 "$avd_log"; fi
+  echo "--- AVD registry ---"
+  echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME"
+  find "$RUNNER_TEMP" "$HOME/.android" -maxdepth 5 -name "$avd_name.ini" -print 2>/dev/null || true
+  timeout 15 "$avdmanager" list avd -c 2>&1 || true
   echo "--- Emulator ---"
   if [[ -f "$emulator_log" ]]; then tail -n 160 "$emulator_log"; fi
   echo "--- ADB devices ---"
@@ -54,6 +61,9 @@ sudo chmod 666 /dev/kvm
 echo "[smoke] Creating Pixel Tablet AVD..."
 timeout 120 "$avdmanager" create avd --force --name "$avd_name" \
   --package "$system_image" --device "pixel_tablet" >"$avd_log" 2>&1
+test -s "$ANDROID_AVD_HOME/$avd_name.ini"
+test -d "$ANDROID_AVD_HOME/$avd_name.avd"
+"$avdmanager" list avd -c > "$RUNNER_TEMP/avd-list.txt"
 
 echo "[smoke] Starting Android emulator..."
 "$emulator" -avd "$avd_name" -no-window -no-audio -no-boot-anim \

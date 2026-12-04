@@ -78,3 +78,7 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 ## Seconda correzione CI Android tablet – 2026-12-04
 - Run 47393519092: le 15 asserzioni URL/security, la build Gradle, la verifica firma APK e SHA256 sono riuscite. Il smoke test è uscito prima della creazione AVD perché verificava la presenza di `emulator` prima che `sdkmanager` installasse il relativo pacchetto; non è arrivato all'installazione o all'avvio dell'app.
 - Controlli degli eseguibili spostati dopo l'installazione dei pacchetti SDK; trap diagnostico attivato prima dei controlli. Nuovo CI da verificare. Nessuna distribuzione APK o pubblicazione 7.0.
+
+## Terza correzione CI Android tablet – 2026-12-04
+- Run 47393852944: 15 test URL/security, build debug, verifica firma APK e SHA256 riusciti; AVD creato ma emulator non lo rilevava (`Unknown AVD name`) perché il file `.ini` non era nella directory cercata dall'emulatore. ADB è rimasto senza dispositivo e il timeout è scattato prima di installazione, avvio app o rotazione.
+- Impostata una cartella `ANDROID_AVD_HOME` unica per creazione e avvio, con verifica preventiva del file `.ini` e della directory `.avd`; diagnostica estesa al registro AVD. Nuovo CI da verificare. Nessuna distribuzione APK o pubblicazione 7.0.
