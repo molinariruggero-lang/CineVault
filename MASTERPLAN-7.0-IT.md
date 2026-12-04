@@ -15,11 +15,11 @@ Base stabile: it-v6.0.0 (5f81222ef20b7f06c84c541af659e5ed218f01b0). Ramo di lavo
 ## P1 – Prestazioni, backup, sicurezza e release (15)
 - Benchmark avvio, scansioni, memoria e CPU; paginazione e annullamento; backup verificato e upgrade SQLite 6→7 con dati sintetici, firma Ed25519 e checksum invariati.
 - Nessuna pubblicazione senza approvazione esplicita e gate verdi; nessuna build nativa duplicata, max una al giorno, budget runner.
-## P0 – Android smartphone e tablet, rilascio coordinato Windows (10)
-- Decisione proprietario 2026-12-04: Windows e Android 7.0 devono essere consegnati insieme; APK installabile, non rinviare Android a una versione successiva. Build distinte, stessa versione e gate congiunti prima della pubblicazione autorizzata.
-- Client locale/HTTPS con credenziali protette, connessione esplicita al server del PC o Jellyfin, librerie, ricerca, ripresa, player, layout touch adattivo in verticale e orizzontale, modalità tablet. Nessuna apertura automatica di porte, nessuna duplicazione del database. Il PC/server deve essere disponibile per contenuti remoti; offline da valutare senza promettere parità nativa con Windows.
-- Gate APK: build riproducibile, installazione, avvio, rotazione e navigazione su emulatore telefono/tablet, login/uscita, accesso autorizzato al catalogo, riproduzione di fixture, firma Android persistente e checksum; nessun test dispositivo fisico dichiarato senza esecuzione. Verificare anche la compatibilità aggiornamento Windows 6→7. Nessun rilascio 7.0 finché entrambi i candidati non soddisfano i gate e il proprietario non autorizza la pubblicazione.
-Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità consegnate. Conservare DB e identità app. Un commit cumulativo per ciclo; prima correggere CI falliti. Nessun test su dispositivi reali dichiarato senza esecuzione.
+## P0 – Chiusura esclusivamente Windows (10)
+- Decisione proprietario del 2026-12-04 ore 22:11 CET: Android, smartphone, tablet e APK sospesi e rimossi dal perimetro attivo. Annullata la condizione del rilascio coordinato EXE/APK; nessun gate Android blocca Windows. Conservare il progetto Android già scritto senza svilupparlo o compilarlo ulteriormente.
+- Consolidare le funzioni desktop esistenti prima di nuove feature: cataloghi Premium separati per provider, Jellyfin, player, libreria e audio italiano, UI, backup/ripristino, prestazioni e aggiornamento in-app.
+- Gate Windows: test di regressione, installer, upgrade 6.0→7.0 con archivio sintetico preservato e rollback verificato, manifesto e firma aggiornamento verificati; collaudo con server reale e dispositivo fisico ove disponibile, senza dichiarare verifiche non eseguite. Pubblicazione dopo gate Windows e autorizzazione esplicita, senza attendere Android.
+Totale: 100 obiettivi indicativi, ora esclusivamente desktop, non funzionalità consegnate. Conservare DB e identità app. Un pacchetto cumulativo; prima correggere CI falliti. Nessun test su dispositivi reali dichiarato senza esecuzione. Le registrazioni Android qui sotto sono storiche e non costituiscono requisiti attivi.
 ## Registro ciclo 1 – 2026-12-03
 - Base CI UI 47173517778 e release 47173518312 riuscite; latest 6.0.0 verificata.
 - Premium: scadenza verifiche mentre la pagina resta aperta, al focus e al cambio visibilità; paginazione conserva timestamp della prima verifica, non lo rinnova; append scaduto riparte da pagina 1; cache provider rifiuta timestamp futuri. Se un lotto termina dopo la finestra, non viene presentato come fresco.
@@ -93,3 +93,7 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 - Allineata la versione desktop da 6.0.0 a 7.0.0 solo nel branch di anteprima: Tauri, Cargo workspace e lockfile (20 pacchetti locali), package root/UI e ARG Docker. Application identifier Windows invariato; nessuna modifica al DB, alle chiavi, al manifest firmato o alle release esistenti.
 - Workflow Windows preview configurato sul push dei sorgenti del branch, senza publish/tag/release: controllo versione, test UI regressione, installer NSIS, installazione/avvio/disinstallazione pulita sul runner e upload artefatto per 7 giorni. Run in attesa di esito.
 - La build è un candidato preview, non un aggiornamento distribuito. Upgrade da una libreria 6.0 reale e prova su PC fisico ancora da verificare.
+
+## Cambio perimetro – 2026-12-04, 22:11 CET
+- Windows 7.0 preview: run 47396767858 riuscito, installer CI disponibile; UI run 47396766252 riuscito. L'upgrade dalla 6.0 e la pubblicazione definitiva restano da verificare. Release pubblicata ancora it-v6.0.0.
+- Sospensione Android su richiesta proprietario: rimosso il workflow automatico Android dal ramo di lavoro, mantenuti i sorgenti e la cronologia per un eventuale futuro ripristino. Nessuna riattivazione delle automazioni ChatGPT, nessuna modifica al ramo main o al tag stabile. Priorità: chiudere il pacchetto Windows senza altri rinvii legati ad APK.
