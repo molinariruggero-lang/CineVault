@@ -29,3 +29,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro ciclo 3 – 2026-12-04
 - CI ciclo 2 47216069174 riuscito; latest 6.0.0 invariata. Jellyfin: filtro locale dei titoli caricati per parole, accenti e anno, distinto dalla ricerca server; conteggio risultati e stato vuoto, rendering iniziale limitato a 100 schede con espansione esplicita, reset filtro al cambio ricerca/libreria. Un test fixture aggiunto. Beneficio prestazionale non ancora misurato; CI nuovo da verificare. Nessuna modifica nativa, DB, release o dispositivi reali.
+
+## Registro ciclo 4 – 2026-12-04
+- CI ciclo 3 47232448338 riuscito; latest 6.0.0 invariata. Player: protezione salvataggio ripresa prima dei metadata, dopo fine video e durante cambio parte; rifiuto posizioni non valide, aggiornamento immediato timeline al riavvio. Due test unitari aggiunti. Nuovo CI da verificare; nessun test codec/dispositivo reale, nessuna modifica nativa, DB, firma o release.
