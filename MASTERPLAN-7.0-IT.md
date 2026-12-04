@@ -32,3 +32,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro ciclo 4 – 2026-12-04
 - CI ciclo 3 47232448338 riuscito; latest 6.0.0 invariata. Player: protezione salvataggio ripresa prima dei metadata, dopo fine video e durante cambio parte; rifiuto posizioni non valide, aggiornamento immediato timeline al riavvio. Due test unitari aggiunti. Nuovo CI da verificare; nessun test codec/dispositivo reale, nessuna modifica nativa, DB, firma o release.
+
+## Registro ciclo 5 – 2026-12-04
+- CI ciclo 4 47247964457 riuscito; tag it-v6.0.0 ancora 5f81222 e latest 6.0.0. Scaffali cinema: navigazione tastiera con frecce, Home/Fine limitata al contenitore focalizzato, senza intercettare pulsanti figli o scorciatoie con modificatori; rispetto movimento ridotto anche da tastiera; aggiornamento stato bordi senza render superflui quando invariato. Due test unitari del modello aggiunti. Nuovo CI da verificare; nessun benchmark o test accessibilità su dispositivo reale, nessuna build nativa, DB, firma o release modificati.
