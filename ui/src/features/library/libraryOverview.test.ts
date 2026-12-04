@@ -29,3 +29,8 @@ it("sorts displayed genre labels in Italian without rewriting database values",(
  expect(sortAdvancedOptions(items,true).map(x=>x.value)).toEqual(["Action","Comedy","Drama"]);
  expect(items.map(x=>x.value)).toEqual(["Drama","Comedy","Action"]);
 });
+
+it("rejects ambiguous or malformed TMDB identities instead of picking an arbitrary match",()=>{
+ for(const ids of [[{provider:"tmdb",value:"42"},{provider:"TMDB",value:"99"}],[{provider:"tmdb",value:"42"},{provider:"tmdb",value:"invalid"}]]){expect(overviewTmdbId(ids)).toBeNull();expect(overviewTmdbId([...ids].reverse())).toBeNull();}
+ expect(overviewTmdbId([{provider:"TMDB",value:"42"},{provider:"tmdb",value:"42"}])).toBe(42);
+});

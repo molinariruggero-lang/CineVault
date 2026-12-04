@@ -41,3 +41,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro ciclo 7 – 2026-12-04
 - CI ciclo 6 47263524499 riuscito; latest 6.0.0 verificata. Jellyfin: explorer isolato per server, modalità e device; cambio scope rimonta la sessione, annulla richieste e scarta token web e titoli precedenti. Limite paginazione esplicito, invito a restringere ricerca. Backup: verifica UI valida 5 minuti, invalidata dopo nuova copia o scadenza, controllo prima di staging e al focus; verifica nativa esistente invariata. Tre test aggiunti nelle suite esistenti. Nuovo CI da verificare. Nessuna modifica DB reale, firma, release o APK; nessun test sul server reale.
+
+## Registro ciclo 8 – 2026-12-04
+- CI ciclo 7 47277516448 verde; latest 6.0.0 verificata. Archivio: audit audio distingue offline, lettura fallita e metadati non determinati dai film senza italiano; filtri e contatori separati, ricerca combinata per parole/anno, riepilogo visuale, copertura non dichiarata completa quando il numero non coincide. Identità TMDB conflittuali o non valide escluse dalla ricerca della trama. Tre test aggiunti; suite libraryOverview già usata dal progetto ma non nel CI preview corrente: aggiunta al workflow. Nessuna modifica DB reale, firma, release, build nativa o APK. Nuovo CI da verificare; nessun benchmark o prova dispositivi reali.

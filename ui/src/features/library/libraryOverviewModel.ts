@@ -3,9 +3,9 @@ export function italianGenres(genres:readonly string[]):string[] {
   return [...new Set(genres.map(g=>g.trim()).filter(Boolean).map(g=>Object.hasOwn(names,g.toLocaleLowerCase("it"))?names[g.toLocaleLowerCase("it")]!:g))];
 }
 export function overviewTmdbId(ids:readonly {provider:string;value:string}[]):number|null {
-  const raw=ids.find(x=>x.provider.toLowerCase()==="tmdb")?.value.trim()??"";
-  if(!/^[1-9]\d{0,9}$/.test(raw))return null;
-  const n=Number(raw);return n<=2147483647?n:null;
+  const values=ids.filter(x=>x.provider.trim().toLowerCase()==="tmdb").map(x=>x.value.trim());
+  if(!values.length||values.some(raw=>! /^[1-9]\d{0,9}$/.test(raw)||Number(raw)>2147483647))return null;
+  const unique=new Set(values);return unique.size===1?Number(values[0]):null;
 }
 export function readItalianOverview(raw:unknown,kind:"movie"|"tv",expectedId:number):string {
   if(!raw||typeof raw!=="object")return "";
