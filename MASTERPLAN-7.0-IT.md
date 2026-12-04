@@ -52,3 +52,6 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 
 ## Registro ciclo 10 – 2026-12-04
 - CI ciclo 9 47285477908 verde, latest 6.0.0. Cambio requisito: Windows e Android (anche tablet) rilascio coordinato. Nessun progetto Android rilevato nell'albero del ramo: APK ancora da implementare. Primo adattamento UI web condivisa: drawer compatto sui dispositivi touch fino a 1366 CSS px anche in orizzontale; desktop invariato. Test tablet aggiunto alla suite compactLayout e inserito nel CI preview. Nuovo CI da verificare. Nessuna build nativa, APK o pubblicazione.
+
+## Registro correzione ciclo 10 – 2026-12-04
+- CI 47298576210 fallito su Windows/Linux: Linux 209/213 test, quattro asserzioni del test compactLayout storico cercavano etichette inglesi (Main, Back e successive) nell'interfaccia localizzata. Nuovo test landscape e touch riusciti. Aggiornate le asserzioni ai messaggi del catalogo italiano, mantenute le verifiche di navigazione, focus e chiusura del drawer. Nessuna nuova funzionalità sul ramo prima del CI verde. Automazione sospesa su richiesta del proprietario. Release 6.0 invariata; APK non ancora compilato.

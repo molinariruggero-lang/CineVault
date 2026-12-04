@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { useShellStore } from "../../stores/shell";
 import { AppShell } from "./AppShell";
+import { t } from "../../i18n/catalog";
 
 /** A window whose media queries answer as listed; anything else does not match. */
 function stubMedia(matching: readonly string[]) {
@@ -78,9 +79,9 @@ describe("the compact layout of a phone or tablet", () => {
   it("keeps the full layout on a wide window", async () => {
     stubMedia([]);
     renderShell();
-    expect(await screen.findByRole("navigation", { name: "Main" })).toBeVisible();
+    expect(await screen.findByRole("navigation", { name: t("shell.sidebar") })).toBeVisible();
     expect(screen.getByTestId("app-frame")).toHaveAttribute("data-layout", "full");
-    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+    expect(screen.queryByRole("button", { name: t("shell.menu") })).toBeNull();
   });
 
   it("hides the sidebar behind a menu button that opens it as a drawer", async () => {
@@ -89,48 +90,48 @@ describe("the compact layout of a phone or tablet", () => {
     const router = renderShell();
     await screen.findByRole("heading", { name: "Page /library" });
     expect(screen.getByTestId("app-frame")).toHaveAttribute("data-layout", "compact");
-    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: t("shell.sidebar") })).toBeNull();
+    expect(screen.getByRole("button", { name: t("chrome.back") })).toBeInTheDocument();
     // The search fills the bar without the keyboard hint.
     expect(screen.getByRole("search").textContent).not.toContain("Ctrl");
 
-    const menu = screen.getByRole("button", { name: "Menu" });
+    const menu = screen.getByRole("button", { name: t("shell.menu") });
     expect(menu).toHaveAttribute("aria-expanded", "false");
     await user.click(menu);
-    const drawer = await screen.findByRole("dialog", { name: "Main" });
-    const panel = within(drawer).getByRole("navigation", { name: "Main" });
+    const drawer = await screen.findByRole("dialog", { name: t("shell.sidebar") });
+    const panel = within(drawer).getByRole("navigation", { name: t("shell.sidebar") });
     expect(panel).toHaveAttribute("data-variant", "drawer");
     // Focus starts on the page being shown; the drawer has no collapse toggle and no back/forward.
-    await waitFor(() => expect(within(panel).getByRole("link", { name: "Library" })).toHaveFocus());
-    expect(within(panel).queryByRole("button", { name: "Collapse sidebar" })).toBeNull();
-    expect(within(panel).queryByRole("button", { name: "Back" })).toBeNull();
+    await waitFor(() => expect(within(panel).getByRole("link", { name: t("shell.page.library") })).toHaveFocus());
+    expect(within(panel).queryByRole("button", { name: t("shell.collapse") })).toBeNull();
+    expect(within(panel).queryByRole("button", { name: t("chrome.back") })).toBeNull();
 
     // Choosing a page closes it.
-    await user.click(within(panel).getByRole("link", { name: /^Rename/ }));
+    await user.click(within(panel).getByRole("link", { name: new RegExp("^"+t("shell.page.rename")) }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/rename"));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Main" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: t("shell.sidebar") })).toBeNull());
   });
 
   it("closes the drawer with Esc and gives focus back to the menu button", async () => {
     const user = userEvent.setup();
     stubMedia(["(max-width: 1023.98px)"]);
     renderShell();
-    const menu = await screen.findByRole("button", { name: "Menu" });
+    const menu = await screen.findByRole("button", { name: t("shell.menu") });
     await user.click(menu);
-    await screen.findByRole("dialog", { name: "Main" });
+    await screen.findByRole("dialog", { name: t("shell.sidebar") });
     await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Main" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: t("shell.sidebar") })).toBeNull());
     expect(menu).toHaveFocus();
   });
 
   it("closes the drawer when a link on the page changes the address", async () => {
     stubMedia(["(max-width: 1023.98px)"]);
     const router = renderShell();
-    await screen.findByRole("button", { name: "Menu" });
+    await screen.findByRole("button", { name: t("shell.menu") });
     useShellStore.setState({ navSheetOpen: true });
-    await screen.findByRole("dialog", { name: "Main" });
+    await screen.findByRole("dialog", { name: t("shell.sidebar") });
     await router.navigate({ to: "/scrape" });
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Main" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: t("shell.sidebar") })).toBeNull());
   });
 
   it("uses compact navigation for landscape tablets while retaining touch controls", async () => {
@@ -138,7 +139,7 @@ describe("the compact layout of a phone or tablet", () => {
     renderShell();
     await screen.findByRole("heading", { name: "Page /library" });
     expect(screen.getByTestId("app-frame")).toHaveAttribute("data-layout", "compact");
-    expect(screen.getByRole("button", { name: "Menu" })).toBeVisible();
+    expect(screen.getByRole("button", { name: t("shell.menu") })).toBeVisible();
     expect(document.documentElement.dataset.touch).toBe("true");
   });
 
