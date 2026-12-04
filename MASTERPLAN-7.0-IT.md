@@ -88,3 +88,8 @@ Totale: 100 obiettivi indicativi da dettagliare e verificare, non funzionalità 
 - Smoke test su emulatore Pixel Tablet Android 35: AVD creato nella directory condivisa `ANDROID_AVD_HOME`, APK installato, MainActivity avviata con esito `Status: ok`, UI verificata in orientamento 0° e 90° con etichette attese, app disinstallata. Non è un test sul tablet fisico; login al server reale, playback, audio/video e continuità sessione non sono stati verificati.
 - Artefatto CI `drlode-7-android-preview-debug`, ID `15873510729`, retention fino al 2026-12-11. APK `DrLode-Videoteca-7.0-preview-debug.apk` (15.113 byte), SHA256 `a27a05224639a13186a9021043f6e4f27e64e3cd65e95b6409a8b00c46d121de`; checksum ricontrollato localmente. Firma di debug, non chiave release.
 - Nessuna release 7.0 pubblicata; nessuna modifica a release/tag 6.0 o al ramo stabile. Prossimo gate coordinato: installer Windows preview, quindi collaudo integrazione server e tablet fisico prima di una release.
+
+## Preparazione candidato Windows 7.0.0 preview – 2026-12-04
+- Allineata la versione desktop da 6.0.0 a 7.0.0 solo nel branch di anteprima: Tauri, Cargo workspace e lockfile (20 pacchetti locali), package root/UI e ARG Docker. Application identifier Windows invariato; nessuna modifica al DB, alle chiavi, al manifest firmato o alle release esistenti.
+- Workflow Windows preview configurato sul push dei sorgenti del branch, senza publish/tag/release: controllo versione, test UI regressione, installer NSIS, installazione/avvio/disinstallazione pulita sul runner e upload artefatto per 7 giorni. Run in attesa di esito.
+- La build è un candidato preview, non un aggiornamento distribuito. Upgrade da una libreria 6.0 reale e prova su PC fisico ancora da verificare.
