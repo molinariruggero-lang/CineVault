@@ -1,0 +1,92 @@
+name: Eliquid consent UI candidate check
+on:
+  push:
+    branches: [eliquid-pagespeed-monitor]
+    paths: ['.github/workflows/eliquid-consent-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eliquid-pagespeed-audit
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Test CSS in isolated mobile browser
+        shell: bash
+        run: |
+          mkdir -p audit
+          npm install --prefix "$RUNNER_TEMP/eliquid-test" --no-audit --no-fund playwright-core@1.51.1
+          export NODE_PATH="$RUNNER_TEMP/eliquid-test/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node <<'JS'
+          const {chromium}=require('playwright-core');
+          const fs=require('fs');
+          const origin='https://www.recensioniliquidisigarettaelettronica.com/';
+          const css=`
+          html body #hu-cookies-notice-consent-choices label.hu-cookies-notice-consent-choices-1 span.hu-toggle-heading span.hu-toggle-label {color:#ffffff!important;}
+          html body #hu-cookies-footer button#hu-cookies-save {color:#10251f!important;}
+          html body .hu-footer-links #hu-legal-links button.hu-nav-item,
+          html body .hu-footer-links #hu-policy-links button#hu-cookies-notice-privacy-btn {min-height:28px!important;padding-top:4px!important;padding-bottom:4px!important;box-sizing:border-box!important;}
+          `;
+          const sels=['#hu-cookies-notice-consent-choices label.hu-cookies-notice-consent-choices-1 span.hu-toggle-label','#hu-cookies-save','#hu-legal-links button.hu-nav-item','#hu-cookies-notice-privacy-btn'];
+          const result={mode:'isolated browser CSS injection; production unchanged',steps:[],errors:[],analytics:[]};
+          let browser;
+          (async()=>{
+            browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+            const ctx=await browser.newContext({viewport:{width:412,height:823},deviceScaleFactor:1.75,isMobile:true,hasTouch:true,locale:'it-IT',userAgent:'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36'});
+            const page=await ctx.newPage();
+            let phase='initial';
+            page.on('request',req=>{const u=new URL(req.url());if(u.hostname.endsWith('google-analytics.com')&&u.pathname.includes('/collect'))result.analytics.push({phase,host:u.hostname,consentSignal:u.searchParams.get('gcs'),consentMode:u.searchParams.get('gcd')});});
+            page.on('response',res=>{if(res.url().startsWith(origin)&&(res.status()===429||res.status()>=500))result.errors.push({phase,status:res.status()});});
+            const resp=await page.goto(origin,{waitUntil:'domcontentloaded',timeout:30000});
+            if(!resp||resp.status()!==200||page.url()!==origin)throw new Error('Homepage not 200/canonical');
+            await page.locator('#hu-cookies-save').waitFor({state:'visible',timeout:15000});
+            const snap=async label=>{const x=await page.evaluate(sels=>sels.map(s=>{const e=document.querySelector(s);if(!e)return{selector:s,missing:true};const r=e.getBoundingClientRect();const style=getComputedStyle(e);const bgs=[];for(let p=e;p&&bgs.length<8;p=p.parentElement){const v=getComputedStyle(p);bgs.push({tag:p.tagName,background:v.backgroundColor,opacity:v.opacity});}const parse=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):[0,0,0,0]};let bg=[255,255,255];for(const x of bgs.slice().reverse()){const v=parse(x.background),a=v[3]??1;bg=bg.map((n,i)=>n*(1-a)+(v[i]||0)*a)}const lum=v=>v.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0);const a=lum(parse(style.color)),b=lum(bg);return{selector:s,text:e.textContent.trim().slice(0,80),color:style.color,backgrounds:bgs,contrastApprox:Math.round((Math.max(a,b)+.05)/(Math.min(a,b)+.05)*100)/100,width:r.width,height:r.height,visible:r.width>0&&r.height>0,disabled:!!e.disabled}}),sels);result.steps.push({label,items:x});return x};
+            const controls=async label=>{const x=await page.locator('[data-hu-action],#hu-cookies-notice-consent-choices label').evaluateAll(es=>es.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0}).map(e=>({id:e.id,tag:e.tagName,text:e.textContent.trim().slice(0,80),action:e.getAttribute('data-hu-action'),class:e.className.toString().slice(0,150),checked:e.querySelector('input')?.checked,ariaChecked:e.getAttribute('aria-checked')})).slice(0,30));result.steps.push({label,controls:x});return x};
+            await snap('original');await controls('original controls');await page.screenshot({path:'audit/before.png'});
+            await page.addStyleTag({content:css});
+            const patched=await snap('candidate default');
+            await page.screenshot({path:'audit/candidate.png'});
+            if(patched.some(x=>x.missing||!x.visible)||patched[0].contrastApprox<4.5||patched[1].contrastApprox<4.5||patched[2].height<28||patched[3].height<28)result.errors.push('Candidate default visual requirements not met');
+            const choices=page.locator('#hu-cookies-notice-consent-choices label');
+            phase='balanced-preview';
+            const balanced=choices.filter({hasText:'Equilibrato'});
+            if(await balanced.count()!==1)throw new Error('Balanced choice not unique');
+            await balanced.click();await page.waitForTimeout(300);
+            const balancedState=await snap('candidate balanced');await controls('balanced controls');
+            if(balancedState[0].visible&&balancedState[0].contrastApprox<4.5)result.errors.push('Private label contrast fails in balanced state');
+            phase='custom-preview';
+            const custom=choices.filter({hasText:'Personalizzato'});
+            if(await custom.count()===1){await custom.click();await page.waitForTimeout(300);const x=await snap('candidate custom');await controls('custom controls');if(x[0].visible&&x[0].contrastApprox<4.5)result.errors.push('Private label contrast fails in custom state');}
+            else result.errors.push('Custom control not unique');
+            phase='private-save';
+            const priv=choices.filter({hasText:'Privato'});
+            if(await priv.count()!==1)throw new Error('Private choice not unique');
+            await priv.click();await page.locator('#hu-cookies-save').click();await page.waitForTimeout(1500);
+            const remaining=await controls('after private save');
+            result.privateSaveClosed=!(await page.locator('#hu-cookies-save').isVisible());
+            result.cookieNamesAfterPrivate=(await ctx.cookies()).map(c=>c.name);
+            if(!result.privateSaveClosed)result.errors.push('Save did not close dialog');
+            // No assumptions about unknown reopen controls: record and stop if not identified.
+            const reopen=remaining.filter(x=>x.id&&/hu/i.test(x.id)&&/privacy|cookie|consent|notice/i.test(x.id)&&!/save|policy|legal|footer/i.test(x.id));
+            result.reopenCandidates=reopen;
+            if(reopen.length!==1){result.errors.push('Reopen control not uniquely identified; accept/revoke unverified');return;}
+            phase='reopen';
+            await page.locator('[id="'+reopen[0].id+'"]').click();
+            await page.locator('#hu-cookies-save').waitFor({state:'visible',timeout:5000});
+            await controls('reopened');
+            // Do not assume a balanced mode equals full consent.
+            result.errors.push('Full acceptance/revocation not established in this test');
+          })().catch(e=>{result.errors.push(String(e.message));}).finally(async()=>{if(browser)await browser.close();fs.writeFileSync('audit/consent-candidate.json',JSON.stringify(result,null,2));console.log('CONSENT_CANDIDATE '+JSON.stringify(result));if(result.errors.length)process.exitCode=1;});
+          JS
+      - name: Save diagnostic files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eliquid-consent-candidate
+          path: audit/
+          retention-days: 7
+          if-no-files-found: warn
