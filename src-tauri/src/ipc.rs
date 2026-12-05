@@ -201,6 +201,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             crate::updates_ipc::install_update,
             crate::updates_ipc::cancel_update_download,
             crate::updates_ipc::update_blocking_jobs,
+            crate::library_ipc::premium_library_ids,
             crate::library_ipc::list_library_window,
             crate::library_ipc::list_library_rows,
             crate::library_ipc::library_counts,

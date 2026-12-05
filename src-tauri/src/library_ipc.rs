@@ -29,6 +29,39 @@ fn reader(
     ))
 }
 
+/// Looks up local library items by TMDB ID and media kind without a title search.
+#[tauri::command]
+#[specta::specta]
+pub async fn premium_library_ids(
+    library: State<'_, LibraryState>,
+    kind: String,
+    tmdb_id: u32,
+) -> Result<Vec<String>, LibraryCommandError> {
+    use cv_db::repo::{get_item, items_by_provider_id};
+    use cv_domain::ItemDetail;
+    if !matches!(kind.as_str(), "movie" | "tv") || tmdb_id == 0 {
+        return Err(storage("Invalid catalogue identity".to_owned()));
+    }
+    let db = library.database().map_err(storage)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        db.read(move |conn| {
+            let ids = items_by_provider_id(conn, "tmdb", &tmdb_id.to_string())?;
+            let mut matching = Vec::new();
+            for id in ids {
+                if let Some(item) = get_item(conn, id)? {
+                    if matches!(
+                        (&item.detail, kind.as_str()),
+                        (ItemDetail::Movie(_), "movie") | (ItemDetail::Show(_), "tv")
+                    ) {
+                        matching.push(id.0.to_string());
+                    }
+                }
+            }
+            Ok(matching)
+        }).map_err(|error| storage(error.to_string()))
+    }).await.map_err(|error| storage(error.to_string()))?
+}
+
 /// Rows `offset..offset + limit` of a listing, with the total.
 #[tauri::command]
 #[specta::specta]

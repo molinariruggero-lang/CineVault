@@ -280,6 +280,8 @@ export const commands = {
 	cancelUpdateDownload: () => __TAURI_INVOKE<boolean>("cancel_update_download"),
 	/**  Jobs that are queued or running now. "Update after it finishes" waits until this is 0. */
 	updateBlockingJobs: () => __TAURI_INVOKE<number>("update_blocking_jobs"),
+	/**  Looks up local library items by TMDB ID and media kind without a title search. */
+	premiumLibraryIds: (kind: string, tmdbId: number) => typedError<string[], LibraryCommandError>(__TAURI_INVOKE("premium_library_ids", { kind, tmdbId })),
 	/**  Rows `offset..offset + limit` of a listing, with the total. */
 	listLibraryWindow: (query: LibraryQueryDto, offset: number, limit: number) => typedError<LibraryWindowDto, LibraryCommandError>(__TAURI_INVOKE("list_library_window", { query, offset, limit })),
 	/**  Rows `offset..offset + limit` of a listing with every table column, and the total. */

@@ -44,3 +44,22 @@ export function localIdentityFromIds(expected:number,ids:readonly {provider:stri
  return values.every(v=>Number(v)===expected)?"confirmed":"conflict";
 }
 export function localMatchScope(item:{kind:string;id:number;title:string;originalTitle?:string|null;year?:string|number|null}){return JSON.stringify([item.kind,item.id,item.title,item.originalTitle,item.year]);}
+
+/** Prefer a verified available copy, without treating uncertain matches as owned. */
+export function localPresence(rows:readonly {identity:LocalIdentity;availability?:string}[]){
+ const confirmed=rows.filter(r=>r.identity==="confirmed");
+ if(confirmed.some(r=>r.availability==="online"))return "online";
+ if(confirmed.some(r=>r.availability==="offline"))return "offline";
+ if(confirmed.length)return "unknown";
+ return rows.some(r=>r.identity==="possible")?"possible":"none";
+}
+
+// All visible cards share one small queue, preventing a burst of native database reads.
+const waiters:(()=>void)[]=[];
+let activeLookups=0;
+export async function withLocalLookupSlot<T>(work:()=>Promise<T>):Promise<T>{
+ if(activeLookups>=4)await new Promise<void>(resolve=>waiters.push(resolve));
+ else activeLookups++;
+ try{return await work();}
+ finally{const next=waiters.shift();if(next)next();else activeLookups--;}
+}
