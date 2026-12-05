@@ -932,7 +932,7 @@ fn subtitle_codec(text: &StreamInfo) -> String {
 
 /// A stream's language as a lower-case ISO 639 code, with an upper-case region when MediaInfo
 /// reports one (`pt-BR`). `Language` is tried first, then the three- and two-letter forms, then
-/// `Language/String` when it looks like a code. Undetermined (`und`) is empty.
+/// `Language/String` as a code or recognized language name. Undetermined (`und`) is empty.
 #[must_use]
 pub fn language(stream: &StreamInfo) -> String {
     [
@@ -953,7 +953,7 @@ fn clean_language(value: &str) -> Option<String> {
     let mut parts = value.split(['-', '_']);
     let primary = parts.next()?;
     if !(2..=3).contains(&primary.len()) || !is_letters(primary) {
-        return None;
+        return crate::external::languages::canonical_code(value).map(str::to_owned);
     }
     let mut code = primary.to_ascii_lowercase();
     if matches!(code.as_str(), "und" | "zxx" | "mis" | "mul") {

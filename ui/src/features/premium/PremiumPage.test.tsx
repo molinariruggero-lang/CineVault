@@ -139,3 +139,23 @@ describe("rendered Italian provider catalogue",()=>{
   expect(screen.getByText(/1 verifiche non riuscite/)).toBeTruthy();
  });
 });
+
+it("keeps films and series with the same numeric ID isolated and uses per-kind provider IDs",async()=>{
+ const tvProviders=[{provider_id:81,provider_name:"Netflix"},{provider_id:191,provider_name:"Amazon Prime Video"}];
+ invoke.mockImplementation(async (_command:string,r:Request)=>{
+  if(r.endpoint==="watch/providers/tv")return JSON.stringify({results:tvProviders});
+  if(r.endpoint==="discover/tv")return JSON.stringify({page:1,total_pages:1,total_results:1,results:[{id:1,name:"Serie fixture Prime",original_name:"Serie fixture Prime",first_air_date:"2020-01-01",genre_ids:[],vote_average:7,original_language:"it"}]});
+  if(r.endpoint==="tv/1/watch/providers")return JSON.stringify({id:1,results:{IT:{flatrate:[tvProviders[1]]}}});
+  return reply(r);
+ });
+ render(<PremiumPage/>);
+ fireEvent.change(screen.getByLabelText("Tipo"),{target:{value:"all"}});
+ fireEvent.click(screen.getByRole("button",{name:"Netflix"}));
+ await screen.findByText("Fixture Netflix");
+ expect(screen.queryByText("Serie fixture Prime")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Amazon Prime Video"}));
+ await screen.findByText("Serie fixture Prime");
+ expect(screen.queryByText("Fixture Netflix")).toBeNull();
+ const calls=invoke.mock.calls.map(c=>c[1] as Request).filter(r=>r.endpoint==="discover/tv");
+ expect(calls.map(r=>Object.fromEntries(r.params).with_watch_providers)).toEqual(["81","191"]);
+});

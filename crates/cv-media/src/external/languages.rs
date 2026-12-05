@@ -38,15 +38,15 @@ const LANGUAGES: &[Language] = &[
     lang("cs", "ces", "cze", &["czech", "čeština", "cesky"]),
     lang("da", "dan", "", &["danish", "dansk"]),
     lang("nl", "nld", "dut", &["dutch", "nederlands", "flemish"]),
-    lang("en", "eng", "", &["english"]),
+    lang("en", "eng", "", &["english", "inglese"]),
     lang("eo", "epo", "", &["esperanto"]),
     lang("et", "est", "", &["estonian", "eesti"]),
     lang("fil", "", "", &["filipino", "tagalog"]),
     lang("fi", "fin", "", &["finnish", "suomi"]),
-    lang("fr", "fra", "fre", &["french", "français", "francais"]),
+    lang("fr", "fra", "fre", &["french", "français", "francais", "francese"]),
     lang("gl", "glg", "", &["galician", "galego"]),
     lang("ka", "kat", "geo", &["georgian"]),
-    lang("de", "deu", "ger", &["german", "deutsch"]),
+    lang("de", "deu", "ger", &["german", "deutsch", "tedesco"]),
     lang("el", "ell", "gre", &["greek"]),
     lang("gu", "guj", "", &["gujarati"]),
     lang("he", "heb", "", &["hebrew", "iw"]),
@@ -90,7 +90,7 @@ const LANGUAGES: &[Language] = &[
         "es",
         "spa",
         "",
-        &["spanish", "español", "espanol", "castilian"],
+        &["spanish", "español", "espanol", "castilian", "spagnolo"],
     ),
     lang("sw", "swa", "", &["swahili"]),
     lang("sv", "swe", "", &["swedish", "svenska"]),
@@ -111,7 +111,7 @@ const LANGUAGES: &[Language] = &[
 /// The canonical code of a language token: an ISO 639-1 code, an ISO 639-2 code (terminology or
 /// bibliographic) or an English or native name, in any case. `None` when the token is not a
 /// known language.
-pub(super) fn canonical_code(token: &str) -> Option<&'static str> {
+pub(crate) fn canonical_code(token: &str) -> Option<&'static str> {
     let lower = token.to_lowercase();
     let lower = lower.as_str();
     LANGUAGES

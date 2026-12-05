@@ -1,7 +1,7 @@
 import type {AudioStatus} from "./audioAuditModel";
 export type AuditReason="offline"|"read-error"|"metadata-unknown";
 export const AUDIT_REASON_LABEL:Record<AuditReason,string>={offline:"File non online", "read-error":"Lettura non riuscita", "metadata-unknown":"Tracce non determinate"};
-export type AuditRow={id:string;title:string;year:number;status:AudioStatus;resolution:string|null;hdr:string|null;copies:number;reason?:AuditReason};
+export type AuditRow={id:string;title:string;year:number;status:AudioStatus;resolution:string|null;hdr:string|null;copies:number;reason?:AuditReason;languages?:string[]};
 export type AuditFilter="all"|AudioStatus|"duplicates"|"quality-unknown"|"hdr"|"4k"|AuditReason;
 export function is4k(resolution:string|null):boolean{return /^(2160p|4k|uhd)$/i.test(resolution?.trim()??"");}
 export function normalizeSearch(value:string){return value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it-IT").trim();}

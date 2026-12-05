@@ -23,7 +23,7 @@
 //! A `.sub` file is a VobSub image track; its language lives in the `.idx` file beside it, on a
 //! line `id: en, index: 0` ([`idx_language`], [`external_subtitle`]).
 
-mod languages;
+pub(crate) mod languages;
 #[cfg(test)]
 mod tests;
 

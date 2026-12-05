@@ -32,7 +32,12 @@ fn languages_are_codes_with_an_upper_case_region() {
         "fra"
     );
     // A display name is not a code.
-    assert_eq!(code(&[("Language/String", "English")]), "");
+    assert_eq!(code(&[("Language/String", "English")]), "en");
+    assert_eq!(code(&[("Language/String", "Italian")]), "it");
+    assert_eq!(code(&[("Language", "Italiano")]), "it");
+    assert_eq!(code(&[("Language/String", "French")]), "fr");
+    assert_eq!(code(&[("Language/String", "Not specified")]), "");
+    assert_eq!(code(&[("Language", "und"), ("Language/String", "Italian")]), "it");
     assert_eq!(code(&[]), "");
 }
 
