@@ -1,0 +1,7 @@
+{
+  "premiumRenderedCoverage": false,
+  "requiredFeatureRegressions": false,
+  "authorizedLiveChecksResolved": false,
+  "releaseReview": false,
+  "notes": "Keep false until evidence is recorded in MASTERPLAN-8.0-IT.md. Candidate build and signed manifest are Actions artifacts only; publish requires all four true and successful native/install/upgrade/signing gates."
+}

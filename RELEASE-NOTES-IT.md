@@ -1,7 +1,6 @@
-# Dr. Lode Theatre 7.0.0 IT – Windows
+# Dr. Lode Theatre 8.0.0 IT – Windows
 
-- Nuovo nome e icona cinematografica; identità tecnica, cartella di installazione, eseguibile e canale firmato conservati per aggiornare la 6.0 senza installazioni parallele.
-- Cataloghi Premium: gestione scadenza, riconciliazione offerte italiane e filtro delle identità ambigue.
-- Jellyfin: filtro, paginazione e isolamento sessioni; archivio e audit audio con esiti distinti per dati mancanti o non verificabili.
-- Player: ripresa multipart e timeline; navigazione cinema da tastiera; backup con verifica a scadenza e annullamento.
-- Pacchetto cumulativo Windows, nessun APK. I cataloghi dipendono dalle fonti autorizzate, i codec dalla piattaforma. Nessuna prova del server o PC fisico del proprietario dichiarata; benchmark e collaudo funzionale reale restano aperti. Fare un backup indipendente prima di aggiornare.
+- Base cumulativa 7.0, identità tecnica, cartella di installazione, eseguibile e chiave del canale aggiornamenti invariati.
+- Cataloghi Premium: selezione esplicita indipendente dal filtro aggregato; invalidazione risultati precedenti e protezione contro risposte tardive. Test UI con fixture distinte Netflix, Prime Video e Disney+ e titoli sovrapposti.
+- Jellyfin: rilascio del caricamento al timeout e possibilità di riprovare, ignorando risposte obsolete.
+- I cataloghi dipendono da fonti autorizzate; i codec dalla piattaforma. Nessun APK. Non dichiarare verifiche live o su hardware del proprietario non eseguite. Fare un backup indipendente prima di aggiornare.
