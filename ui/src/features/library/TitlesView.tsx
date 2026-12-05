@@ -237,7 +237,7 @@ export function TitlesView({ type, text, onClearText, fit = "wide" }: TitlesView
         onClearText={onClearText}
         footer={footer}
       />
-      {type==="movies"&&<AudioAuditPanel/>}
+      {type==="movies"&&<AudioAuditPanel onSelectInLibrary={ids=>{const wanted=new Set(ids);const visible=keys.filter(id=>wanted.has(id));selection.select(visible);return visible.length;}}/>}
       <AdvancedLibraryFilters kind={kind} value={advanced} onChange={setAdvanced} onRatingSort={()=>setSort(type,[{field:"user_rating",descending:true}])}/>
       <div className="relative flex min-h-0 flex-1 flex-col">
       {state.view === "grid" ? (
