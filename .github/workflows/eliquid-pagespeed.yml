@@ -11,9 +11,48 @@ concurrency:
   cancel-in-progress: false
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
+      - name: Homepage preflight and HTTP evidence
+        shell: bash
+        run: |
+          mkdir -p audit
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error
+          from pathlib import Path
+          from html.parser import HTMLParser
+          origin='https://www.recensioniliquidisigarettaelettronica.com/'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          req=urllib.request.Request(origin,headers={'User-Agent':'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'})
+          allowed=('cache-control','expires','age','etag','last-modified','content-type','content-encoding','vary','x-cache','x-cache-status','cf-cache-status','server')
+          class Markup(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.hints=[];self.images=[];self.scripts=[];self.styles=[];self.main=0
+              def handle_starttag(self,tag,attrs):
+                  x=dict(attrs)
+                  if tag=='link' and x.get('rel') in ('preconnect','dns-prefetch') and 'hu-manity.co' in (x.get('href') or ''):self.hints.append({'rel':x['rel'],'href':x.get('href'),'crossorigin_present':'crossorigin' in x})
+                  if tag=='img' and ('Annuncio del nuovo sito Eliquid Reviews' in (x.get('alt') or '') or x.get('fetchpriority')=='high'):self.images.append({k:x.get(k) for k in ('alt','fetchpriority','loading','width','height','sizes')})
+                  if tag=='script' and 'hu-banner.min.js' in (x.get('src') or ''):self.scripts.append({'async':'async' in x,'defer':'defer' in x})
+                  if tag=='style' and (x.get('id') or '').startswith('erpt-'):self.styles.append(x['id'])
+                  if tag=='main' or x.get('role')=='main':self.main+=1
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=15) as res:
+                  if res.status!=200:raise RuntimeError('Unexpected HTTP '+str(res.status))
+                  body=res.read(1024*1024+1)
+                  if len(body)>1024*1024:raise RuntimeError('HTML cap exceeded')
+                  e={'status':res.status,'headers':{k:res.headers.get(k) for k in allowed if res.headers.get(k) is not None}}
+              p=Markup();p.feed(body.decode('utf-8','replace'))
+              e['initial_html']={'lcp_images':p.images,'hu_hints':p.hints,'hu_banner_attributes':p.scripts,'performance_style_ids':p.styles,'main_landmarks':p.main}
+          except Exception as ex:
+              e={'status':getattr(ex,'code',None),'error_type':type(ex).__name__,'error':str(ex)}
+              Path('audit/preflight.json').write_text(json.dumps(e))
+              print('PREFLIGHT_FAILED '+json.dumps(e))
+              raise
+          Path('audit/preflight.json').write_text(json.dumps(e,indent=2))
+          print('PREFLIGHT '+json.dumps(e))
+          PY
       - name: Google PageSpeed API (mobile)
         id: psi
         shell: bash
@@ -45,7 +84,19 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           test -x "$CHROME_PATH"
-          npx --yes lighthouse@12.8.2 https://www.recensioniliquidisigarettaelettronica.com/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=audit/lighthouse.json --quiet --max-wait-for-load=45000
+          "$CHROME_PATH" --version
+          profile="$(mktemp -d)"
+          "$CHROME_PATH" --headless=new --no-sandbox --disable-dev-shm-usage --no-first-run --no-default-browser-check --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir="$profile" about:blank >audit/chrome-start.log 2>&1 &
+          chrome_pid=$!
+          trap 'kill "$chrome_pid" 2>/dev/null || true; rm -rf "$profile"' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 1 http://127.0.0.1:9222/json/version >/dev/null 2>&1; then ready=1; break; fi
+            if ! kill -0 "$chrome_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then tail -n 40 audit/chrome-start.log; exit 1; fi
+          npx --yes lighthouse@12.8.2 https://www.recensioniliquidisigarettaelettronica.com/ --port=9222 --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=audit/lighthouse.json --quiet --max-wait-for-load=45000
       - name: Print measured results
         env:
           PSI_SOURCE: ${{ steps.psi.outputs.source }}
@@ -113,9 +164,9 @@ jobs:
                   if tag=='style' and (x.get('id') or '').startswith('erpt-'):self.styles.append(x['id'])
                   if tag=='script' and 'hu-banner.min.js' in (x.get('src') or ''):self.scripts.append({'async':'async' in x,'defer':'defer' in x,'crossorigin':'crossorigin' in x})
                   if tag=='main' or x.get('role')=='main':self.main+=1
-          e['home_http'],html=request(origin+'/','GET')
-          p=Markup();p.feed(html)
-          e['initial_html']={'lcp_images':p.images,'hu_hints':p.hints,'performance_style_ids':p.styles,'hu_banner_attributes':p.scripts,'main_landmarks':p.main}
+          preflight=json.loads(Path('audit/preflight.json').read_text())
+          e['home_http']={'status':preflight['status'],'headers':preflight['headers']}
+          e['initial_html']=preflight['initial_html']
           webp=next((x['url'] for x in net if x.get('url','').startswith(origin+'/wp-content/uploads/') and x['url'].endswith('.webp')),None)
           if webp:
               e['sample_webp_http'],_=request(webp,'HEAD')
