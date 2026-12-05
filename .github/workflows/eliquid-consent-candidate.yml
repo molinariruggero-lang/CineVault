@@ -36,14 +36,21 @@ jobs:
           let browser;
           (async()=>{
             browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-            const ctx=await browser.newContext({viewport:{width:412,height:823},deviceScaleFactor:1.75,isMobile:true,hasTouch:true,locale:'it-IT',userAgent:'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36'});
+            const ctx=await browser.newContext({viewport:{width:412,height:823},deviceScaleFactor:1.75,isMobile:true,hasTouch:true,locale:'it-IT',timezoneId:'Europe/Rome',userAgent:'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36'});
             const page=await ctx.newPage();
             let phase='initial';
             page.on('request',req=>{const u=new URL(req.url());if(u.hostname.endsWith('google-analytics.com')&&u.pathname.includes('/collect'))result.analytics.push({phase,host:u.hostname,consentSignal:u.searchParams.get('gcs'),consentMode:u.searchParams.get('gcd')});});
             page.on('response',res=>{if(res.url().startsWith(origin)&&(res.status()===429||res.status()>=500))result.errors.push({phase,status:res.status()});});
             const resp=await page.goto(origin,{waitUntil:'domcontentloaded',timeout:30000});
             if(!resp||resp.status()!==200||page.url()!==origin)throw new Error('Homepage not 200/canonical');
-            await page.locator('#hu-cookies-save').waitFor({state:'visible',timeout:15000});
+            await page.locator('#hu-cookies-save').waitFor({state:'visible',timeout:8000}).catch(()=>{});
+            const reopenVisible=()=>page.locator('[data-hu-action="cookies-notice-revoke"]:visible');
+            if(!(await page.locator('#hu-cookies-save').isVisible())){
+              result.steps.push({label:'initial hidden',reopenCount:await reopenVisible().count(),cookieNames:(await ctx.cookies()).map(c=>c.name)});
+              if(await reopenVisible().count()===1){phase='reopen';await reopenVisible().click();}
+              else {await page.screenshot({path:'audit/initial-hidden.png'});throw new Error('Banner hidden; no unique documented visible reopen control');}
+            }
+            await page.locator('#hu-cookies-save').waitFor({state:'visible',timeout:10000});
             const snap=async label=>{const x=await page.evaluate(sels=>sels.map(s=>{const e=document.querySelector(s);if(!e)return{selector:s,missing:true};const r=e.getBoundingClientRect();const style=getComputedStyle(e);const bgs=[];for(let p=e;p&&bgs.length<8;p=p.parentElement){const v=getComputedStyle(p);bgs.push({tag:p.tagName,background:v.backgroundColor,opacity:v.opacity});}const parse=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):[0,0,0,0]};let bg=[255,255,255];for(const x of bgs.slice().reverse()){const v=parse(x.background),a=v[3]??1;bg=bg.map((n,i)=>n*(1-a)+(v[i]||0)*a)}const lum=v=>v.slice(0,3).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0);const a=lum(parse(style.color)),b=lum(bg);return{selector:s,text:e.textContent.trim().slice(0,80),color:style.color,backgrounds:bgs,contrastApprox:Math.round((Math.max(a,b)+.05)/(Math.min(a,b)+.05)*100)/100,width:r.width,height:r.height,visible:r.width>0&&r.height>0,disabled:!!e.disabled}}),sels);result.steps.push({label,items:x});return x};
             const controls=async label=>{const x=await page.locator('[data-hu-action],#hu-cookies-notice-consent-choices label').evaluateAll(es=>es.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0}).map(e=>({id:e.id,tag:e.tagName,text:e.textContent.trim().slice(0,80),action:e.getAttribute('data-hu-action'),class:e.className.toString().slice(0,150),checked:e.querySelector('input')?.checked,ariaChecked:e.getAttribute('aria-checked')})).slice(0,30));result.steps.push({label,controls:x});return x};
             await snap('original');await controls('original controls');await page.screenshot({path:'audit/before.png'});
@@ -70,16 +77,32 @@ jobs:
             result.privateSaveClosed=!(await page.locator('#hu-cookies-save').isVisible());
             result.cookieNamesAfterPrivate=(await ctx.cookies()).map(c=>c.name);
             if(!result.privateSaveClosed)result.errors.push('Save did not close dialog');
-            // No assumptions about unknown reopen controls: record and stop if not identified.
-            const reopen=remaining.filter(x=>x.id&&/hu/i.test(x.id)&&/privacy|cookie|consent|notice/i.test(x.id)&&!/save|policy|legal|footer/i.test(x.id));
-            result.reopenCandidates=reopen;
-            if(reopen.length!==1){result.errors.push('Reopen control not uniquely identified; accept/revoke unverified');return;}
+            const reopen=reopenVisible();
+            if(await reopen.count()!==1){result.errors.push('Documented reopen control not unique; accept/revoke unverified');return;}
             phase='reopen';
-            await page.locator('[id="'+reopen[0].id+'"]').click();
-            await page.locator('#hu-cookies-save').waitFor({state:'visible',timeout:5000});
+            await reopen.click();
+            await page.locator('#hu-cookies-save').waitFor({state:'visible',timeout:8000});
             await controls('reopened');
-            // Do not assume a balanced mode equals full consent.
-            result.errors.push('Full acceptance/revocation not established in this test');
+            const personalized=choices.filter({hasText:'Personalizzato'});
+            if(await personalized.count()!==1){result.errors.push('Personalized control not unique');return;}
+            phase='personalized';
+            await personalized.click();
+            await page.locator('#hu-cookies-save').click();
+            await page.waitForTimeout(1000);
+            result.personalizedSaveClosed=!(await page.locator('#hu-cookies-save').isVisible());
+            result.cookieNamesAfterPersonalized=(await ctx.cookies()).map(c=>c.name);
+            if(!result.personalizedSaveClosed)result.errors.push('Personalized save did not close');
+            if(await reopenVisible().count()!==1){result.errors.push('Cannot reopen after personalized save');return;}
+            phase='revoke';
+            await reopenVisible().click();
+            await page.locator('#hu-cookies-save').waitFor({state:'visible',timeout:8000});
+            await priv.click();
+            await page.locator('#hu-cookies-save').click();
+            await page.waitForTimeout(1000);
+            result.revokeClosed=!(await page.locator('#hu-cookies-save').isVisible());
+            result.cookieNamesAfterRevoke=(await ctx.cookies()).map(c=>c.name);
+            if(!result.revokeClosed)result.errors.push('Revocation save did not close');
+            result.limitations=['Synthetic non-EU IP; personalized selection not necessarily all purposes; analytics requests alone cannot certify consent or compliance'];
           })().catch(e=>{result.errors.push(String(e.message));}).finally(async()=>{if(browser)await browser.close();fs.writeFileSync('audit/consent-candidate.json',JSON.stringify(result,null,2));console.log('CONSENT_CANDIDATE '+JSON.stringify(result));if(result.errors.length)process.exitCode=1;});
           JS
       - name: Save diagnostic files
