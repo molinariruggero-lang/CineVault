@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult,jellyfinBrowseCurrent,filterLoadedJellyfinTitles,jellyfinExplorerScope} from "./jellyfinModel";
+import {jellyfinItemsPath,readJellyfinPage,readJellyfinTitles,jellyfinPageResult,jellyfinBrowseCurrent,filterLoadedJellyfinTitles,jellyfinExplorerScope,expireJellyfinRequest} from "./jellyfinModel";
 const user="a".repeat(32),parent="b".repeat(32);
 const item=(id:string)=>({Id:id,Name:"Fixture",Type:"Movie",ProductionYear:2020});
 describe("Jellyfin library browsing",()=>{
@@ -55,4 +55,12 @@ it("separates server and device scopes, including web/native transitions",()=>{
 it("stops pagination at the consultation bound",()=>{
  const p=jellyfinPageResult([],readJellyfinPage({Items:[item(user)],TotalRecordCount:120000}),99999);
  expect(p.offset).toBe(100000);expect(p.more).toBe(false);
+});
+
+it("releases a timed-out native request and never expires a replacement",()=>{
+ let aborted=0;const old={abort:()=>{aborted++;}},next={abort:()=>{aborted++;}};
+ const active:{current:typeof old|null}={current:old};
+ expect(expireJellyfinRequest(active,old)).toBe(true);expect(active.current).toBeNull();expect(aborted).toBe(1);
+ active.current=next;expect(expireJellyfinRequest(active,old)).toBe(false);expect(active.current).toBe(next);expect(aborted).toBe(1);
+ expect(jellyfinBrowseCurrent(active.current,old,true,parent,[{id:parent}])).toBe(false);
 });

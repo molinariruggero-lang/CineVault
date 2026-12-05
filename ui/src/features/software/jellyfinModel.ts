@@ -79,3 +79,9 @@ export function filterLoadedJellyfinTitles(rows:readonly JellyfinTitle[],query:s
 
 /** Scope the in-memory explorer to its server and authentication mode/device. No credentials in the scope. */
 export function jellyfinExplorerScope(base:string,device:string|undefined){return JSON.stringify([base,device??null]);}
+
+/** Release ownership immediately on timeout, without allowing an old request to clear a newer one. */
+export function expireJellyfinRequest<T extends {abort:()=>void}>(active:{current:T|null},request:T):boolean {
+ if(active.current!==request)return false;
+ active.current=null;request.abort();return true;
+}

@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {Button} from "../../components/Button";
 import {invoke} from "@tauri-apps/api/core";
-import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER,jellyfinBrowseCurrent,filterLoadedJellyfinTitles,jellyfinExplorerScope} from "./jellyfinModel";
+import {jellyfinAuth,readJellyfinUser,readJellyfinLibraries,jellyfinHttpError,jellyfinItemsPath,readJellyfinPage,jellyfinPageResult,DEFAULT_JELLYFIN_FILTER,jellyfinBrowseCurrent,filterLoadedJellyfinTitles,jellyfinExplorerScope,expireJellyfinRequest} from "./jellyfinModel";
 import type {JellyfinLibrary,JellyfinTitle,JellyfinBrowseFilter} from "./jellyfinModel";
 import {jellyfinDetailLink} from "./jellyfinLocalModel";
 
@@ -45,7 +45,7 @@ function ScopedJellyfinLibraries({base,nativeSession}:ExplorerProps){
   const s=session.current;if((!s&&!nativeSession)||active.current||!rows?.some(l=>l.id===parent))return;
   const c=new AbortController();active.current=c;setBusy(true);setSelected(parent);setMessage("");
   if(start===0){resetTitles();setApplied({...filter});}
-  const timeout=window.setTimeout(()=>{if(active.current===c){c.abort();setMessage("Tempo di attesa esaurito.");}},nativeSession?40000:15000);
+  const timeout=window.setTimeout(()=>{if(expireJellyfinRequest(active,c)){setBusy(false);setMessage("Tempo di attesa esaurito. Puoi riprovare.");}},nativeSession?40000:15000);
   try{
    const raw=nativeSession?JSON.parse(await invoke<string>("jellyfin_local_browse",{address:base,device:nativeSession.device,parent,start,query:filter.query,kind:filter.kind,sort:filter.sort})):s?await get(s.auth,jellyfinItemsPath(s.user,parent,start,filter),c):null;
    const result=readJellyfinPage(raw);
