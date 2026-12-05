@@ -66,7 +66,7 @@ export function PremiumPage(){
   return ()=>{window.clearTimeout(timer);window.removeEventListener("focus",expire);document.removeEventListener("visibilitychange",expire);};
  },[checked]);
  function selectCatalogue(next:ServiceKey|null,mode:Monetization){setExclusive(false);const same=samePremiumSelection(selected,monetization,next,mode);reset();if(same){autoLoad.current=false;void load();}else{autoLoad.current=true;setSelected(next);setMonetization(mode);}}
- function cancelLoad(){active.current?.abort();active.current=null;setBusy(false);setStatus("Caricamento annullato. Risultati precedenti conservati.");}
+ function cancelLoad(){active.current?.abort();active.current=null;setBusy(false);setStatus("Caricamento annullato. Eventuali risultati già confermati restano visibili.");}
  function changeSubscriptions(key:ServiceKey){const next=subscriptions.includes(key)?subscriptions.filter(x=>x!==key):[...subscriptions,key];try{localStorage.setItem(SUBSCRIPTIONS,JSON.stringify(next));setSubscriptions(next);if(onlyMine&&!selected)reset();}catch{setError("Impossibile salvare gli abbonamenti.");}}
  async function request(url:URL,signal:AbortSignal):Promise<unknown>{
   if(url.origin!=="https://api.themoviedb.org"||signal.aborted)throw Error("Richiesta non consentita o annullata.");
@@ -78,9 +78,9 @@ export function PremiumPage(){
   if(append&&active.current)return;
   if(append&&!premiumEvidenceFresh(checked)){reset();providerCache.current={};target=1;append=false;}
   const started=Date.now();const evidenceStart=premiumEvidenceStart(checked,started,append);
+  if(!append){active.current?.abort();active.current=null;setBusy(false);setItems([]);setProviders({});setChecked(null);setPage(0);setPages(1);setDetail(null);limits.current={};setStatus("");}
   if(!keys.length){setError("Seleziona almeno una piattaforma o un abbonamento.");return;}
   if(!native&&!token.trim()){setError("Inserisci la credenziale TMDB.");return;}
-  if(!append){setItems([]);setProviders({});setChecked(null);setPage(0);setPages(1);setDetail(null);limits.current={};}
   active.current?.abort();const controller=new AbortController();active.current=controller;setBusy(true);setError("");setStatus("");
   const timeout=window.setTimeout(()=>controller.abort(),180000);
   try{
