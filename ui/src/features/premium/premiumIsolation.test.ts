@@ -32,7 +32,7 @@ describe("explicit platform selection",()=>{
  });
  it("keeps three platform catalogues distinct while preserving genuine overlap",()=>{
   const list=[...providers.movie,{id:337,name:"Disney Plus",logo:""}];
-  const fixtures=[{id:1,offers:[list[0]]},{id:2,offers:[list[1]]},{id:3,offers:[list[2]]},{id:4,offers:[list[0],list[1]]}];
+  const fixtures=[{id:1,offers:list.slice(0,1)},{id:2,offers:list.slice(1,2)},{id:3,offers:list.slice(2,3)},{id:4,offers:list.slice(0,2)}];
   const ids=(key:"netflix"|"prime"|"disney")=>fixtures.flatMap(f=>{const row={...item,item:{...item.item,id:f.id}};const verified=verifyCatalogueService(row,{id:f.id,results:{IT:{flatrate:f.offers.map(o=>({provider_id:o.id,provider_name:o.name}))}}},list,premiumServiceKeys(key,true,["netflix"]),"flatrate");return verified?[verified.item.id]:[];});
   expect(ids("netflix")).toEqual([1,4]);expect(ids("prime")).toEqual([2,4]);expect(ids("disney")).toEqual([3]);
  });

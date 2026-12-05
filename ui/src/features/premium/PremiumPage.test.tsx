@@ -27,11 +27,11 @@ afterEach(()=>{clearPremiumSession();});
 describe("rendered Italian provider catalogue",()=>{
  it("shows distinct cards even if discovery returns the same candidates for every service",async()=>{
   render(<PremiumPage/>);
-  fireEvent.click(screen.getByRole("button",{name:"Netflix",exact:true}));
+  fireEvent.click(screen.getByRole("button",{name:"Netflix"}));
   await screen.findByText("Fixture Netflix");expect(screen.getByText("Fixture condiviso")).toBeTruthy();expect(screen.queryByText("Fixture Prime")).toBeNull();
-  fireEvent.click(screen.getByRole("button",{name:"Amazon Prime Video",exact:true}));
+  fireEvent.click(screen.getByRole("button",{name:"Amazon Prime Video"}));
   await screen.findByText("Fixture Prime");expect(screen.queryByText("Fixture Netflix")).toBeNull();expect(screen.getByText("Fixture condiviso")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button",{name:"Disney+",exact:true}));
+  fireEvent.click(screen.getByRole("button",{name:"Disney+"}));
   await screen.findByText("Fixture Disney");expect(screen.queryByText("Fixture condiviso")).toBeNull();
   const discoveries=invoke.mock.calls.map(c=>c[1] as Request).filter(r=>r.endpoint==="discover/movie");
   expect(discoveries.map(r=>Object.fromEntries(r.params).with_watch_providers)).toEqual(["8","119","337"]);
@@ -44,9 +44,9 @@ describe("rendered Italian provider catalogue",()=>{
    return reply(r);
   });
   render(<PremiumPage/>);
-  fireEvent.click(screen.getByRole("button",{name:"Netflix",exact:true}));
+  fireEvent.click(screen.getByRole("button",{name:"Netflix"}));
   await waitFor(()=>expect(release).toBeDefined());
-  fireEvent.click(screen.getByRole("button",{name:"Disney+",exact:true}));
+  fireEvent.click(screen.getByRole("button",{name:"Disney+"}));
   await screen.findByText("Fixture Disney");
   await act(async()=>{release?.(reply({endpoint:"discover/movie",params:[]}));});
   expect(screen.queryByText("Fixture Netflix")).toBeNull();expect(screen.getByText("Fixture Disney")).toBeTruthy();
