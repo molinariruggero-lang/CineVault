@@ -82,7 +82,13 @@ export function PremiumPage(){
   if(!keys.length){setError("Seleziona almeno una piattaforma o un abbonamento.");return;}
   if(!native&&!token.trim()){setError("Inserisci la credenziale TMDB.");return;}
   active.current?.abort();const controller=new AbortController();active.current=controller;setBusy(true);setError("");setStatus("");
-  const timeout=window.setTimeout(()=>controller.abort(),180000);
+  const timeout=window.setTimeout(()=>{
+   if(active.current!==controller)return;
+   // Native IPC may not settle after abort. Release ownership immediately and
+   // invalidate partially rechecked offers; a late response cannot restore them.
+   controller.abort();active.current=null;limits.current={};providerCache.current={};
+   setBusy(false);setItems([]);setProviders({});setPage(0);setPages(1);setChecked(null);setDetail(null);setAuthorized(null);setStatus("");setError("Tempo di attesa esaurito. Riprova.");
+  },180000);
   try{
    const lists=await Promise.all(kinds.map(async k=>{const cached=providerCache.current[k];if(cached&&premiumEvidenceFresh(cached.at))return [k,cached.rows] as const;const rows=decodeProviders(await request(providerListUrl(k),controller.signal));if(active.current===controller&&!controller.signal.aborted)providerCache.current[k]={at:Date.now(),rows};return [k,rows] as const;}));
    if(active.current!==controller||controller.signal.aborted)return;
@@ -105,7 +111,12 @@ export function PremiumPage(){
    if(!premiumEvidenceFresh(evidenceStart)){reset();providerCache.current={};setStatus("Verifica disponibilità scaduta durante il caricamento. Aggiorna il catalogo.");return;}
    limits.current=nextLimits;setItems(old=>reconcilePremiumBatch(append?old:[],out,[...attempted]));setDisplayLimit(n=>Math.max(n,Math.min(200,target===1?out.length:n)));setPage(lastPage);setPages(totalPages);setChecked(evidenceStart);
    setStatus(covered.length?("Copertura: "+covered.join(", ")+". Pagine "+target+"–"+lastPage+" di "+totalPages+". "+(scanned+" candidati esaminati; "+excluded+" senza offerta italiana corrispondente. ")+(errors?errors+" verifiche non riuscite: risultati parziali; le offerte non riconfermate sono escluse.":"")):"Nessuna delle piattaforme selezionate risulta nell'elenco della fonte per questo tipo.");
-  }catch(e){if(active.current===controller)setError(controller.signal.aborted?"Tempo di attesa esaurito.":typeof e==="string"?e:e instanceof Error?e.message:"Errore TMDB.");}
+  }catch(e){if(active.current===controller){
+   // A failed append can follow a successful recheck of an earlier page.
+   // Do not continue displaying offers that may have been invalidated.
+   if(append){limits.current={};providerCache.current={};setItems([]);setProviders({});setPage(0);setPages(1);setChecked(null);setDetail(null);setAuthorized(null);}
+   setError(controller.signal.aborted?"Tempo di attesa esaurito.":typeof e==="string"?e:e instanceof Error?e.message:"Errore TMDB.");
+  }}
   finally{window.clearTimeout(timeout);if(active.current===controller){if(controller.signal.aborted)setError("Tempo di attesa esaurito.");setBusy(false);active.current=null;}}
  }
  useEffect(()=>{if(autoLoad.current){autoLoad.current=false;void load();}},[selected,monetization]);
