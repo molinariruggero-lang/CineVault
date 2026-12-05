@@ -65,6 +65,66 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n\n'.join(lines)+'\n')
           with open('audit/summary.txt','w') as f: f.write('\n'.join(lines)+'\n')
           PY
+      - name: Read-only diagnostic evidence
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, re
+          from html.parser import HTMLParser
+          from pathlib import Path
+          d=json.loads(Path('audit/lighthouse.json').read_text())
+          a=d['audits']
+          origin='https://www.recensioniliquidisigarettaelettronica.com'
+          def clean(url):
+              u=urllib.parse.urlsplit(url)
+              if u.scheme in ('https','http'):
+                  return u.scheme+'://'+u.netloc+u.path
+              return 'other'
+          def rows(k):
+              return a.get(k,{}).get('details',{}).get('items',[])
+          net=rows('network-requests')
+          bad=[{'url':clean(x.get('url','')),'status':x.get('statusCode')} for x in net if x.get('url','').startswith(origin+'/') and (x.get('statusCode')==429 or (x.get('statusCode') or 0)>=500 or x.get('finished') is False)]
+          if bad: raise SystemExit('Site response errors; stop: '+json.dumps(bad))
+          e={'source':'lighthouse report + bounded HTTP checks', 'lcp':a.get('lcp-discovery-insight',{}).get('details',{}),'lcp_breakdown':a.get('lcp-breakdown-insight',{}).get('details',{}),'render_blocking': [{'url':clean(x['url']),'wastedMs':x.get('wastedMs')} for x in rows('render-blocking-resources')], 'cpu': [{'url':clean(x['url']),'total':round(x.get('total',0))} for x in rows('bootup-time')[:8]],'third_party':[{'entity':x.get('entity'),'blockingTime':x.get('blockingTime'),'transferSize':x.get('transferSize')} for x in rows('third-party-summary')], 'cache':[{'url':clean(x['url']),'ttl_ms':x.get('cacheLifetimeMs'),'bytes':x.get('totalBytes')} for x in rows('uses-long-cache-ttl')], 'accessibility':{k:{'score':a.get(k,{}).get('score'),'mode':a.get(k,{}).get('scoreDisplayMode')} for k in ('color-contrast','target-size','landmark-one-main','link-in-text-block')},'consent_network':{'hu_banner':any('hu-banner.min.js' in x.get('url','') for x in net),'hu_display':any('hu-display.min.js' in x.get('url','') for x in net),'hu_consent':any('hu-consent.min.js' in x.get('url','') for x in net),'google_collect':any('google-analytics.com/g/collect' in x.get('url','') for x in net)}}
+          class SameOrigin(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl):
+                  if not newurl.startswith(origin+'/'): raise RuntimeError('Cross-origin redirect refused')
+                  return super().redirect_request(req,fp,code,msg,headers,newurl)
+          opener=urllib.request.build_opener(SameOrigin())
+          ua=d.get('configSettings',{}).get('emulatedUserAgent') or 'Mozilla/5.0'
+          allowed=('cache-control','expires','age','etag','last-modified','content-type','content-encoding','vary','x-cache','x-cache-status','cf-cache-status','server')
+          def request(url,method):
+              req=urllib.request.Request(url,method=method,headers={'User-Agent':ua})
+              with opener.open(req,timeout=15) as res:
+                  headers={k:res.headers.get(k) for k in allowed if res.headers.get(k) is not None}
+                  if res.status!=200: raise RuntimeError('Unexpected HTTP status '+str(res.status))
+                  body=res.read(1024*1024+1) if method=='GET' else b''
+                  if len(body)>1024*1024: raise RuntimeError('HTML exceeds 1 MiB diagnostic cap')
+                  return {'status':res.status,'headers':headers},body.decode('utf-8','replace')
+          class Markup(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.hints=[];self.images=[];self.styles=[];self.scripts=[];self.main=0
+              def handle_starttag(self,tag,attrs):
+                  x=dict(attrs)
+                  if tag=='link' and x.get('rel') in ('preconnect','dns-prefetch') and 'hu-manity.co' in (x.get('href') or ''):
+                      self.hints.append({'rel':x['rel'],'href':x.get('href'),'crossorigin':x.get('crossorigin'),'crossorigin_present':'crossorigin' in x})
+                  if tag=='img' and (x.get('alt') or '').startswith('Annuncio del nuovo sito Eliquid Reviews'):
+                      self.images.append({k:x.get(k) for k in ('fetchpriority','loading','width','height','sizes')})
+                  if tag=='style' and (x.get('id') or '').startswith('erpt-'):self.styles.append(x['id'])
+                  if tag=='script' and 'hu-banner.min.js' in (x.get('src') or ''):self.scripts.append({'async':'async' in x,'defer':'defer' in x,'crossorigin':'crossorigin' in x})
+                  if tag=='main' or x.get('role')=='main':self.main+=1
+          e['home_http'],html=request(origin+'/','GET')
+          p=Markup();p.feed(html)
+          e['initial_html']={'lcp_images':p.images,'hu_hints':p.hints,'performance_style_ids':p.styles,'hu_banner_attributes':p.scripts,'main_landmarks':p.main}
+          webp=next((x['url'] for x in net if x.get('url','').startswith(origin+'/wp-content/uploads/') and x['url'].endswith('.webp')),None)
+          if webp:
+              e['sample_webp_http'],_=request(webp,'HEAD')
+              e['sample_webp_http']['url']=clean(webp)
+          Path('audit/diagnostics.json').write_text(json.dumps(e,indent=2,ensure_ascii=False))
+          print('DIAGNOSTICS_START')
+          print(json.dumps({k:v for k,v in e.items() if k not in ('lcp','lcp_breakdown')},ensure_ascii=False))
+          print('DIAGNOSTICS_END')
+          PY
       - name: Save audit
         if: always()
         uses: actions/upload-artifact@v4
