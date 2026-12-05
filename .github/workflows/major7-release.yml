@@ -4,7 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches: [drlode-6-preview]
-    paths: [.github/workflows/major7-release.yml]
+    paths:
+      - .github/workflows/major7-release.yml
+      - src-tauri/tauri.windows.conf.json
+      - src-tauri/installer/**
 permissions:
   contents: read
 concurrency:

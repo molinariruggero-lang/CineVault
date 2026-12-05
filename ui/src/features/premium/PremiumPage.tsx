@@ -22,7 +22,7 @@ import {getPremiumSession,savePremiumSession,getPremiumScroll,savePremiumScroll,
 import {getPremiumQueue,savePremiumQueue,togglePremiumSelection,addPremiumSelection,queueKey,MAX_PREMIUM_SELECTION} from "./premiumSelectionQueue";
 import {premiumTorrentSearch} from "./premiumTorrentSearch";
 const field="rounded border border-line-section bg-surface-card px-2 py-1 text-text";
-import {premiumGenres,eligiblePremiumKinds,effectivePremiumYear,premiumCandidateMatches,samePremiumSelection} from "./premiumBrowseModel";
+import {premiumGenres,eligiblePremiumKinds,effectivePremiumYear,premiumCandidateMatches,samePremiumSelection,premiumServiceKeys} from "./premiumBrowseModel";
 function readSaved(){try{return readSubscriptions(JSON.parse(localStorage.getItem(SUBSCRIPTIONS)??"[]"));}catch{return [];}}
 export function PremiumPage(){
  const native=isTauri(),navigate=useNavigate();const [initial]=useState(()=>getPremiumSession(Date.now(),native));const autoLoad=useRef(false);const [queue,setQueue]=useState(getPremiumQueue);const catalogueScroll=useRef<HTMLDivElement|null>(null);const watchScroll=useRef<HTMLDivElement|null>(null);
@@ -49,7 +49,7 @@ export function PremiumPage(){
  useLayoutEffect(()=>{savePremiumQueue(queue);},[queue]);
  useLayoutEffect(()=>{savePremiumSession({watchMode,watchQuery,watchSort,watchKind,watchYear,watchLimit,onlyMine,selected,kind,genre,anime,query,year,score,sort,windowFilter,monetization,providers,items,batchSize,autoPage,displayLimit,quickFilter,posterOnly,cardSize,pages,page,error,status,checked,limits:{...limits.current}});});
  useLayoutEffect(()=>{const el=watchMode?watchScroll.current:catalogueScroll.current;if(el)el.scrollTop=getPremiumScroll(watchMode);},[watchMode]);
- const keys=useMemo(()=>SERVICES.filter(s=>(!selected||s.key===selected)&&(!onlyMine||subscriptions.includes(s.key))).map(s=>s.key),[selected,onlyMine,subscriptions]);
+ const keys=useMemo(()=>premiumServiceKeys(selected,onlyMine,subscriptions),[selected,onlyMine,subscriptions]);
  const kinds=eligiblePremiumKinds(kind,genre,anime);
  const genres=premiumGenres(kind);
  function reset(){savePremiumScroll(false,0);if(catalogueScroll.current)catalogueScroll.current.scrollTop=0;setDisplayLimit(100);setQuickFilter("");limits.current={};active.current?.abort();active.current=null;setBusy(false);setItems([]);setPage(0);setPages(1);setDetail(null);setAuthorized(null);setError("");setStatus("");setChecked(null);setProviders({});}
@@ -67,7 +67,7 @@ export function PremiumPage(){
  },[checked]);
  function selectCatalogue(next:ServiceKey|null,mode:Monetization){setExclusive(false);const same=samePremiumSelection(selected,monetization,next,mode);reset();if(same){autoLoad.current=false;void load();}else{autoLoad.current=true;setSelected(next);setMonetization(mode);}}
  function cancelLoad(){active.current?.abort();active.current=null;setBusy(false);setStatus("Caricamento annullato. Risultati precedenti conservati.");}
- function changeSubscriptions(key:ServiceKey){const next=subscriptions.includes(key)?subscriptions.filter(x=>x!==key):[...subscriptions,key];try{localStorage.setItem(SUBSCRIPTIONS,JSON.stringify(next));setSubscriptions(next);if(onlyMine)reset();}catch{setError("Impossibile salvare gli abbonamenti.");}}
+ function changeSubscriptions(key:ServiceKey){const next=subscriptions.includes(key)?subscriptions.filter(x=>x!==key):[...subscriptions,key];try{localStorage.setItem(SUBSCRIPTIONS,JSON.stringify(next));setSubscriptions(next);if(onlyMine&&!selected)reset();}catch{setError("Impossibile salvare gli abbonamenti.");}}
  async function request(url:URL,signal:AbortSignal):Promise<unknown>{
   if(url.origin!=="https://api.themoviedb.org"||signal.aborted)throw Error("Richiesta non consentita o annullata.");
   if(!native)return fetchMetadata(url,token,signal);
@@ -80,6 +80,7 @@ export function PremiumPage(){
   const started=Date.now();const evidenceStart=premiumEvidenceStart(checked,started,append);
   if(!keys.length){setError("Seleziona almeno una piattaforma o un abbonamento.");return;}
   if(!native&&!token.trim()){setError("Inserisci la credenziale TMDB.");return;}
+  if(!append){setItems([]);setProviders({});setChecked(null);setPage(0);setPages(1);setDetail(null);limits.current={};}
   active.current?.abort();const controller=new AbortController();active.current=controller;setBusy(true);setError("");setStatus("");
   const timeout=window.setTimeout(()=>controller.abort(),180000);
   try{
@@ -125,7 +126,7 @@ export function PremiumPage(){
   <div className="shrink-0 flex flex-col gap-2 max-h-[58%] overflow-y-auto"><p className="text-text-muted">Cataloghi italiani indicizzati da TMDB / JustWatch. Ogni risultato viene verificato per piattaforma e tipo di offerta. Non sono cataloghi proprietari in tempo reale. Le classifiche mostrano popolarità TMDB; le novità indicano date di uscita.</p>
   {!native&&<label>Chiave TMDB <input type="password" autoComplete="off" className={field} value={token} onChange={e=>{reset();providerCache.current={};setToken(e.target.value);}}/></label>}
   {native&&<div><Button size="sm" onClick={()=>void navigate({to:"/settings",search:{section:"providers"}})}>Impostazioni TMDB</Button></div>}
-  <div className="flex flex-wrap gap-2"><Button size="sm" variant={selected===null?"primary":"default"} onClick={()=>selectCatalogue(null,"flatrate")}>Tutte le piattaforme</Button><label className="self-center"><input type="checkbox" checked={onlyMine} onChange={e=>{reset();setOnlyMine(e.target.checked);}}/> Solo i miei abbonamenti</label></div>
+  <div className="flex flex-wrap gap-2"><Button size="sm" variant={selected===null?"primary":"default"} onClick={()=>selectCatalogue(null,"flatrate")}>Tutte le piattaforme</Button><label className="self-center"><input type="checkbox" checked={onlyMine} disabled={selected!==null} onChange={e=>{reset();setOnlyMine(e.target.checked);}}/> Solo i miei abbonamenti (vista tutte)</label></div>
   <p className="font-semibold" role="status">Catalogo selezionato: {selected?SERVICES.find(s=>s.key===selected)?.name:"Tutte le piattaforme"} · Italia. Un titolo può essere disponibile su più servizi.</p>{selected&&<label className="flex items-center gap-2"><input type="checkbox" checked={exclusive} onChange={e=>{setExclusive(e.target.checked);setDisplayLimit(100);}}/> Mostra solo titoli non rilevati sugli altri servizi censiti per la stessa offerta</label>}
   <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(125px,1fr))]">{SERVICES.map(s=>{const matched=serviceProviders(coverage,[s.key]);return <div key={s.key} className="rounded-lg border border-line-section overflow-hidden"><button type="button" aria-pressed={selected===s.key} onClick={()=>selectCatalogue(s.key,defaultOfferForService(s.key))} className="w-full flex items-center justify-center gap-1 min-h-10 p-1 text-white font-semibold" style={{background:s.color,outline:selected===s.key?"2px solid white":undefined,outlineOffset:-2}}>{matched[0]?.logo&&<img src={matched[0].logo} alt="" className="w-6 rounded" loading="lazy"/>}{s.name}</button><label className="flex gap-1 items-center px-1 text-[11px]"><input type="checkbox" checked={subscriptions.includes(s.key)} onChange={()=>changeSubscriptions(s.key)}/> Abbonato</label>{coverage.length>0&&<span className="block px-1 text-[10px] text-text-muted">{matched.length?"In fonte":"Copertura non rilevata"}</span>}</div>})}</div>
   <div className="flex flex-wrap gap-2 items-end">

@@ -1,5 +1,6 @@
 import {defaultGenres,mergeGenres} from "../torrents/tmdbCatalogueModel";
 import type {MediaType,ReleaseWindow} from "../torrents/tmdbCatalogueModel";
+import {SERVICES} from "./premiumModel";
 import type {PremiumItem,ServiceKey,Monetization} from "./premiumModel";
 export function premiumGenres(kind:MediaType|"all"){
  return kind==="all"?mergeGenres(defaultGenres("movie"),defaultGenres("tv")):defaultGenres(kind);
@@ -14,3 +15,8 @@ export function premiumCandidateMatches(p:PremiumItem,genre:string,anime:boolean
  return (!genre||p.item.genres.includes(Number(genre)))&&(!anime||(p.item.genres.includes(16)&&p.item.originalLanguage==="ja"))&&(!score||(p.item.score??0)>=score)&&(!year||p.item.year===year);
 }
 export function samePremiumSelection(current:ServiceKey|null,currentMode:Monetization,next:ServiceKey|null,nextMode:Monetization){return current===next&&currentMode===nextMode;}
+
+/** An explicit platform is authoritative; the subscription filter applies only to the aggregate view. */
+export function premiumServiceKeys(selected:ServiceKey|null,onlyMine:boolean,subscriptions:readonly ServiceKey[]):ServiceKey[]{
+ return selected?[selected]:SERVICES.filter(s=>!onlyMine||subscriptions.includes(s.key)).map(s=>s.key);
+}

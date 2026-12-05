@@ -58,7 +58,7 @@
       "nsis": {
         "installMode": "currentUser",
         "displayLanguageSelector": false,
-        "installerHooks": "installer/theatre-brand.nsh"
+        "installerHooks": "installer/hooks.nsh"
       },
       "wix": {
         "language": "en-US"

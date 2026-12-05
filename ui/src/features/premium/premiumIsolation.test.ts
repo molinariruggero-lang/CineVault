@@ -22,3 +22,18 @@ describe("service evidence and overlap",()=>{
   expect(catalogueOverlap([n,only,item],providers,"netflix","flatrate",false)).toHaveLength(3);
  });
 });
+
+import {premiumServiceKeys} from "./premiumBrowseModel";
+describe("explicit platform selection",()=>{
+ it("does not let the aggregate subscription filter suppress an explicit platform",()=>{
+  expect(premiumServiceKeys("disney",true,["netflix"])).toEqual(["disney"]);
+  expect(premiumServiceKeys(null,true,["netflix"])).toEqual(["netflix"]);
+  expect(premiumServiceKeys(null,true,[])).toEqual([]);
+ });
+ it("keeps three platform catalogues distinct while preserving genuine overlap",()=>{
+  const list=[...providers.movie,{id:337,name:"Disney Plus",logo:""}];
+  const fixtures=[{id:1,offers:[list[0]]},{id:2,offers:[list[1]]},{id:3,offers:[list[2]]},{id:4,offers:[list[0],list[1]]}];
+  const ids=(key:"netflix"|"prime"|"disney")=>fixtures.flatMap(f=>{const row={...item,item:{...item.item,id:f.id}};const verified=verifyCatalogueService(row,{id:f.id,results:{IT:{flatrate:f.offers.map(o=>({provider_id:o.id,provider_name:o.name}))}}},list,premiumServiceKeys(key,true,["netflix"]),"flatrate");return verified?[verified.item.id]:[];});
+  expect(ids("netflix")).toEqual([1,4]);expect(ids("prime")).toEqual([2,4]);expect(ids("disney")).toEqual([3]);
+ });
+});
